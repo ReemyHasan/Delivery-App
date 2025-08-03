@@ -2,6 +2,7 @@ package com.qlc.modules.client.controller;
 
 import com.qlc.modules.client.dto.request.LoginRequest;
 import com.qlc.modules.client.dto.request.RegisterRequest;
+import com.qlc.modules.client.dto.request.ResendOtpRequest;
 import com.qlc.modules.client.dto.request.VerifyOtpRequest;
 import com.qlc.modules.client.dto.response.AuthResponse;
 import com.qlc.modules.client.model.Client;
@@ -15,6 +16,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +26,7 @@ import org.springframework.web.bind.annotation.*;
 import static com.qlc.modules.shared.utils.PublicFunctions.*;
 
 
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @Validated
@@ -53,26 +56,26 @@ public class AuthController {
 
 
     @PostMapping(RouteConstants.CLientAuth.VERIFY_OTP)
-    public ResponseEntity<ApiResponse<Void>> verifyOtp( @RequestHeader(name = "X-Device-Id", required = true) String deviceId,
+    public ResponseEntity<ApiResponse<AuthResponse>> verifyOtp( @RequestHeader(name = "X-Device-Id", required = true) String deviceId,
                                                         @RequestHeader(name = "X-OS-Version", required = true) String osVersion,
                                                         @RequestHeader(name = "X-User-Agent", required = true) String userAgent,
                                                         @RequestHeader(name = "X-Screen-Size", required = true) String screenSize,
-                                                        @Valid @RequestBody VerifyOtpRequest request,
-                                                        @RequestHeader("Authorization") String authHeader)  throws BadRequestException {
+                                                        @Valid @RequestBody VerifyOtpRequest request)  throws BadRequestException {
 
-
-        String token = authHeader.substring(7);
 
         validateHeaders(deviceId, osVersion, userAgent, screenSize);
-        String username = authService.extractUsername(token, UserType.CLIENT);
+        String username = request.getPhoneNumber();
 
         Client user = authService.getUserByUsername(username);
+
+        System.out.println("user "+ user.getAuthorities());
+
         String fingerprint = generateFingerprint(deviceId, osVersion, userAgent, screenSize, user.getPhoneNumber());
 
-        authService.verifyOtp(user, request.getCode(),fingerprint);
+        AuthResponse response = authService.verifyOtp(user, request.getCode(), OtpType.valueOf(request.getType()),fingerprint);
 
         String message = getMessage("otp.verified_success");
-        return ResponseEntity.ok(new ApiResponse<>(true, message, null));
+        return ResponseEntity.ok(new ApiResponse<>(true, message, response));
     }
 
     @PostMapping(RouteConstants.CLientAuth.LOGIN)
@@ -107,30 +110,23 @@ public class AuthController {
     }
 
 
-    @GetMapping(RouteConstants.CLientAuth.RESEND_VERIFY_OTP)
+    @PostMapping(RouteConstants.CLientAuth.RESEND_VERIFY_OTP)
     public ResponseEntity<ApiResponse<Void>> resendVerificationCode( @RequestHeader(name = "X-Device-Id", required = true) String deviceId,
                                                                      @RequestHeader(name = "X-OS-Version", required = true) String osVersion,
                                                                      @RequestHeader(name = "X-User-Agent", required = true) String userAgent,
                                                                      @RequestHeader(name = "X-Screen-Size", required = true) String screenSize,
-                                                                     @RequestParam(name = "type", required = true) String type,
-
-                                                                     @RequestHeader("Authorization") String authHeader) throws BadRequestException {
-        String token = authHeader.substring(7);
+                                                                     @Valid @RequestBody ResendOtpRequest request
+    ) throws BadRequestException {
 
         validateHeaders(deviceId, osVersion, userAgent, screenSize);
-        String username = authService.extractUsername(token, UserType.CLIENT);
+        String username = request.getPhoneNumber();
 
         Client user = authService.getUserByUsername(username);
 
         String fingerprint = generateFingerprint(deviceId, osVersion, userAgent, screenSize, user.getPhoneNumber());
-        OtpType otpType;
-        try {
-            otpType = OtpType.valueOf(type.toUpperCase());
-        } catch (IllegalArgumentException ex) {
-            throw new BadRequestException(getMessage("invalid_otp_type")+ ": " + type);
-        }
 
-        authService.resendCode(username,fingerprint, otpType);
+
+        authService.resendCode(username,fingerprint, OtpType.valueOf(request.getType()));
 
         String message = getMessage("resend_verification_code");
 

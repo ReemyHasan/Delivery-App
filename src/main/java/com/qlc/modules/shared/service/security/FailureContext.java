@@ -1,9 +1,11 @@
 package com.qlc.modules.shared.service.security;
 
 import com.qlc.modules.shared.constants.Constants;
+import lombok.Getter;
 
 import java.time.Duration;
 
+@Getter
 public enum FailureContext {
     OTP(Constants.OTP_MAX_ATTEMPT, Constants.PERM_BLOCK_ATTEMPTS, Duration.ofMinutes(Constants.TEMP_BLOCK_MINUTES)),
     LOGIN(Constants.LOGIN_MAX_ATTEMPT, Constants.PERM_BLOCK_ATTEMPTS, Duration.ofMinutes(Constants.TEMP_BLOCK_MINUTES)),
@@ -19,7 +21,4 @@ public enum FailureContext {
         this.tempBlockDuration = tempBlockDuration;
     }
 
-    public int getMaxAttempts() { return maxAttempts; }
-    public int getPermAttempts() { return permAttempts; }
-    public Duration getTempBlockDuration() { return tempBlockDuration; }
 }

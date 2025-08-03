@@ -6,6 +6,7 @@ import com.qlc.infrastructure.service.SmsService;
 import com.qlc.modules.client.dto.request.ChangePasswordRequest;
 import com.qlc.modules.client.dto.response.AuthResponse;
 import com.qlc.modules.client.model.Client;
+import com.qlc.modules.shared.enums.OtpType;
 import com.qlc.modules.shared.enums.UserType;
 import com.qlc.modules.shared.repository.OtpRepository;
 import lombok.RequiredArgsConstructor;
@@ -44,7 +45,7 @@ public class PasswordService {
 
         Client user = clientDetailsService.findByPhoneNumber(phoneNumber);
 
-        authService.verifyOtp(user,code, fingerprint);
+        authService.verifyOtp(user,code, OtpType.PASSWORD_RESET, fingerprint);
         String token =  jwtService.generateToken(user, false);
 
         return authService.loginResponse(user, token);

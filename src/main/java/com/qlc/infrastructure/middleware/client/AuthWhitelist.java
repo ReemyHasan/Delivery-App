@@ -12,8 +12,6 @@ public class AuthWhitelist {
             RouteConstants.CLientAuth.REGISTER,
             RouteConstants.CLientAuth.VERIFY_OTP,
             RouteConstants.CLientAuth.RESEND_VERIFY_OTP,
-            RouteConstants.CLientAuth.REQUEST_RESET_PASSWORD,
-            RouteConstants.CLientAuth.VERIFY_RESET_PASSWORD,
             RouteConstants.StaticData.ROOT,
 
             "/media"

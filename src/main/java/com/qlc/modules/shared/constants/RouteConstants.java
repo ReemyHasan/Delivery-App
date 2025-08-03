@@ -15,8 +15,6 @@ public class RouteConstants {
         public static final String CHANGE_PASSWORD = ROOT + "/change-password";
 
 
-        public static final String REQUEST_RESET_PASSWORD = ROOT + "/request-reset-password";
-        public static final String VERIFY_RESET_PASSWORD = ROOT + "/verify-reset-code";
         public static final String RESET_PASSWORD = ROOT + "/reset-password";
 
 

@@ -40,7 +40,6 @@ public class OtpService {
     public void sendOtp(String phone, Long userId, UserType userType, String fingerprint, OtpType otpType) {
         blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT, fingerprint);
 
-        failureHandlerService.handleFailure(buildOtpRequestKey(fingerprint), FailureContext.OTP_REQUEST);
 
         LocalDateTime expiresAt = LocalDateTime.ofInstant(
                 Instant.now().plus(Duration.ofMinutes(otpExpiryMinutes)),
@@ -60,6 +59,9 @@ public class OtpService {
 
         otpRepository.save(otp);
         smsService.sendOtp(phone, code); // your custom SMS sender
+
+        failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, "");
+
     }
 
     public void verifyOtp(String phone, String code, String fingerprint) throws BadRequestException {
@@ -67,40 +69,39 @@ public class OtpService {
 
         Optional<Otp> optionalOtp = otpRepository.findTopByPhoneAndIsUsedFalseOrderByCreatedAtDesc(phone);
         if (optionalOtp.isEmpty()) {
-            failOtpAttempt(fingerprint, "otp_not_found_or_expired");
+            failOtpAttempt(fingerprint , "otp_not_found_or_expired");
         }
 
         Otp otp = optionalOtp.get();
 
         if (otp.getExpiresAt().isBefore(LocalDateTime.now())) {
-            failOtpAttempt(fingerprint, "otp_expired");
+            failOtpAttempt(fingerprint , "otp_expired");
 
         }
 
         if (!otp.getCode().equals(code)) {
-            failOtpAttempt(fingerprint, "invalid_otp");
+            failOtpAttempt(fingerprint  , "invalid_otp" );
         }
 
         otp.setUsed(true);
         otpRepository.save(otp);
 
         // success → reset failure counter
-        failureHandlerService.resetFailures(buildOtpAttemptKey(fingerprint));
+        failureHandlerService.resetFailures(fingerprint);
     }
 
 
     private void failOtpAttempt(String fingerprint, String message) throws BadRequestException {
-        failureHandlerService.handleFailure(buildOtpAttemptKey(fingerprint), FailureContext.OTP);
-        throw new BadRequestException(getMessage(message));
+        failureHandlerService.handleFailure(fingerprint, FailureContext.OTP, getMessage(message));
     }
 
-    private String buildOtpRequestKey(String fingerprint) {
-        return "otp:requests:" + fingerprint;
-    }
-
-    private String buildOtpAttemptKey(String fingerprint) {
-        return "otp:attempts:" + fingerprint;
-    }
+//    private String buildOtpRequestKey(String fingerprint) {
+//        return "otp:requests:" + fingerprint;
+//    }
+//
+//    private String buildOtpAttemptKey(String fingerprint) {
+//        return "otp:attempts:" + fingerprint;
+//    }
 
     private String generateOtpCode() {
 //        return String.format("%04d", (int)(Math.random() * 10000));

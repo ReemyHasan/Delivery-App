@@ -37,6 +37,18 @@ public class GlobalExceptionHandler {
     }
 
 
+    @ExceptionHandler(AttemptLimitExceededException.class)
+    public ResponseEntity<ApiResponse<?>> handleAttemptLimitExceededException(AttemptLimitExceededException ex) {
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("attemptsLeft", ex.getAttemptsLeft());
+        data.put("blocked", ex.isBlocked());
+
+        return ResponseEntity.badRequest().body(new ApiResponse<>(false, ex.getMessage(), data));
+    }
+
+
+
 
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
     @ExceptionHandler(ConstraintViolationException.class)

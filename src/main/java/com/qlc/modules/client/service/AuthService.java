@@ -20,7 +20,6 @@ import com.qlc.modules.shared.service.OtpService;
 import com.qlc.modules.shared.service.security.BlockService;
 import com.qlc.modules.shared.service.security.FailureContext;
 import com.qlc.modules.shared.service.security.FailureHandlerService;
-import io.jsonwebtoken.Claims;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -104,14 +103,29 @@ public class AuthService {
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("client.not_found")));
     }
 
-    @Transactional
-    public void verifyOtp(Client user,String code, String fingerprint) throws BadRequestException {
-        otpService.verifyOtp(user.getPhoneNumber(), code, fingerprint);
+    public AuthResponse verifyOtp(Client client,String code, OtpType otpType, String fingerprint) throws BadRequestException {
 
-        user.setStatus(ClientStatus.ACTIVE);
-        user.setDeviceFingerprint(fingerprint);
-        user.setTempDeviceFingerprint(null);
-        clientRepository.save(user);
+        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,fingerprint);
+        blockService.checkBlocked(BlockedScope.NATIONAL_ID, client.getNationalId());
+
+        if (client.getStatus().equals(ClientStatus.ACTIVE) && otpType.equals(OtpType.REGISTRATION)){
+
+            failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"));
+
+        }
+
+        otpService.verifyOtp(client.getPhoneNumber(), code, fingerprint);
+
+        client.setStatus(ClientStatus.ACTIVE);
+        client.setDeviceFingerprint(fingerprint);
+        client.setTempDeviceFingerprint(null);
+        clientRepository.save(client);
+
+
+        String token = jwtService.generateToken(client, false);
+
+        return loginResponse(client, token);
+
     }
 
 
@@ -131,8 +145,7 @@ public class AuthService {
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
         } catch (BadCredentialsException ex) {
-            failureHandlerService.handleFailure(fingerprint, FailureContext.LOGIN);
-            throw ex;
+            failureHandlerService.handleFailure(fingerprint, FailureContext.LOGIN, "");
         }
 
         failureHandlerService.resetFailures(fingerprint);
@@ -172,9 +185,18 @@ public class AuthService {
     }
 
     public void resendCode(String username, String fingerprint, OtpType otpType) {
+        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,fingerprint);
+
         Client client = clientRepository.findByPhoneNumber(username)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("client.not_found")));
 
+        blockService.checkBlocked(BlockedScope.NATIONAL_ID, client.getNationalId());
+
+        if (client.getStatus().equals(ClientStatus.ACTIVE) && otpType.equals(OtpType.REGISTRATION)){
+
+            failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"));
+
+        }
         otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, otpType);
     }
 

@@ -47,35 +47,36 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(RouteConstants.CLientAuth.LOGIN,
                                 RouteConstants.CLientAuth.REGISTER,
-                                RouteConstants.CLientAuth.REQUEST_RESET_PASSWORD,
-                                RouteConstants.CLientAuth.VERIFY_RESET_PASSWORD).permitAll()
+                                RouteConstants.CLientAuth.RESEND_VERIFY_OTP,
+                                RouteConstants.CLientAuth.VERIFY_OTP).permitAll()
                         .anyRequest().hasRole("CLIENT")
                 )
                 .addFilterBefore(clientJwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+
         return http.build();
     }
 
-    @Bean
-    @Order(2)
-    public SecurityFilterChain employeeSecurityFilterChain(HttpSecurity http,EmployeeJwtFilter employeeJwtFilter) throws Exception {
-        http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-
-                .csrf(AbstractHttpConfigurer::disable)
-                .securityMatcher(RouteConstants.API+"/employee/**")
-//                .authorizeHttpRequests(auth -> auth
-//                        .requestMatchers(RouteConstants.CLientAuth.LOGIN,
-//                                RouteConstants.CLientAuth.REGISTER,
-//                                RouteConstants.CLientAuth.REQUEST_RESET_PASSWORD,
-//                                RouteConstants.CLientAuth.VERIFY_RESET_PASSWORD,
-//                                RouteConstants.CLientAuth.REFRESH_TOKEN).permitAll()
-//                        .anyRequest().hasRole("EMPLOYEE")
-//                )
-                .addFilterBefore(employeeJwtFilter, UsernamePasswordAuthenticationFilter.class)
-                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-        return http.build();
-    }
+//    @Bean
+//    @Order(2)
+//    public SecurityFilterChain employeeSecurityFilterChain(HttpSecurity http,EmployeeJwtFilter employeeJwtFilter) throws Exception {
+//        http
+//                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+//
+//                .csrf(AbstractHttpConfigurer::disable)
+//                .securityMatcher(RouteConstants.API+"/employee/**")
+////                .authorizeHttpRequests(auth -> auth
+////                        .requestMatchers(RouteConstants.CLientAuth.LOGIN,
+////                                RouteConstants.CLientAuth.REGISTER,
+////                                RouteConstants.CLientAuth.REQUEST_RESET_PASSWORD,
+////                                RouteConstants.CLientAuth.VERIFY_RESET_PASSWORD,
+////                                RouteConstants.CLientAuth.REFRESH_TOKEN).permitAll()
+////                        .anyRequest().hasRole("EMPLOYEE")
+////                )
+//                .addFilterBefore(employeeJwtFilter, UsernamePasswordAuthenticationFilter.class)
+//                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+//        return http.build();
+//    }
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {

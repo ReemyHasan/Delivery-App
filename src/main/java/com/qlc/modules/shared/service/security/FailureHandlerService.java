@@ -1,8 +1,11 @@
 package com.qlc.modules.shared.service.security;
 
 import com.qlc.modules.shared.enums.BlockedScope;
+import com.qlc.modules.shared.exception.AttemptLimitExceededException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import static com.qlc.modules.shared.utils.PublicFunctions.getMessage;
 
 @Service
 @RequiredArgsConstructor
@@ -12,15 +15,28 @@ public class FailureHandlerService {
     private final AttemptTrackerService attemptTrackerService;
     private final BlockService blockService;
 
-    public void handleFailure(String scopeKey, FailureContext context) {
+    public void handleFailure(String scopeKey, FailureContext context, String message) {
         int attempts = attemptTrackerService.increment(scopeKey);
 
+
         if (attempts >= context.getPermAttempts()) {
-            blockService.blockPermanently(BlockedScope.DEVICE_FINGERPRINT,scopeKey, "too many failures.");
+            blockService.blockPermanently(BlockedScope.DEVICE_FINGERPRINT, scopeKey,
+                    getMessage("auth.permanent_block"));
             attemptTrackerService.reset(scopeKey);
+            throw new AttemptLimitExceededException(getMessage("auth.permanently_blocked"), 0, true);
         } else if (attempts >= context.getMaxAttempts()) {
-            blockService.blockTemporarily(BlockedScope.DEVICE_FINGERPRINT,scopeKey, "Too many attempts.", context.getTempBlockDuration());
+            blockService.blockTemporarily(BlockedScope.DEVICE_FINGERPRINT, scopeKey,
+                    getMessage("auth.temp_block"), context.getTempBlockDuration());
             attemptTrackerService.reset(scopeKey);
+            throw new AttemptLimitExceededException(getMessage("auth.temporarily_blocked"), 0, true);
+        } else {
+            int attemptsLeft = context.getMaxAttempts() - attempts;
+
+            String remainingAttemptsMsg = getMessage("auth.remaining_attempts");
+
+            String fullMessage = message + " " + getMessage("warning")+": "+ attemptsLeft+ remainingAttemptsMsg;
+            throw new AttemptLimitExceededException(fullMessage, attemptsLeft, false);
+
         }
     }
 

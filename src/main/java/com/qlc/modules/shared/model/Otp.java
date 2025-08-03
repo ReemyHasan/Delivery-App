@@ -5,8 +5,10 @@ import com.qlc.modules.shared.enums.NotificationChannel;
 import com.qlc.modules.shared.enums.OtpType;
 import com.qlc.modules.shared.enums.UserType;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.RequiredArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -16,6 +18,8 @@ import java.time.LocalDateTime;
 @Table(name = "otp")
 @Data
 @Builder
+@RequiredArgsConstructor
+@AllArgsConstructor
 public class Otp {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
