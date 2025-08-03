@@ -1,0 +1,186 @@
+package com.qlc.modules.client.service;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.qlc.infrastructure.service.JwtService;
+import com.qlc.infrastructure.service.RedisCacheService;
+import com.qlc.infrastructure.service.TokenBlacklistService;
+import com.qlc.modules.client.dto.request.LoginRequest;
+import com.qlc.modules.client.dto.request.RegisterRequest;
+import com.qlc.modules.client.dto.response.AuthResponse;
+import com.qlc.modules.client.dto.response.ClientDTO;
+import com.qlc.modules.client.mapper.ClientMapper;
+import com.qlc.modules.client.model.Client;
+import com.qlc.modules.client.repository.ClientRepository;
+import com.qlc.modules.shared.constants.Constants;
+import com.qlc.modules.shared.enums.BlockedScope;
+import com.qlc.modules.shared.enums.ClientStatus;
+import com.qlc.modules.shared.enums.OtpType;
+import com.qlc.modules.shared.enums.UserType;
+import com.qlc.modules.shared.service.OtpService;
+import com.qlc.modules.shared.service.security.BlockService;
+import com.qlc.modules.shared.service.security.FailureContext;
+import com.qlc.modules.shared.service.security.FailureHandlerService;
+import io.jsonwebtoken.Claims;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.time.Duration;
+import java.util.Date;
+
+import static com.qlc.modules.shared.utils.PublicFunctions.getMessage;
+
+@Service
+@RequiredArgsConstructor
+public class AuthService {
+
+
+    private final ClientRepository clientRepository;
+    private final OtpService otpService;
+
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+
+    private final ClientMapper clientMapper;
+    private final TokenBlacklistService tokenBlacklistService;
+    private final RedisCacheService redisCacheService;
+    private final BlockService blockService;
+    private final FailureHandlerService failureHandlerService;
+
+    @Autowired
+    private AuthenticationManager authenticationManager;
+    @Value(Constants.SAVED_DAYS_DEVICE_FINGERPRINT)
+    private int SAVED_DAYS_DEVICE_FINGERPRINT;
+
+
+    @Transactional
+    public AuthResponse register(RegisterRequest request, String fingerprint) throws BadRequestException {
+        String nationalId = request.getNationalId();
+
+        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,fingerprint);
+        blockService.checkBlocked(BlockedScope.NATIONAL_ID,nationalId);
+
+        // only one account per device
+        if (clientRepository.existsByDeviceFingerprint(fingerprint)) {
+            throw new BadRequestException(getMessage("account_already_existed"));
+        }
+
+        String encodedPassword = passwordEncoder.encode(request.getPassword());
+
+        Client client = Client.builder()
+                .fullName(request.getFullName())
+                .password(encodedPassword)
+                .nationalId(request.getNationalId())
+                .phoneNumber(request.getPhoneNumber())
+                .status(ClientStatus.PENDING)
+                .deviceFingerprint(fingerprint)
+                .build();
+
+        client = clientRepository.save(client);
+
+        String token = jwtService.generateToken(client, false);
+
+        otpService.sendOtp(request.getPhoneNumber(),client.getId(),UserType.CLIENT,fingerprint, OtpType.REGISTRATION);
+        ClientDTO clientDTO = clientMapper.toDto(client);
+
+        return new AuthResponse(token, clientDTO);
+    }
+
+    public Client getUserByUsername(String username){
+        return clientRepository.findByPhoneNumber(username)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("client.not_found")));
+    }
+
+    @Transactional
+    public void verifyOtp(Client user,String code, String fingerprint) throws BadRequestException {
+        otpService.verifyOtp(user.getPhoneNumber(), code, fingerprint);
+
+        user.setStatus(ClientStatus.ACTIVE);
+        user.setDeviceFingerprint(fingerprint);
+        user.setTempDeviceFingerprint(null);
+        clientRepository.save(user);
+    }
+
+
+    public AuthResponse login(LoginRequest request, String fingerprint) throws BadRequestException {
+
+        Client client = clientRepository.findByPhoneNumber(request.getPhoneNumber())
+                .orElseThrow(() -> new UsernameNotFoundException(getMessage("client.not_found")));
+
+
+        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,fingerprint);
+        blockService.checkBlocked(BlockedScope.NATIONAL_ID, client.getNationalId());
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(client.getUsername(), request.getPassword())
+            );
+
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        } catch (BadCredentialsException ex) {
+            failureHandlerService.handleFailure(fingerprint, FailureContext.LOGIN);
+            throw ex;
+        }
+
+        failureHandlerService.resetFailures(fingerprint);
+
+        // check if device has changed
+        String cachedDeviceId = redisCacheService.get("client:currentDevice:" + client.getId(), new TypeReference<String>() {});
+        if (cachedDeviceId != null && !cachedDeviceId.equals(fingerprint)) {
+            otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, OtpType.LOGIN);
+            throw new BadRequestException(getMessage("new_device.otp_verification_required"));
+        }
+
+        // save new device as current
+        redisCacheService.put("client:currentDevice:" + client.getId(), fingerprint, Duration.ofDays(SAVED_DAYS_DEVICE_FINGERPRINT));
+
+
+        String token = jwtService.generateToken(client, false);
+
+        return loginResponse(client, token);
+    }
+
+    public AuthResponse loginResponse(Client client, String token){
+        ClientDTO clientDTO = clientMapper.toDto(client);
+
+        return new AuthResponse(token, clientDTO);
+
+    }
+    public void logout(HttpServletRequest request, HttpServletResponse response, String token) {
+        // Blacklist the access token
+        Date expirationDate = jwtService.extractExpiration(token, UserType.CLIENT);
+        long expirationMillis = expirationDate.getTime();
+        long ttl = expirationMillis - System.currentTimeMillis();
+
+        if (ttl > 0) {
+            tokenBlacklistService.blacklistToken(token, ttl);
+        }
+
+    }
+
+    public void resendCode(String username, String fingerprint, OtpType otpType) {
+        Client client = clientRepository.findByPhoneNumber(username)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("client.not_found")));
+
+        otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, otpType);
+    }
+
+    public String extractUsername(String token, UserType type) {
+        return jwtService.extractUsername(token, type);
+    }
+
+
+}

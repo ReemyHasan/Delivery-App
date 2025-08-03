@@ -1,0 +1,97 @@
+package com.qlc.modules.client.model;
+
+import com.qlc.modules.shared.enums.ClientStatus;
+import com.qlc.modules.shared.enums.Gender;
+import com.qlc.modules.shared.enums.Language;
+import com.qlc.modules.shared.enums.UserType;
+import com.qlc.modules.shared.model.City;
+import com.qlc.modules.shared.model.Governorate;
+import com.qlc.modules.shared.service.AuthUser;
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
+
+@Entity
+@Table(name = "clients")
+@Data
+@Builder
+@RequiredArgsConstructor
+@AllArgsConstructor
+public class Client implements AuthUser {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Enumerated(EnumType.STRING)
+    private ClientStatus status = ClientStatus.PENDING;
+
+    private String fullName;
+    private String nationalId;
+    private String phoneNumber;
+    private String password;
+
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
+    private String email;
+    private LocalDate birthDate;
+
+    @Enumerated(EnumType.STRING)
+    private Language preferredLanguage;
+
+
+    @Column(name = "temp_device_fingerprint")
+    private String tempDeviceFingerprint;
+
+    @Column(name = "device_fingerprint")
+    private String deviceFingerprint;
+
+    @ManyToOne
+    @JoinColumn(name = "governorate_id")
+    private Governorate governorate;
+
+    @ManyToOne
+    @JoinColumn(name = "city_id")
+    private City city;
+
+    @Column(columnDefinition = "TEXT")
+    private String homeAddress;
+
+    @CreationTimestamp
+    @Column(updatable = false)
+    protected LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    protected LocalDateTime updatedAt;
+
+    @Override
+    public String getUsername() { return this.getPhoneNumber(); }
+//
+//    @Override
+//    public String getPassword() { return this.getPassword(); }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority("CLIENT"));
+    }
+
+//    @Override
+//    public Long getId() { return this.getId(); }
+
+    @Override
+    public UserType getType() { return UserType.CLIENT; }
+
+
+    @Override
+    public String getCurrentStatus() { return this.getStatus().toString(); }
+
+    @Override
+    public String getUserDeviceFingerPrint() { return this.getDeviceFingerprint(); }
+
+}

@@ -1,0 +1,80 @@
+spring:
+  application:
+    name: qlc
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/qlc?useSSL=false&serverTimezone=UTC
+    username: root
+    password: reem123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+    locale: en
+    locale-resolver: fixed
+
+  http:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+  redis:
+    host: localhost
+    port: 6379
+    timeout: 60000
+
+  jackson:
+    deserialization:
+      fail-on-invalid-subtype: false
+    property-naming-strategy: SNAKE_CASE
+
+  servlet:
+    multipart:
+      enabled: true
+      resolve-lazily: false
+      max-file-size: 128KB
+      max-request-size: 128KB
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+logging:
+  level:
+    org:
+      hibernate:
+        SQL: DEBUG
+        type:
+          descriptor:
+            sql:
+              BasicBinder: TRACE
+
+media:
+  storage:
+    type: local
+    local-path: "uploads"
+    baseUrl: localhost:8080
+
+jwt:
+  client_secret: ${CLIENT_SECRET}
+  employee_secret: c8510cafa0cfa938a819862236806e5734389cad02d41b35b554e85cb7d332f787d7465d3a89148161cec80df2d46ec9a3efdbe107e55a7a1b57e8af62a4c6c3
+  token:
+      expires: 1440
+      reset-expiry: 10
+      refresh-token-days: 365

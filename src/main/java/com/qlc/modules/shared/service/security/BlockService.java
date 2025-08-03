@@ -1,0 +1,54 @@
+package com.qlc.modules.shared.service.security;
+
+
+import com.qlc.modules.shared.enums.BlockedScope;
+import com.qlc.modules.shared.exception.UserBlockedException;
+import com.qlc.modules.shared.model.BlockedSource;
+import com.qlc.modules.shared.repository.BlockedSourceRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+
+import static com.qlc.modules.shared.utils.PublicFunctions.getMessage;
+
+@Service
+@RequiredArgsConstructor
+public class BlockService {
+
+    private final BlockedSourceRepository blockedSourceRepository;
+
+    public void checkBlocked(BlockedScope scope, String scopeKey) {
+        if (isBlocked(scope, scopeKey)) {
+            throw new UserBlockedException(getMessage("device_or_user_blocked"));
+        }
+    }
+
+    public void blockTemporarily(BlockedScope scope,String scopeKey, String reason, Duration duration) {
+        blockedSourceRepository.save(BlockedSource.builder()
+                .scope(scope) // or adapt dynamically
+                .value(scopeKey)
+                .reason(reason)
+                .blockedUntil(LocalDateTime.now().plus(duration))
+                .build());
+    }
+
+    public void blockPermanently(BlockedScope scope,String scopeKey, String reason) {
+        blockedSourceRepository.save(BlockedSource.builder()
+                .scope(scope)
+                .value(scopeKey)
+                .reason(reason)
+                .blockedUntil(null)
+                .build());
+    }
+
+    public boolean isBlocked(BlockedScope scope,String scopeKey) {
+        return blockedSourceRepository
+                .findTopByScopeAndValueOrderByCreatedAtDesc(scope, scopeKey)
+                .map(b -> b.getBlockedUntil() == null || b.getBlockedUntil().isAfter(LocalDateTime.now()))
+                .orElse(false);
+    }
+
+
+}

@@ -1,0 +1,21 @@
+package com.qlc.config;
+
+import com.qlc.infrastructure.service.LocalComponents.JsonMessageSource;
+import com.qlc.infrastructure.service.LocalComponents.UserLocaleResolver;
+import org.springframework.context.MessageSource;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.LocaleResolver;
+
+@Configuration
+public class LocaleConfig {
+    @Bean
+    public LocaleResolver localeResolver(UserLocaleResolver resolver) {
+        return resolver;
+    }
+
+    @Bean
+    public MessageSource messageSource(JsonMessageSource jsonMessageSource) {
+        return jsonMessageSource;
+    }
+}
