@@ -1,6 +1,6 @@
 package com.qlc.infrastructure.middleware.client;
 
-import com.qlc.modules.shared.enums.ClientStatus;
+import com.qlc.modules.client.model.ClientStatus;
 import com.qlc.modules.shared.service.AuthUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Objects;
 
-import static com.qlc.modules.shared.utils.PublicFunctions.getMessage;
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 
 @Component

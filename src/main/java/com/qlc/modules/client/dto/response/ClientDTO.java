@@ -2,10 +2,10 @@ package com.qlc.modules.client.dto.response;
 
 import com.qlc.modules.shared.dto.response.CityDTO;
 import com.qlc.modules.shared.dto.response.GovernorateDTO;
-import com.qlc.modules.shared.enums.ClientStatus;
-import com.qlc.modules.shared.enums.Gender;
-import com.qlc.modules.shared.enums.Language;
-import com.qlc.modules.shared.enums.ProfileReviewStatus;
+import com.qlc.modules.client.model.ClientStatus;
+import com.qlc.general.enums.Gender;
+import com.qlc.general.enums.Language;
+import com.qlc.modules.client.model.ProfileReviewStatus;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 

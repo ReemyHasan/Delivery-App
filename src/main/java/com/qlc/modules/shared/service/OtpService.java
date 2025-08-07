@@ -1,11 +1,11 @@
 package com.qlc.modules.shared.service;
 
 import com.qlc.infrastructure.service.SmsService;
-import com.qlc.modules.shared.constants.Constants;
-import com.qlc.modules.shared.enums.BlockedScope;
-import com.qlc.modules.shared.enums.NotificationChannel;
-import com.qlc.modules.shared.enums.OtpType;
-import com.qlc.modules.shared.enums.UserType;
+import com.qlc.general.constants.Constants;
+import com.qlc.general.enums.BlockedScope;
+import com.qlc.general.enums.NotificationChannel;
+import com.qlc.general.enums.OtpType;
+import com.qlc.general.enums.UserType;
 import com.qlc.modules.shared.model.Otp;
 import com.qlc.modules.shared.repository.OtpRepository;
 import com.qlc.modules.shared.service.security.BlockService;
@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Optional;
 
-import static com.qlc.modules.shared.utils.PublicFunctions.getMessage;
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
 @RequiredArgsConstructor

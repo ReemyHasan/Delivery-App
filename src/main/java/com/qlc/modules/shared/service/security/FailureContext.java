@@ -1,6 +1,6 @@
 package com.qlc.modules.shared.service.security;
 
-import com.qlc.modules.shared.constants.Constants;
+import com.qlc.general.constants.Constants;
 import lombok.Getter;
 
 import java.time.Duration;

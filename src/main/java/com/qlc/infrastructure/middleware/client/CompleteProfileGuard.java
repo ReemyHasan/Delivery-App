@@ -1,7 +1,7 @@
 package com.qlc.infrastructure.middleware.client;
 
 
-import com.qlc.modules.shared.constants.RouteConstants;
+import com.qlc.general.constants.RouteConstants;
 import com.qlc.modules.shared.service.AuthUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-import static com.qlc.modules.shared.utils.PublicFunctions.getMessage;
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Component
 @RequiredArgsConstructor

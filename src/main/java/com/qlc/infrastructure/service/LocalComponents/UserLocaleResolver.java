@@ -3,7 +3,7 @@ package com.qlc.infrastructure.service.LocalComponents;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.qlc.infrastructure.service.RedisCacheService;
 import com.qlc.modules.client.model.Client;
-import com.qlc.modules.shared.enums.Language;
+import com.qlc.general.enums.Language;
 import com.qlc.modules.shared.service.AuthUser;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;

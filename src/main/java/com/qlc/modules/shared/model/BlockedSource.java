@@ -1,6 +1,6 @@
 package com.qlc.modules.shared.model;
 
-import com.qlc.modules.shared.enums.BlockedScope;
+import com.qlc.general.enums.BlockedScope;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

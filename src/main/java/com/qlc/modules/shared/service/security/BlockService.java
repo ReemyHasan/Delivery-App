@@ -1,8 +1,8 @@
 package com.qlc.modules.shared.service.security;
 
 
-import com.qlc.modules.shared.enums.BlockedScope;
-import com.qlc.modules.shared.exception.UserBlockedException;
+import com.qlc.general.enums.BlockedScope;
+import com.qlc.general.exception.UserBlockedException;
 import com.qlc.modules.shared.model.BlockedSource;
 import com.qlc.modules.shared.repository.BlockedSourceRepository;
 import lombok.RequiredArgsConstructor;
@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
-import static com.qlc.modules.shared.utils.PublicFunctions.getMessage;
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
 @RequiredArgsConstructor

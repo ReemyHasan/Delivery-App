@@ -2,7 +2,7 @@ package com.qlc.infrastructure.service.LocalComponents;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.qlc.modules.shared.enums.Language;
+import com.qlc.general.enums.Language;
 import jakarta.annotation.PostConstruct;
 import org.springframework.context.MessageSource;
 import org.springframework.context.MessageSourceResolvable;

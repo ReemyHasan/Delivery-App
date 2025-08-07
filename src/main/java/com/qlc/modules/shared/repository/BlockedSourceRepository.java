@@ -1,6 +1,6 @@
 package com.qlc.modules.shared.repository;
 
-import com.qlc.modules.shared.enums.BlockedScope;
+import com.qlc.general.enums.BlockedScope;
 import com.qlc.modules.shared.model.BlockedSource;
 import org.springframework.data.jpa.repository.JpaRepository;
 

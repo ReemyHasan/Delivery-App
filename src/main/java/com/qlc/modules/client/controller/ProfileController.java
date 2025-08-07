@@ -7,9 +7,9 @@ import com.qlc.modules.client.dto.request.UpdateProfileRequest;
 import com.qlc.modules.client.dto.response.ClientDTO;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.client.service.ClientDetailsService;
-import com.qlc.modules.shared.constants.RouteConstants;
+import com.qlc.general.constants.RouteConstants;
 import com.qlc.modules.client.dto.response.ProfileImageDTO;
-import com.qlc.modules.shared.response.ApiResponse;
+import com.qlc.general.response.ApiResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Set;
 
-import static com.qlc.modules.shared.utils.PublicFunctions.getMessage;
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Slf4j
 @RestController

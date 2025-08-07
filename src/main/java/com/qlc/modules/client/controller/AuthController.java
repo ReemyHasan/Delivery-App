@@ -7,10 +7,9 @@ import com.qlc.modules.client.dto.request.VerifyOtpRequest;
 import com.qlc.modules.client.dto.response.AuthResponse;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.client.service.AuthService;
-import com.qlc.modules.shared.constants.RouteConstants;
-import com.qlc.modules.shared.enums.OtpType;
-import com.qlc.modules.shared.enums.UserType;
-import com.qlc.modules.shared.response.ApiResponse;
+import com.qlc.general.constants.RouteConstants;
+import com.qlc.general.enums.OtpType;
+import com.qlc.general.response.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -23,7 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import static com.qlc.modules.shared.utils.PublicFunctions.*;
+import static com.qlc.general.utils.PublicFunctions.*;
 
 
 @Slf4j

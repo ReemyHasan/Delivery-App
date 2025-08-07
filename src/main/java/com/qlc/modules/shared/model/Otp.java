@@ -1,9 +1,9 @@
 package com.qlc.modules.shared.model;
 
 
-import com.qlc.modules.shared.enums.NotificationChannel;
-import com.qlc.modules.shared.enums.OtpType;
-import com.qlc.modules.shared.enums.UserType;
+import com.qlc.general.enums.NotificationChannel;
+import com.qlc.general.enums.OtpType;
+import com.qlc.general.enums.UserType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

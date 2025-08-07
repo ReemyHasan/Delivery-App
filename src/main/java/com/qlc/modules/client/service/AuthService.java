@@ -10,13 +10,17 @@ import com.qlc.modules.client.dto.response.AuthResponse;
 import com.qlc.modules.client.dto.response.ClientDTO;
 import com.qlc.modules.client.mapper.ClientMapper;
 import com.qlc.modules.client.model.Client;
+import com.qlc.modules.client.model.ClientStatus;
+import com.qlc.modules.client.model.ProfileReviewStatus;
 import com.qlc.modules.client.repository.ClientRepository;
-import com.qlc.modules.shared.constants.Constants;
-import com.qlc.modules.shared.enums.*;
+import com.qlc.general.constants.Constants;
 import com.qlc.modules.shared.service.OtpService;
 import com.qlc.modules.shared.service.security.BlockService;
 import com.qlc.modules.shared.service.security.FailureContext;
 import com.qlc.modules.shared.service.security.FailureHandlerService;
+import com.qlc.general.enums.BlockedScope;
+import com.qlc.general.enums.OtpType;
+import com.qlc.general.enums.UserType;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -37,7 +41,7 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.util.Date;
 
-import static com.qlc.modules.shared.utils.PublicFunctions.getMessage;
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
 @RequiredArgsConstructor
@@ -90,7 +94,7 @@ public class AuthService {
 
 //        String token = jwtService.generateToken(client, false);
 
-        otpService.sendOtp(request.getPhoneNumber(),client.getId(),UserType.CLIENT,fingerprint, OtpType.REGISTRATION, "");
+        otpService.sendOtp(request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.REGISTRATION, "");
         ClientDTO clientDTO = clientMapper.toDto(client);
 
         return new AuthResponse(null, clientDTO);

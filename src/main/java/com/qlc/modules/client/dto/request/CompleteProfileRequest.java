@@ -1,8 +1,8 @@
 package com.qlc.modules.client.dto.request;
 
-import com.qlc.modules.shared.enums.Gender;
-import com.qlc.modules.shared.utils.validation.EnumValue;
-import com.qlc.modules.shared.utils.validation.FileConstraint;
+import com.qlc.general.enums.Gender;
+import com.qlc.general.utils.validation.EnumValue;
+import com.qlc.general.utils.validation.FileConstraint;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

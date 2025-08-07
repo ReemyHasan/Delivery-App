@@ -2,7 +2,7 @@ package com.qlc.modules.shared.service.security;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.qlc.infrastructure.service.RedisCacheService;
-import com.qlc.modules.shared.constants.Constants;
+import com.qlc.general.constants.Constants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

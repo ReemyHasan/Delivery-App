@@ -1,6 +1,6 @@
 package com.qlc.modules.client.dto.request;
 
-import com.qlc.modules.shared.utils.validation.FileConstraint;
+import com.qlc.general.utils.validation.FileConstraint;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;

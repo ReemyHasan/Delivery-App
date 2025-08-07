@@ -1,8 +1,8 @@
 package com.qlc.modules.client.dto.request;
 
 import com.qlc.modules.client.model.Client;
-import com.qlc.modules.shared.utils.validation.MatchFields;
-import com.qlc.modules.shared.utils.validation.Unique;
+import com.qlc.general.utils.validation.MatchFields;
+import com.qlc.general.utils.validation.Unique;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;

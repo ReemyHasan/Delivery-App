@@ -1,7 +1,7 @@
 package com.qlc.infrastructure.service;
 
 
-import com.qlc.modules.shared.enums.UserType;
+import com.qlc.general.enums.UserType;
 import com.qlc.modules.shared.service.AuthUser;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtBuilder;

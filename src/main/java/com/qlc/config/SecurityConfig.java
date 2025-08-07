@@ -1,7 +1,7 @@
 package com.qlc.config;
 
 
-import com.qlc.modules.shared.constants.RouteConstants;
+import com.qlc.general.constants.RouteConstants;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;

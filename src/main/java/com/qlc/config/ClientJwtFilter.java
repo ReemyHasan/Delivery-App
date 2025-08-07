@@ -4,8 +4,8 @@ import com.qlc.infrastructure.middleware.client.ClientRequestGuard;
 import com.qlc.infrastructure.service.JwtService;
 import com.qlc.infrastructure.service.TokenBlacklistService;
 import com.qlc.modules.client.service.ClientDetailsService;
-import com.qlc.modules.shared.enums.UserType;
-import com.qlc.modules.shared.exception.UserBlockedException;
+import com.qlc.general.enums.UserType;
+import com.qlc.general.exception.UserBlockedException;
 import com.qlc.modules.shared.service.AuthUser;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -26,7 +26,7 @@ import java.io.IOException;
 import java.nio.file.AccessDeniedException;
 import java.util.List;
 
-import static com.qlc.modules.shared.utils.PublicFunctions.getMessage;
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Component
 @RequiredArgsConstructor

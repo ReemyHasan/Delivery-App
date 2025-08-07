@@ -1,6 +1,6 @@
 package com.qlc.infrastructure.middleware.client;
 
-import com.qlc.modules.shared.constants.RouteConstants;
+import com.qlc.general.constants.RouteConstants;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

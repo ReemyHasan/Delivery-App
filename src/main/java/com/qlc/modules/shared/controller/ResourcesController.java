@@ -1,9 +1,9 @@
 package com.qlc.modules.shared.controller;
 
-import com.qlc.modules.shared.constants.RouteConstants;
+import com.qlc.general.constants.RouteConstants;
 import com.qlc.modules.shared.dto.response.CityDTO;
 import com.qlc.modules.shared.dto.response.GovernorateDTO;
-import com.qlc.modules.shared.response.ApiResponse;
+import com.qlc.general.response.ApiResponse;
 import com.qlc.modules.shared.service.ResourcesService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

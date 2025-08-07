@@ -9,15 +9,14 @@ import com.qlc.modules.client.dto.response.ClientDTO;
 import com.qlc.modules.client.mapper.ClientMapper;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.client.repository.ClientRepository;
-import com.qlc.modules.shared.enums.Gender;
-import com.qlc.modules.shared.enums.Language;
-import com.qlc.modules.shared.enums.ProfileReviewStatus;
+import com.qlc.general.enums.Gender;
+import com.qlc.general.enums.Language;
+import com.qlc.modules.client.model.ProfileReviewStatus;
 import com.qlc.modules.shared.model.City;
 import com.qlc.modules.shared.model.Governorate;
 import com.qlc.modules.shared.service.ResourcesService;
-import com.qlc.modules.shared.utils.ReferenceResolver;
+import com.qlc.general.utils.ReferenceResolver;
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -28,7 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 
-import static com.qlc.modules.shared.utils.PublicFunctions.getMessage;
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
 @RequiredArgsConstructor

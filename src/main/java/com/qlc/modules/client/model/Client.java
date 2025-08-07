@@ -1,9 +1,11 @@
 package com.qlc.modules.client.model;
 
-import com.qlc.modules.shared.enums.*;
 import com.qlc.modules.shared.model.City;
 import com.qlc.modules.shared.model.Governorate;
 import com.qlc.modules.shared.service.AuthUser;
+import com.qlc.general.enums.Gender;
+import com.qlc.general.enums.Language;
+import com.qlc.general.enums.UserType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

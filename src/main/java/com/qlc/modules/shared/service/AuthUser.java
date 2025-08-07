@@ -1,6 +1,6 @@
 package com.qlc.modules.shared.service;
 
-import com.qlc.modules.shared.enums.UserType;
+import com.qlc.general.enums.UserType;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;

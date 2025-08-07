@@ -1,11 +1,11 @@
 package com.qlc.modules.shared.service.security;
 
-import com.qlc.modules.shared.enums.BlockedScope;
-import com.qlc.modules.shared.exception.AttemptLimitExceededException;
+import com.qlc.general.enums.BlockedScope;
+import com.qlc.general.exception.AttemptLimitExceededException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import static com.qlc.modules.shared.utils.PublicFunctions.getMessage;
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
 @RequiredArgsConstructor

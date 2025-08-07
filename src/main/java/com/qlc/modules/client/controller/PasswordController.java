@@ -2,8 +2,8 @@ package com.qlc.modules.client.controller;
 
 import com.qlc.modules.client.dto.request.*;
 import com.qlc.modules.client.service.PasswordService;
-import com.qlc.modules.shared.constants.RouteConstants;
-import com.qlc.modules.shared.response.ApiResponse;
+import com.qlc.general.constants.RouteConstants;
+import com.qlc.general.response.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
-import static com.qlc.modules.shared.utils.PublicFunctions.*;
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @RestController
 @RequiredArgsConstructor

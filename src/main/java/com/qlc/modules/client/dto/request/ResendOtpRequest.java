@@ -1,7 +1,7 @@
 package com.qlc.modules.client.dto.request;
 
-import com.qlc.modules.shared.enums.OtpType;
-import com.qlc.modules.shared.utils.validation.EnumValue;
+import com.qlc.general.enums.OtpType;
+import com.qlc.general.utils.validation.EnumValue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;

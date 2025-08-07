@@ -1,7 +1,7 @@
 package com.qlc.modules.client.dto.request;
 
-import com.qlc.modules.shared.utils.validation.MatchCurrentPassword;
-import com.qlc.modules.shared.utils.validation.MatchFields;
+import com.qlc.general.utils.validation.MatchCurrentPassword;
+import com.qlc.general.utils.validation.MatchFields;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
