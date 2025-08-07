@@ -16,14 +16,27 @@ public class RouteConstants {
 
 
         public static final String RESET_PASSWORD = ROOT + "/reset-password";
+        public static final String COMPLETE_PROFILE = ROOT + "/complete-profile";
+        public static final String SET_PREFERRED_LANGUAGE = ROOT + "/set-preferred-language";
+
+        public static final String UPDATE_PROFILE = ROOT + "/update-profile";
+        public static final String DELETE_ACCOUNT = ROOT + "/delete-account";
+        public static final String UPDATE_PROFILE_IMAGE = ROOT + "/update-profile-image";
 
 
     }
 
     public static class StaticData {
         public static final String ROOT = API + "/resources";
-        public static final String COUNTRY = ROOT + "/governorates";
-        public static final String CITY = ROOT + "/cities";
+        public static final String GOVERNORATES = ROOT + "/governorates";
+        public static final String CITIES = ROOT + "/cities";
+        public static final String GOVERNORATE_CITIES = ROOT + "/governorates/{governorateId}/cities";
+
+    }
+
+    public static class Package {
+        public static final String ROOT = API + "/packages";
+        public static final String CREATE = ROOT + "/";
 
     }
 

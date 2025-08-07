@@ -17,15 +17,15 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class RegisterRequest {
 
-    @NotNull(message = "{field.not_blank}")
-    @NotBlank(message = "{field.not_blank}")
-    @Size(min = 2, max = 30, message = "{Size.name}")
-    private String fullName;
-
-    @NotNull(message = "{field.not_blank}")
-    @NotBlank(message = "{field.not_blank}")
-    @Size(min = 2, max = 30, message = "{Size.name}")
-    private String nationalId;
+//    @NotNull(message = "{field.not_blank}")
+//    @NotBlank(message = "{field.not_blank}")
+//    @Size(min = 2, max = 30, message = "{Size.name}")
+//    private String fullName;
+//
+//    @NotNull(message = "{field.not_blank}")
+//    @NotBlank(message = "{field.not_blank}")
+//    @Size(min = 2, max = 30, message = "{Size.name}")
+//    private String nationalId;
 
 
     @NotNull(message = "{field.not_blank}")

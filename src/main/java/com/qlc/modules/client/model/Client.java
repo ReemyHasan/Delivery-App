@@ -1,9 +1,6 @@
 package com.qlc.modules.client.model;
 
-import com.qlc.modules.shared.enums.ClientStatus;
-import com.qlc.modules.shared.enums.Gender;
-import com.qlc.modules.shared.enums.Language;
-import com.qlc.modules.shared.enums.UserType;
+import com.qlc.modules.shared.enums.*;
 import com.qlc.modules.shared.model.City;
 import com.qlc.modules.shared.model.Governorate;
 import com.qlc.modules.shared.service.AuthUser;
@@ -52,6 +49,9 @@ public class Client implements AuthUser {
     @Column(name = "device_fingerprint")
     private String deviceFingerprint;
 
+    @Column(name = "profile_image")
+    private String profileImage;
+
     @ManyToOne
     @JoinColumn(name = "governorate_id")
     private Governorate governorate;
@@ -63,12 +63,42 @@ public class Client implements AuthUser {
     @Column(columnDefinition = "TEXT")
     private String homeAddress;
 
+    @Column(name = "front_view_national_id_image")
+    private String frontViewNationalIdImage;
+
+    @Column(name = "back_view_national_id_image")
+    private String backViewNationalIdImage;
+
+
+    private Boolean isComplete = false;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "profile_review_status")
+    private ProfileReviewStatus profileReviewStatus = ProfileReviewStatus.PENDING;
+
+
     @CreationTimestamp
     @Column(updatable = false)
     protected LocalDateTime createdAt;
 
     @UpdateTimestamp
     protected LocalDateTime updatedAt;
+
+
+    protected LocalDateTime deletedAt;
+
+
+    public boolean hasCompletedProfile() {
+        return fullName != null &&
+                phoneNumber != null &&
+                nationalId != null &&
+                gender != null &&
+                birthDate != null &&
+                governorate != null &&
+                city != null &&
+                frontViewNationalIdImage != null &&
+                backViewNationalIdImage != null;
+    }
 
     @Override
     public String getUsername() { return this.getPhoneNumber(); }
@@ -93,5 +123,11 @@ public class Client implements AuthUser {
 
     @Override
     public String getUserDeviceFingerPrint() { return this.getDeviceFingerprint(); }
+
+    @Override
+    public LocalDateTime getDeletedStatus() { return this.getDeletedAt(); }
+
+    @Override
+    public Boolean getCompleteProfile() { return this.getIsComplete(); }
 
 }

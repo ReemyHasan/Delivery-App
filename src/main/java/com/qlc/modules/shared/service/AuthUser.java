@@ -3,10 +3,14 @@ package com.qlc.modules.shared.service;
 import com.qlc.modules.shared.enums.UserType;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.LocalDateTime;
+
 public interface AuthUser extends UserDetails {
     Long getId();
     UserType getType();
     String getCurrentStatus();
+    LocalDateTime getDeletedStatus();
+    Boolean getCompleteProfile();
 
     String getUserDeviceFingerPrint();
 }

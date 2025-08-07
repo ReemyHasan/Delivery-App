@@ -18,7 +18,6 @@ public class FailureHandlerService {
     public void handleFailure(String scopeKey, FailureContext context, String message) {
         int attempts = attemptTrackerService.increment(scopeKey);
 
-
         if (attempts >= context.getPermAttempts()) {
             blockService.blockPermanently(BlockedScope.DEVICE_FINGERPRINT, scopeKey,
                     getMessage("auth.permanent_block"));
@@ -31,6 +30,11 @@ public class FailureHandlerService {
             throw new AttemptLimitExceededException(getMessage("auth.temporarily_blocked"), 0, true);
         } else {
             int attemptsLeft = context.getMaxAttempts() - attempts;
+
+            if (attemptsLeft == context.getMaxAttempts() - 1)
+            {
+                return;
+            }
 
             String remainingAttemptsMsg = getMessage("auth.remaining_attempts");
 

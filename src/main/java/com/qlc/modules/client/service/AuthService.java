@@ -12,10 +12,7 @@ import com.qlc.modules.client.mapper.ClientMapper;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.client.repository.ClientRepository;
 import com.qlc.modules.shared.constants.Constants;
-import com.qlc.modules.shared.enums.BlockedScope;
-import com.qlc.modules.shared.enums.ClientStatus;
-import com.qlc.modules.shared.enums.OtpType;
-import com.qlc.modules.shared.enums.UserType;
+import com.qlc.modules.shared.enums.*;
 import com.qlc.modules.shared.service.OtpService;
 import com.qlc.modules.shared.service.security.BlockService;
 import com.qlc.modules.shared.service.security.FailureContext;
@@ -67,39 +64,40 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request, String fingerprint) throws BadRequestException {
-        String nationalId = request.getNationalId();
+//        String nationalId = request.getNationalId();
 
         blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,fingerprint);
-        blockService.checkBlocked(BlockedScope.NATIONAL_ID,nationalId);
 
         // only one account per device
-        if (clientRepository.existsByDeviceFingerprint(fingerprint)) {
+        if (clientRepository.existsByDeviceFingerprintAndDeletedAtIsNull(fingerprint)) {
             throw new BadRequestException(getMessage("account_already_existed"));
         }
 
         String encodedPassword = passwordEncoder.encode(request.getPassword());
 
         Client client = Client.builder()
-                .fullName(request.getFullName())
+//                .fullName(request.getFullName())
                 .password(encodedPassword)
-                .nationalId(request.getNationalId())
+//                .nationalId(request.getNationalId())
                 .phoneNumber(request.getPhoneNumber())
                 .status(ClientStatus.PENDING)
                 .deviceFingerprint(fingerprint)
+                .isComplete(false)
+                .profileReviewStatus(ProfileReviewStatus.PENDING)
                 .build();
 
         client = clientRepository.save(client);
 
-        String token = jwtService.generateToken(client, false);
+//        String token = jwtService.generateToken(client, false);
 
-        otpService.sendOtp(request.getPhoneNumber(),client.getId(),UserType.CLIENT,fingerprint, OtpType.REGISTRATION);
+        otpService.sendOtp(request.getPhoneNumber(),client.getId(),UserType.CLIENT,fingerprint, OtpType.REGISTRATION, "");
         ClientDTO clientDTO = clientMapper.toDto(client);
 
-        return new AuthResponse(token, clientDTO);
+        return new AuthResponse(null, clientDTO);
     }
 
     public Client getUserByUsername(String username){
-        return clientRepository.findByPhoneNumber(username)
+        return clientRepository.findByPhoneNumberAndDeletedAtIsNull(username)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("client.not_found")));
     }
 
@@ -108,19 +106,13 @@ public class AuthService {
         blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,fingerprint);
         blockService.checkBlocked(BlockedScope.NATIONAL_ID, client.getNationalId());
 
-        if (client.getStatus().equals(ClientStatus.ACTIVE) && otpType.equals(OtpType.REGISTRATION)){
+        if (client.getStatus().equals(ClientStatus.ACTIVE_NO_PACKAGE_SENT) && otpType.equals(OtpType.REGISTRATION)){
 
             failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"));
 
         }
 
-        otpService.verifyOtp(client.getPhoneNumber(), code, fingerprint);
-
-        client.setStatus(ClientStatus.ACTIVE);
-        client.setDeviceFingerprint(fingerprint);
-        client.setTempDeviceFingerprint(null);
-        clientRepository.save(client);
-
+        verifyOtpAndActivate(client, code, fingerprint);
 
         String token = jwtService.generateToken(client, false);
 
@@ -128,10 +120,22 @@ public class AuthService {
 
     }
 
+    @Transactional
+    protected void verifyOtpAndActivate(Client client, String code, String fingerprint) throws BadRequestException {
+        otpService.verifyOtp(client.getPhoneNumber(), code, fingerprint);
+
+        if(client.getStatus().equals(ClientStatus.PENDING)) {
+            client.setStatus(ClientStatus.ACTIVE_NO_PACKAGE_SENT);
+        }
+        client.setDeviceFingerprint(fingerprint);
+        client.setTempDeviceFingerprint(null);
+        clientRepository.save(client);
+    }
+
 
     public AuthResponse login(LoginRequest request, String fingerprint) throws BadRequestException {
 
-        Client client = clientRepository.findByPhoneNumber(request.getPhoneNumber())
+        Client client = clientRepository.findByPhoneNumberAndDeletedAtIsNull(request.getPhoneNumber())
                 .orElseThrow(() -> new UsernameNotFoundException(getMessage("client.not_found")));
 
 
@@ -153,7 +157,10 @@ public class AuthService {
         // check if device has changed
         String cachedDeviceId = redisCacheService.get("client:currentDevice:" + client.getId(), new TypeReference<String>() {});
         if (cachedDeviceId != null && !cachedDeviceId.equals(fingerprint)) {
-            otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, OtpType.LOGIN);
+            client.setTempDeviceFingerprint(fingerprint);
+            clientRepository.save(client);
+
+            otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, OtpType.LOGIN, getMessage("new_device.otp_verification_required"));
             throw new BadRequestException(getMessage("new_device.otp_verification_required"));
         }
 
@@ -187,7 +194,7 @@ public class AuthService {
     public void resendCode(String username, String fingerprint, OtpType otpType) {
         blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,fingerprint);
 
-        Client client = clientRepository.findByPhoneNumber(username)
+        Client client = clientRepository.findByPhoneNumberAndDeletedAtIsNull(username)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("client.not_found")));
 
         blockService.checkBlocked(BlockedScope.NATIONAL_ID, client.getNationalId());
@@ -197,7 +204,7 @@ public class AuthService {
             failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"));
 
         }
-        otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, otpType);
+        otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, otpType, "");
     }
 
     public String extractUsername(String token, UserType type) {

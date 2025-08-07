@@ -5,6 +5,7 @@ import com.qlc.modules.shared.dto.response.GovernorateDTO;
 import com.qlc.modules.shared.enums.ClientStatus;
 import com.qlc.modules.shared.enums.Gender;
 import com.qlc.modules.shared.enums.Language;
+import com.qlc.modules.shared.enums.ProfileReviewStatus;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -28,4 +29,16 @@ public class ClientDTO {
     private CityDTO city;
     private String homeAddress;
     private LocalDateTime createdAt;
+
+
+    private String profileImage;
+
+//    private String frontViewNationalIdImage;
+//    private String backViewNationalIdImage;
+
+
+    private Boolean isComplete;
+    private ProfileReviewStatus profileReviewStatus;
+
+
 }

@@ -51,6 +51,8 @@ public class LocalFileStorageStrategy implements FileStorageStrategy {
 
     @Override
     public String generateUrl(String relativePath) {
+        if (relativePath == null)
+            return null;
         return mediaStorageProperties.getBaseUrl() + "/media/" + relativePath.replace("\\", "/"); // use relative web-accessible URL
     }
 }

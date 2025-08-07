@@ -1,0 +1,121 @@
+package com.qlc.modules.client.controller;
+
+import com.qlc.modules.client.dto.request.ChangeLanguageRequest;
+import com.qlc.modules.client.dto.request.CompleteProfileRequest;
+import com.qlc.modules.client.dto.request.ProfileImageRequest;
+import com.qlc.modules.client.dto.request.UpdateProfileRequest;
+import com.qlc.modules.client.dto.response.ClientDTO;
+import com.qlc.modules.client.model.Client;
+import com.qlc.modules.client.service.ClientDetailsService;
+import com.qlc.modules.shared.constants.RouteConstants;
+import com.qlc.modules.client.dto.response.ProfileImageDTO;
+import com.qlc.modules.shared.response.ApiResponse;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Valid;
+import jakarta.validation.Validator;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.coyote.BadRequestException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Set;
+
+import static com.qlc.modules.shared.utils.PublicFunctions.getMessage;
+
+@Slf4j
+@RestController
+@RequiredArgsConstructor
+@Validated
+public class ProfileController {
+
+    private final ClientDetailsService clientDetailsService;
+    @Autowired
+    private Validator validator;
+
+    @PostMapping(value = RouteConstants.CLientAuth.UPDATE_PROFILE)
+    public ResponseEntity<ApiResponse<ClientDTO>> updateProfile(
+            @RequestBody UpdateProfileRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) throws BadRequestException {
+
+        Client client = clientDetailsService.findByPhoneNumber(userDetails.getUsername());
+
+        request.setClientId(client.getId());
+
+        Set<ConstraintViolation<UpdateProfileRequest>> violations =
+                validator.validate(request);
+
+        if (!violations.isEmpty()) {
+            throw new ConstraintViolationException(violations);
+        }
+
+        ClientDTO clientDTO = clientDetailsService.updateProfile(request, client);
+
+        String message = getMessage("profile.updated");
+        return ResponseEntity.ok(new ApiResponse<>(true, message, clientDTO));
+    }
+
+    @PostMapping(value = RouteConstants.CLientAuth.COMPLETE_PROFILE)
+    public ResponseEntity<ApiResponse<ClientDTO>> completeProfile(
+            @Valid @ModelAttribute CompleteProfileRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) throws BadRequestException {
+
+        Client client = clientDetailsService.findByPhoneNumber(userDetails.getUsername());
+
+        ClientDTO clientDTO = clientDetailsService.completeProfile(request, client);
+
+        String message = getMessage("profile.completed_need_admin_review");
+        return ResponseEntity.ok(new ApiResponse<>(true, message, clientDTO));
+    }
+
+    @PostMapping(RouteConstants.CLientAuth.SET_PREFERRED_LANGUAGE)
+    public ResponseEntity<ApiResponse<ClientDTO>> setPreferredLanguage(
+            @Valid @RequestBody ChangeLanguageRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+
+        Client client = clientDetailsService.findByPhoneNumber(userDetails.getUsername());
+
+        clientDetailsService.setPreferredLanguage(request, client);
+
+        String message = getMessage("profile.preferred_language_updated");
+        return ResponseEntity.ok(new ApiResponse<>(true, message, null));
+    }
+
+    @PostMapping(RouteConstants.CLientAuth.DELETE_ACCOUNT)
+    public ResponseEntity<ApiResponse<Void>> deleteAccount(@AuthenticationPrincipal UserDetails userDetails
+    ) {
+
+        Client user = clientDetailsService.findByPhoneNumber(userDetails.getUsername());
+        clientDetailsService.deleteAccount(user);
+
+
+        String message = getMessage("delete_account_success");
+        return ResponseEntity.ok(new ApiResponse<>(true, message, null));
+
+
+    }
+
+    @PostMapping(
+            value = RouteConstants.CLientAuth.UPDATE_PROFILE_IMAGE,
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<ProfileImageDTO>> updateProfileImage(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @Valid @ModelAttribute ProfileImageRequest request
+    ) {
+
+        Client user = clientDetailsService.findByPhoneNumber(userDetails.getUsername());
+
+        String path = clientDetailsService.updateProfileImage(user, request);
+
+        String message = getMessage("user.update_image_successfully");
+
+        return ResponseEntity.ok()
+                .body(new ApiResponse<>(true, message, new ProfileImageDTO(path)));
+    }
+}

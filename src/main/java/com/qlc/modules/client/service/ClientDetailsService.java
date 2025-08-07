@@ -1,12 +1,32 @@
 package com.qlc.modules.client.service;
 
+import com.qlc.infrastructure.service.MediaService;
+import com.qlc.modules.client.dto.request.ChangeLanguageRequest;
+import com.qlc.modules.client.dto.request.CompleteProfileRequest;
+import com.qlc.modules.client.dto.request.ProfileImageRequest;
+import com.qlc.modules.client.dto.request.UpdateProfileRequest;
+import com.qlc.modules.client.dto.response.ClientDTO;
+import com.qlc.modules.client.mapper.ClientMapper;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.client.repository.ClientRepository;
+import com.qlc.modules.shared.enums.Gender;
+import com.qlc.modules.shared.enums.Language;
+import com.qlc.modules.shared.enums.ProfileReviewStatus;
+import com.qlc.modules.shared.model.City;
+import com.qlc.modules.shared.model.Governorate;
+import com.qlc.modules.shared.service.ResourcesService;
+import com.qlc.modules.shared.utils.ReferenceResolver;
+import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.time.LocalDateTime;
 
 import static com.qlc.modules.shared.utils.PublicFunctions.getMessage;
 
@@ -15,22 +35,162 @@ import static com.qlc.modules.shared.utils.PublicFunctions.getMessage;
 public class ClientDetailsService implements UserDetailsService {
 
     private final ClientRepository clientRepository;
+    private final ClientMapper clientMapper;
+    private final ReferenceResolver referenceResolver;
+    private final MediaService mediaService;
+    private final ResourcesService resourcesService;
 
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        return clientRepository.findByPhoneNumber(username)
+        return clientRepository.findByPhoneNumberAndDeletedAtIsNull(username)
                 .orElseThrow(() -> new UsernameNotFoundException(getMessage("client.not_found")));
     }
 
 
     public Client findByPhoneNumber(String phoneNumber) {
-        return clientRepository.findByPhoneNumber(phoneNumber)
+        return clientRepository.findByPhoneNumberAndDeletedAtIsNull(phoneNumber)
                 .orElseThrow(() -> new UsernameNotFoundException(getMessage("client.not_found")));
 
     }
 
     public void save(Client user) {
          clientRepository.save(user);
+    }
+
+    @Transactional
+    public ClientDTO updateProfile(UpdateProfileRequest request, Client client) throws BadRequestException {
+
+        if (request.getPhoneNumber() != null) {
+            client.setPhoneNumber(request.getPhoneNumber());
+        }
+
+        if (request.getEmail() != null) {
+            client.setEmail(request.getEmail());
+        }
+
+        if (request.getGovernorateId() != null) {
+            client.setGovernorate(referenceResolver.resolve(Governorate.class, request.getGovernorateId()));
+
+        }
+
+        if (request.getCityId() != null) {
+            City city = resourcesService.validateCityBelongsToGovernorate(request.getCityId(), request.getGovernorateId());
+            client.setCity(city);
+
+        }
+
+        if (request.getHomeAddress() != null) {
+            client.setHomeAddress(request.getHomeAddress());
+        }
+
+        if (client.hasCompletedProfile()) {
+            client.setIsComplete(true);
+            client.setProfileReviewStatus(ProfileReviewStatus.IN_REVIEW);
+        } else {
+            client.setIsComplete(false);
+            client.setProfileReviewStatus(ProfileReviewStatus.PENDING);
+        }
+
+        clientRepository.save(client);
+        return clientMapper.toDto(client);
+    }
+
+
+
+    public void setPreferredLanguage(ChangeLanguageRequest request, Client client) {
+
+
+        if (request.getPreferredLanguage() != null) {
+            client.setPreferredLanguage(Language.valueOf(request.getPreferredLanguage()));
+        }
+        clientRepository.save(client);
+    }
+
+
+
+    @Transactional
+    public ClientDTO completeProfile(CompleteProfileRequest request, Client client) throws BadRequestException {
+
+        if (request.getFull_name() != null) {
+            client.setFullName(request.getFull_name());
+        }
+
+        if (request.getNational_id() != null) {
+            client.setNationalId(request.getNational_id());
+        }
+
+        if (request.getGender() != null) {
+            client.setGender(Gender.valueOf(request.getGender()));
+        }
+
+
+        if (request.getBirth_date() != null) {
+            client.setBirthDate(request.getBirth_date());
+        }
+
+        if (request.getGovernorate_id() != null) {
+            boolean gvtExists = resourcesService.getAllGovernorates().stream()
+                    .anyMatch(gvt -> gvt.getId().equals(request.getGovernorate_id()));
+            if (!gvtExists) {
+                throw new BadRequestException(getMessage("governorate.not_exist"));
+
+            }
+            client.setGovernorate(referenceResolver.resolve(Governorate.class, request.getGovernorate_id()));
+
+        }
+
+        if (request.getCity_id() != null) {
+            City city = resourcesService.validateCityBelongsToGovernorate(request.getCity_id(), request.getGovernorate_id());
+            client.setCity(city);
+
+        }
+
+
+        if (request.getFront_view_national_id_image() != null) {
+            MultipartFile file1 = request.getFront_view_national_id_image();
+            String path = mediaService.storeFile("profile_images", file1);
+
+            client.setFrontViewNationalIdImage(path);
+        }
+
+        if (request.getBack_view_national_id_image() != null) {
+            MultipartFile file2 = request.getBack_view_national_id_image();
+            String path = mediaService.storeFile("profile_images", file2);
+
+            client.setBackViewNationalIdImage(path);
+        }
+
+        if (client.hasCompletedProfile()) {
+            client.setIsComplete(true);
+            client.setProfileReviewStatus(ProfileReviewStatus.IN_REVIEW);
+        } else {
+            client.setIsComplete(false);
+            client.setProfileReviewStatus(ProfileReviewStatus.PENDING);
+        }
+
+        clientRepository.save(client);
+        return clientMapper.toDto(client);
+    }
+
+
+    public void deleteAccount(Client user) {
+        user.setDeletedAt(LocalDateTime.now());
+        clientRepository.save(user);
+    }
+
+    public String updateProfileImage(Client user, ProfileImageRequest request){
+
+        MultipartFile file = request.getFile();
+        if (user.getProfileImage() != null){
+            mediaService.delete(user.getProfileImage());
+
+        }
+        String path = mediaService.storeFile("profile_images", file);
+
+        user.setProfileImage(path);
+        clientRepository.save(user);
+
+        return mediaService.getPublicUrl(user.getProfileImage());
     }
 }

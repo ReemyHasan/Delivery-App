@@ -22,5 +22,10 @@ public class AuthWhitelistGuard implements ClientRequestGuard {
         if (!authWhitelist.isWhitelisted(path) && Objects.equals(user.getCurrentStatus(), ClientStatus.PENDING.name())) {
             throw new AccessDeniedException(getMessage("user.not_verified"));
         }
+
+        if (user.getDeletedStatus() != null) {
+            throw new AccessDeniedException(getMessage("unauthorized"));
+        }
+
     }
 }

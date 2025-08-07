@@ -37,13 +37,14 @@ public class OtpService {
     @Value(Constants.OTP_DEFAULT_EXPIRATION_MINUTES)
     private int otpExpiryMinutes;
 
-    public void sendOtp(String phone, Long userId, UserType userType, String fingerprint, OtpType otpType) {
+
+    public void sendOtp(String phone, Long userId, UserType userType, String fingerprint, OtpType otpType, String message) {
         blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT, fingerprint);
 
 
         LocalDateTime expiresAt = LocalDateTime.ofInstant(
                 Instant.now().plus(Duration.ofMinutes(otpExpiryMinutes)),
-                ZoneId.systemDefault() // or use ZoneOffset.UTC if you want UTC
+                ZoneId.systemDefault()
         );
 
         String code = generateOtpCode();
@@ -60,7 +61,7 @@ public class OtpService {
         otpRepository.save(otp);
         smsService.sendOtp(phone, code); // your custom SMS sender
 
-        failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, "");
+        failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, message);
 
     }
 

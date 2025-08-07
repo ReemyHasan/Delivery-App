@@ -46,5 +46,23 @@
   "auth.temp_block" : "Too many attempts from this device.",
   "auth.permanent_block" : "Too many failures from this device.",
 
-  "password_confirmation.mismatch" : "Mismatch password with confirmation."
+  "password_confirmation.mismatch" : "Mismatch password with confirmation.",
+  "profile.updated" : "Your profile updated successfully!",
+  "size.name" : "field must be between 2 and 30 characters.",
+  "invalid_gender_value" : "Invalid gender value. Allowed values: MALE, FEMALE.",
+  "invalid_language" : "Invalid language. Please select a valid language option.",
+  "invalid_email_address" : "Invalid email address format.",
+  "governorate.not_exists" : "",
+  "city.not_exists" : "",
+  "delete_account_success" : "",
+  "profile_image.required" : "",
+  "user.update_image_successfully" : "",
+  "profile.not_completed_message" : "",
+  "profile.completed_need_admin_review" : "",
+  "profile.preferred_language_updated" : "",
+  "invalid_profile_update_data" : "Invalid profile update data",
+  "governorate.not_exist" : "Governorate does not exist.",
+  "city.not_exist" : "City does not exist.",
+  "city_not_exist_or_not_belong_to_governorate" : "City does not exist or doesn't belong to selected governorate"
+
 }

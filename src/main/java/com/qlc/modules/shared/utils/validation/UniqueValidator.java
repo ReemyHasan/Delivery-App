@@ -20,6 +20,8 @@ public class UniqueValidator implements ConstraintValidator<Unique, Object> {
 
     @PersistenceContext
     private EntityManager entityManager;
+    private boolean hasDeletedAt;
+
 
     @Override
     public void initialize(Unique constraintAnnotation) {
@@ -28,19 +30,31 @@ public class UniqueValidator implements ConstraintValidator<Unique, Object> {
         this.idField = constraintAnnotation.idField();
         this.excludeValue = constraintAnnotation.exclude();
         this.message = constraintAnnotation.message();
+
+        try {
+            entityClass.getDeclaredField("deletedAt");
+            hasDeletedAt = true;
+        } catch (NoSuchFieldException e) {
+            hasDeletedAt = false;
+        }
+
     }
 
     @Override
     public boolean isValid(Object value, ConstraintValidatorContext context) {
         if (value == null) return true;
 
-        String jpql = "SELECT COUNT(e) FROM " + entityClass.getName() + " e WHERE e." + fieldName + " = :value";
+
+        StringBuilder jpql = new StringBuilder("SELECT COUNT(e) FROM " + entityClass.getName() + " e WHERE e." + fieldName + " = :value");
 
         if (!excludeValue.isEmpty()) {
-            jpql += " AND e." + idField + " != :excludeValue";
+            jpql.append(" AND e.").append(idField).append(" != :excludeValue");
         }
 
-        Query query = entityManager.createQuery(jpql);
+        if (hasDeletedAt) {
+            jpql.append(" AND e.deletedAt IS NULL");
+        }
+        Query query = entityManager.createQuery(jpql.toString());
         query.setParameter("value", value);
         if (!excludeValue.isEmpty()) {
             query.setParameter("excludeValue", excludeValue);

@@ -1,5 +1,6 @@
 package com.qlc.modules.client.mapper;
 
+import com.qlc.infrastructure.service.MediaService;
 import com.qlc.modules.client.dto.response.ClientDTO;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.shared.mapper.CityMapper;
@@ -13,8 +14,9 @@ public class ClientMapper {
 
     private final CityMapper cityMapper;
     private final GovernorateMapper governorateMapper;
+    private final MediaService mediaService;
 
-    public ClientDTO toDto(Client client){
+    public ClientDTO toDto(Client client) {
         return new ClientDTO(client.getId(),
                 client.getFullName(),
                 client.getNationalId(),
@@ -24,10 +26,15 @@ public class ClientMapper {
                 client.getEmail(),
                 client.getBirthDate(),
                 client.getPreferredLanguage(),
-                client.getGovernorate() == null ? null :governorateMapper.toDto(client.getGovernorate()),
-                client.getCity() == null ? null :cityMapper.toDto(client.getCity()),
+                client.getGovernorate() == null ? null : governorateMapper.toDto(client.getGovernorate()),
+                client.getCity() == null ? null : cityMapper.toDto(client.getCity()),
                 client.getHomeAddress(),
-                client.getCreatedAt()
+                client.getCreatedAt(),
+                mediaService.getPublicUrl(client.getProfileImage()),
+//                mediaService.getPublicUrl(client.getFrontViewNationalIdImage()),
+//                mediaService.getPublicUrl(client.getBackViewNationalIdImage()),
+                client.getIsComplete(),
+                client.getProfileReviewStatus()
         );
     }
 }

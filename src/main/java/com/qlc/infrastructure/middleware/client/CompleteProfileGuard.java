@@ -1,0 +1,44 @@
+package com.qlc.infrastructure.middleware.client;
+
+
+import com.qlc.modules.shared.constants.RouteConstants;
+import com.qlc.modules.shared.service.AuthUser;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+import static com.qlc.modules.shared.utils.PublicFunctions.getMessage;
+
+@Component
+@RequiredArgsConstructor
+public class CompleteProfileGuard  implements ClientRequestGuard {
+
+    private final AuthWhitelist authWhitelist;
+
+    @Override
+    public void check(AuthUser user, String path) {
+        if (!authWhitelist.isWhitelisted(path)) {
+
+
+            if (!user.getCompleteProfile() && isProtectedRoute(path)) {
+                throw new AccessDeniedException(getMessage("profile.not_completed_message"));
+            }
+        }
+    }
+
+    private boolean isProtectedRoute(String path) {
+        List<String> exactMatches = List.of(
+                RouteConstants.Package.CREATE,
+                RouteConstants.CLientAuth.UPDATE_PROFILE
+        );
+
+        List<String> prefixMatches = List.of(
+                RouteConstants.Package.CREATE
+        );
+
+        return exactMatches.contains(path) ||
+                prefixMatches.stream().anyMatch(path::startsWith);
+    }
+}

@@ -22,10 +22,11 @@ public class FileValidator implements ConstraintValidator<FileConstraint, Multip
     @Override
     public boolean isValid(MultipartFile file, ConstraintValidatorContext context) {
         if (file == null || file.isEmpty()) {
-            context.disableDefaultConstraintViolation();
-            context.buildConstraintViolationWithTemplate("{file.invalid}")
-                    .addConstraintViolation();
-            return false;
+//            context.disableDefaultConstraintViolation();
+//            context.buildConstraintViolationWithTemplate("{file.invalid}")
+//                    .addConstraintViolation();
+//            return false;
+            return true;
         }
 
         if (file.getSize() > maxSize) {
