@@ -53,6 +53,12 @@ public class ClientDetailsService implements UserDetailsService {
 
     }
 
+    public Client findByPhoneNumberAcceptNull(String phoneNumber) {
+        return clientRepository.findByPhoneNumberAndDeletedAtIsNull(phoneNumber)
+                .orElse(null);
+
+    }
+
     public void save(Client user) {
          clientRepository.save(user);
     }

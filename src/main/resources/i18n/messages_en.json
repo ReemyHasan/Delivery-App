@@ -63,6 +63,17 @@
   "invalid_profile_update_data" : "Invalid profile update data",
   "governorate.not_exist" : "Governorate does not exist.",
   "city.not_exist" : "City does not exist.",
-  "city_not_exist_or_not_belong_to_governorate" : "City does not exist or doesn't belong to selected governorate"
+  "city_not_exist_or_not_belong_to_governorate" : "City does not exist or doesn't belong to selected governorate",
+  "error_try_later" : "Error occurred, please try again later.",
+  "dimensions_required_for_box_packages" : "Height, width, and length are required for rectangular packages.",
+  "dimensions_required_for_cylindrical_packages" : "Radius and height are required for cylindrical packages.",
+  "weight_must_provided_and_positive" : "Weight must be provided and positive.",
 
+  "origin_governorate_and_city_must_provided" : "Origin governorate and city must be provided.",
+  "destination_governorate_and_city_must_provided" : "Origin governorate and city must be provided.",
+  "destination_coordinates_required_for_to_door_delivery" : "Destination coordinates are required for TO_DOOR delivery.",
+  "governorate_not_exist" : "Governorate doesn't exist.",
+  "payment_method_not_exist" : "Payment method doesn't exist.",
+  "no_fee_configured_between_governorates" : "No fee configured between governorates",
+  "No active pricing configuration found": "No active pricing configuration found."
 }

@@ -12,8 +12,6 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class ClientMapper {
 
-    private final CityMapper cityMapper;
-    private final GovernorateMapper governorateMapper;
     private final MediaService mediaService;
 
     public ClientDTO toDto(Client client) {
@@ -26,8 +24,8 @@ public class ClientMapper {
                 client.getEmail(),
                 client.getBirthDate(),
                 client.getPreferredLanguage(),
-                client.getGovernorate() == null ? null : governorateMapper.toDto(client.getGovernorate()),
-                client.getCity() == null ? null : cityMapper.toDto(client.getCity()),
+                client.getGovernorate() == null ? null : GovernorateMapper.toDto(client.getGovernorate()),
+                client.getCity() == null ? null : CityMapper.toDto(client.getCity()),
                 client.getHomeAddress(),
                 client.getCreatedAt(),
                 mediaService.getPublicUrl(client.getProfileImage()),

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class GovernorateMapper {
-    public GovernorateDTO toDto(Governorate governorate) {
+    public static GovernorateDTO toDto(Governorate governorate) {
         return new GovernorateDTO(governorate.getId(), governorate.getNameEn(), governorate.getNameAr());
     }
 }

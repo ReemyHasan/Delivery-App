@@ -1,4 +1,4 @@
-package com.qlc.modules.shared.model;
+package com.qlc.modules.payment.model;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

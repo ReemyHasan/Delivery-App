@@ -1,8 +1,11 @@
 package com.qlc.modules.packet.model;
 
 import com.qlc.general.enums.*;
+import com.qlc.modules.shared.model.City;
+import com.qlc.modules.shared.model.Governorate;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.SQLDelete;
@@ -15,9 +18,10 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 @SQLRestriction("deleted_at IS NULL")
 @SQLDelete(sql = "UPDATE packages SET deleted_at = NOW() WHERE id = ?")
-public class Package {
+public class PackageEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -40,19 +44,24 @@ public class Package {
 
     private boolean isUrgent = false;
 
-    private String paymentMethodId;
+    private Long paymentMethodId;
 
     @Enumerated(EnumType.STRING)
     private PackageShape packageShape = PackageShape.BOX;
 
-    private Float height;
-    private Float width;
-    private Float length;
-    private Float radius;
-    private Float weight;
+    private double height;
+    private double width;
+    private double length;
+    private double radius;
+    private double weight;
 
-    private Float estimatedFee;
-    private Float actualFee;
+    private double actualFee;
+
+    private double baseFee;
+    private double billableFee;
+    private double extraDistanceFee;
+    private double discount;
+    private double estimatedFee;
 
     private Long feeCalcStrategyUsedId;
 
@@ -65,15 +74,29 @@ public class Package {
     private String receiverMobile;
     private String receiverNationalId;
 
-    private Long originGovernorateId;
-    private Long originCityId;
-    private Long destinationGovernorateId;
-    private Long destinationCityId;
+    @ManyToOne
+    @JoinColumn(name = "origin_governorate_id")
+    private Governorate originGovernorate;
+
+    @ManyToOne
+    @JoinColumn(name = "origin_city_id")
+    private City originCity;
+    @ManyToOne
+    @JoinColumn(name = "destination_governorate_id")
+    private Governorate destinationGovernorate;
+
+    @ManyToOne
+    @JoinColumn(name = "destination_city_id")
+    private City destinationCity;
 
 //    private Warehouse currentLocation;
 
     private Long assignedDriverId;
     private Long packageGroupId;
+
+    private double lastDestinationLatitude;
+    private double lastDestinationLongitude;
+
 
     private boolean deleted = false;
 

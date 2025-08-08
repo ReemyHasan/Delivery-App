@@ -8,6 +8,7 @@ import com.qlc.modules.shared.dto.response.GovernorateDTO;
 import com.qlc.modules.shared.model.City;
 import com.qlc.modules.shared.repository.CityRepository;
 import com.qlc.modules.shared.repository.GovernorateRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
@@ -29,6 +30,7 @@ public class ResourcesService {
 
     private static final String CITY_LIST_KEY = "cities:all";
     private static final String GOVERNORATE_LIST_KEY = "governorates:all";
+    private static final int SAVED_DATA_IN_MINUTES = 60;
 
 
     public List<GovernorateDTO> getAllGovernorates() {
@@ -40,7 +42,7 @@ public class ResourcesService {
                 .map(governorate -> new GovernorateDTO(governorate.getId(), governorate.getNameEn(), governorate.getNameAr()))
                 .toList();
 
-        redisCacheService.put(GOVERNORATE_LIST_KEY, result, Duration.ofMinutes(10));
+        redisCacheService.put(GOVERNORATE_LIST_KEY, result, Duration.ofMinutes(SAVED_DATA_IN_MINUTES));
         return result;
     }
 
@@ -54,7 +56,7 @@ public class ResourcesService {
                 .map(city -> new CityDTO(city.getId(), city.getNameEn(), city.getNameAr()))
                 .toList();
 
-        redisCacheService.put(CITY_LIST_KEY, result, Duration.ofMinutes(10));
+        redisCacheService.put(CITY_LIST_KEY, result, Duration.ofMinutes(SAVED_DATA_IN_MINUTES));
         return result;
     }
 
@@ -68,13 +70,22 @@ public class ResourcesService {
                 .map(city -> new CityDTO(city.getId(), city.getNameEn(), city.getNameAr()))
                 .toList();
 
-        redisCacheService.put(cacheKey, result, Duration.ofMinutes(10));
+        redisCacheService.put(cacheKey, result, Duration.ofMinutes(SAVED_DATA_IN_MINUTES));
         return result;
     }
 
-    public City validateCityBelongsToGovernorate(Long cityId, Long governorateId) throws BadRequestException {
+    public GovernorateDTO validateGovernorate(Long governorateId) {
+        List<GovernorateDTO> governorates = getAllGovernorates();
+
+        return governorates.stream()
+                .filter(gov -> gov.getId().equals(governorateId))
+                .findFirst()
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("governorate_not_exist")));
+    }
+
+    public City validateCityBelongsToGovernorate(Long cityId, Long governorateId) {
         return cityRepository.findByIdAndGovernorateId(cityId, governorateId)
-                .orElseThrow(() -> new BadRequestException(getMessage("city_not_exist_or_not_belong_to_governorate")));
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("city_not_exist_or_not_belong_to_governorate")));
     }
 
 }

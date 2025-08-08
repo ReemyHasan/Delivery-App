@@ -1,5 +1,5 @@
 package com.qlc.general.enums;
 
 public enum PackageShape {
-    BOX, TUBE
+    BOX, CYLINDRICAL
 }
