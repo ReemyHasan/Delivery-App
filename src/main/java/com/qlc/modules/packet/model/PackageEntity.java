@@ -1,6 +1,7 @@
 package com.qlc.modules.packet.model;
 
 import com.qlc.general.enums.*;
+import com.qlc.modules.payment.model.PaymentMethod;
 import com.qlc.modules.shared.model.City;
 import com.qlc.modules.shared.model.Governorate;
 import jakarta.persistence.*;
@@ -8,6 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 
@@ -45,9 +47,15 @@ public class PackageEntity {
     @Enumerated(EnumType.STRING)
     private DeliveryType deliveryType;
 
+    @Enumerated(EnumType.STRING)
+    private TransportMode transportMode;
+
     private boolean isUrgent = false;
 
-    private Long paymentMethodId;
+
+    @ManyToOne
+    @JoinColumn(name = "payment_method_id")
+    private PaymentMethod paymentMethod;
 
     @Enumerated(EnumType.STRING)
     private PackageShape packageShape = PackageShape.BOX;
@@ -57,6 +65,7 @@ public class PackageEntity {
     private double length;
     private double radius;
     private double weight;
+    private double size;
 
     private double actualFee;
 
@@ -71,7 +80,7 @@ public class PackageEntity {
     private Long senderId;
     private String senderMobile;
     private String senderNationalId;
-    private boolean senderVerified = false;
+    private Boolean senderVerified;
 
     private Long receiverId;
     private String receiverMobile;
@@ -99,6 +108,10 @@ public class PackageEntity {
 
     private double lastDestinationLatitude;
     private double lastDestinationLongitude;
+
+
+    private double pickupLatitude;
+    private double pickupLongitude;
 
 
     private LocalDateTime deletedAt;

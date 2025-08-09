@@ -1,6 +1,6 @@
 package com.qlc.modules.packet.dto.response;
 
-
+import com.qlc.modules.payment.dto.response.PaymentMethodDTO;
 import com.qlc.modules.shared.dto.response.CityDTO;
 import com.qlc.modules.shared.dto.response.GovernorateDTO;
 import lombok.AllArgsConstructor;
@@ -16,17 +16,24 @@ public class PackageDTO {
     private Long id;
 
 
+    private String deliveryStatus;
+    private String paymentStatus;
+    private String locationStatus;
+    private String transportMode;
+
+
     private String trackingNumber;
     private String barcodeImagePath;
 
     private String deliveryType;
     private String packageShape;
 
-    private Double height;
-    private Double width;
-    private Double length;
-    private Double radius;
-    private Double weight;
+    private double height;
+    private double width;
+    private double length;
+    private double radius;
+    private double weight;
+    private double size;
 
     private GovernorateDTO originGovernorate;
     private CityDTO originCity;
@@ -36,18 +43,26 @@ public class PackageDTO {
     private String senderMobile;
     private String senderNationalId;
     private String receiverMobile;
-    private Long receiverId;
+//    private Long receiverId;
 
-    private Double lastDestinationLatitude;
-    private Double lastDestinationLongitude;
+    private double lastDestinationLatitude;
+    private double lastDestinationLongitude;
 
-    private Long paymentMethodId;
 
-    private Double estimatedFee;
-    private Double baseFee;
-    private Double extraDistanceFee;
-    private Double billableFee;
-    private Double discount;
+    private double pickupLatitude;
+    private double pickupLongitude;
 
-    private Long strategyId;
+    private PaymentMethodDTO paymentMethod;
+
+    private double baseFee;
+    private double billableFee;
+    private double extraDistanceFee;
+    private double discount;
+
+    private double estimatedFee;
+    private double actualFee;
+
+    private Boolean senderVerified;
+
+//    private Long strategyId;
 }

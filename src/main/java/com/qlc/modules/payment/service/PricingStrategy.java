@@ -7,5 +7,6 @@ public interface PricingStrategy {
     double calculateBillableWeight(
             double size, double weight,
             String deliveryType,
+            String transportationMode,
             PricingConfiguration config)  throws BadRequestException;
 }

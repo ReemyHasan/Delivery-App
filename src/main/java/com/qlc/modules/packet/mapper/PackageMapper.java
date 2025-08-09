@@ -4,6 +4,7 @@ package com.qlc.modules.packet.mapper;
 import com.qlc.infrastructure.service.MediaService;
 import com.qlc.modules.packet.dto.response.PackageDTO;
 import com.qlc.modules.packet.model.PackageEntity;
+import com.qlc.modules.payment.mapper.PaymentMethodMapper;
 import com.qlc.modules.shared.mapper.CityMapper;
 import com.qlc.modules.shared.mapper.GovernorateMapper;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,10 @@ public class PackageMapper {
                 .id(entity.getId())
                 .trackingNumber(entity.getTrackingNumber())
                 .barcodeImagePath(mediaService.getPublicUrl(entity.getBarcodeImagePath()))
+                .deliveryStatus(entity.getDeliveryStatus().name())
+                .paymentStatus(entity.getPaymentStatus().name())
+                .locationStatus(entity.getLocationStatus().name())
+                .transportMode(entity.getTransportMode().name())
                 .deliveryType(entity.getDeliveryType().name())
                 .packageShape(entity.getPackageShape().name())
                 .height(entity.getHeight())
@@ -28,6 +33,7 @@ public class PackageMapper {
                 .length(entity.getLength())
                 .radius(entity.getRadius())
                 .weight(entity.getWeight())
+                .size(entity.getSize())
                 .originGovernorate(GovernorateMapper.toDto(entity.getOriginGovernorate()))
                 .originCity(CityMapper.toDto(entity.getOriginCity()))
                 .destinationGovernorate(GovernorateMapper.toDto(entity.getDestinationGovernorate()))
@@ -35,16 +41,20 @@ public class PackageMapper {
                 .senderMobile(entity.getSenderMobile())
                 .senderNationalId(entity.getSenderNationalId())
                 .receiverMobile(entity.getReceiverMobile())
-                .receiverId(entity.getReceiverId())
+//                .receiverId(entity.getReceiverId())
                 .lastDestinationLatitude(entity.getLastDestinationLatitude())
                 .lastDestinationLongitude(entity.getLastDestinationLongitude())
-                .paymentMethodId(entity.getPaymentMethodId())
+                .pickupLatitude(entity.getPickupLatitude())
+                .pickupLongitude(entity.getPickupLongitude())
+                .paymentMethod(PaymentMethodMapper.toDto(entity.getPaymentMethod()))
                 .estimatedFee(entity.getEstimatedFee())
                 .baseFee(entity.getBaseFee())
                 .extraDistanceFee(entity.getExtraDistanceFee())
                 .billableFee(entity.getBillableFee())
                 .discount(entity.getDiscount())
-                .strategyId(entity.getFeeCalcStrategyUsedId())
+                .actualFee(entity.getActualFee())
+                .senderVerified(entity.getSenderVerified())
+//                .strategyId(entity.getFeeCalcStrategyUsedId())
                 .build();
     }
 }

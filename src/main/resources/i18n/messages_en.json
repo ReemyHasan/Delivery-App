@@ -71,10 +71,11 @@
 
   "origin_governorate_and_city_must_provided" : "Origin governorate and city must be provided.",
   "destination_governorate_and_city_must_provided" : "Origin governorate and city must be provided.",
-  "destination_coordinates_required_for_to_door_delivery" : "Destination coordinates are required for TO_DOOR delivery.",
+  "destination_coordinates_required_for_to_door_delivery" : "Destination coordinates are required for TO DOOR delivery.",
   "governorate_not_exist" : "Governorate doesn't exist.",
   "payment_method_not_exist" : "Payment method doesn't exist.",
   "no_fee_configured_between_governorates" : "No fee configured between governorates",
   "No active pricing configuration found": "No active pricing configuration found.",
-  "failed_generate_barcode_image" : "Failed to generate barcode image."
+  "failed_generate_barcode_image" : "Failed to generate barcode image.",
+  "pick_up_coordinates_required_for_to_door_delivery" : "Pick up coordinates are required for TO DOOR delivery."
 }

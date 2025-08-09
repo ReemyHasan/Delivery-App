@@ -19,7 +19,8 @@ public class MaxWeightSizeStrategy implements PricingStrategy {
 
     @Override
     public double calculateBillableWeight(double size, double weight,
-                                         String deliveryType, PricingConfiguration config) throws BadRequestException {
+                                         String deliveryType,
+                                          String transportationMode, PricingConfiguration config) throws BadRequestException {
         SizeFee sizeFee = sizeFeeRepository
                 .findFirstByFromSizeLessThanEqualAndToSizeGreaterThanEqual(
                         size, size

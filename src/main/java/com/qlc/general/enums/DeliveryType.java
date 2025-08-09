@@ -1,6 +1,8 @@
 package com.qlc.general.enums;
 
 public enum DeliveryType {
-    LAND_STANDARD, LAND_TO_DOOR,
-    AIR_STANDARD, AIR_TO_DOOR
+    WAREHOUSE_PICKUP, DOOR_TO_DOOR,
+    SENDER_TO_DOOR, RECEIVER_TO_DOOR,
+
+
 }

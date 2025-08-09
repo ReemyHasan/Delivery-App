@@ -27,7 +27,8 @@ public class FeeCalculatorService {
                                      Long toGovernorateId,
                                      double size,
                                      double weight,
-                                     double distance, // in km
+                                     double distance,
+                                             String transportationMode, // in km
                                      String deliveryType) throws BadRequestException {
 
         PricingConfiguration config = pricingConfigRepo.findFirstByIsActiveTrueOrderByIdAsc()
@@ -36,7 +37,7 @@ public class FeeCalculatorService {
         String strategyName = config.getStrategy();
         PricingStrategy strategy = strategyResolver.resolve(strategyName);
 
-        double billableFee = strategy.calculateBillableWeight(size, weight, deliveryType, config);
+        double billableFee = strategy.calculateBillableWeight(size, weight, deliveryType,transportationMode, config);
         double baseFee = calculateBaseFee(fromGovernorateId, toGovernorateId);
         double extraDistanceFee = calculateExtraDistanceFee(distance);
         double discount = calculateDiscountIfAny();

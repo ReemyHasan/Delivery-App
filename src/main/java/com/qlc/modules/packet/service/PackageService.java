@@ -15,6 +15,7 @@ import com.qlc.modules.packet.mapper.PackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.repository.PackageRepository;
 import com.qlc.modules.payment.dto.response.PaymentMethodDTO;
+import com.qlc.modules.payment.model.PaymentMethod;
 import com.qlc.modules.payment.service.FeeCalculatorService;
 import com.qlc.modules.payment.service.PaymentService;
 import com.qlc.modules.shared.dto.response.GovernorateDTO;
@@ -27,6 +28,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Random;
 import java.util.UUID;
 
@@ -47,6 +50,20 @@ public class PackageService {
     private final PackageMapper packageMapper;
     private final MediaService mediaService;
 
+ /// ////////////////////////////// For Testing until binding with packet shops
+    private static final double MIN_LAT = 29.0; // Example: Egypt range
+    private static final double MAX_LAT = 31.5;
+    private static final double MIN_LON = 30.0;
+    private static final double MAX_LON = 32.5;
+
+    private double randomLat() {
+        return MIN_LAT + (MAX_LAT - MIN_LAT) * new Random().nextDouble();
+    }
+
+    private double randomLon() {
+        return MIN_LON + (MAX_LON - MIN_LON) * new Random().nextDouble();
+    }
+
     @Transactional
     public PackageDTO createPackage(CreatePackageRequest request, String token) throws BadRequestException {
 
@@ -66,14 +83,15 @@ public class PackageService {
 
 
         double distance = 0;
-
+        double packageSize = calculatePackageSize(request);
         PackageBillDTO bill = feeCalculatorService.calculateTotalBill(
                 request.getOriginGovernorateId(),               // fromGovernorateId
                 request.getDestinationGovernorateId(),               // toGovernorateId
-                calculatePackageSize(request),          // size in cm³
+                packageSize,          // size in cm³
                 request.getWeight(),              // weight in kg
-                0,             // actual distance in km
-                request.getDeliveryType()    // delivery type
+                distance,
+                request.getTransportMode(),
+                request.getDeliveryType()
         );
 
 //        String trackingNumber = UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
@@ -92,16 +110,25 @@ public class PackageService {
             throw new BadRequestException(getMessage("failed_generate_barcode_image"));
         }
 
+        double pickupLat = request.getPickupLatitude() != null ? request.getPickupLatitude() : randomLat();
+        double pickupLon = request.getPickupLongitude() != null ? request.getPickupLongitude() : randomLon();
+        double destLat = request.getLastDestinationLatitude() != null ? request.getLastDestinationLatitude() : randomLat();
+        double destLon = request.getLastDestinationLongitude() != null ? request.getLastDestinationLongitude() : randomLon();
+
+
+
         PackageEntity pkg = PackageEntity.builder()
                 .trackingNumber(trackingNumber)
                 .barcodeImagePath(barcodePath)
                 .deliveryType(DeliveryType.valueOf(request.getDeliveryType()))
+                .transportMode(TransportMode.valueOf(request.getTransportMode()))
                 .packageShape(PackageShape.valueOf(request.getPackageShape()))
                 .height(request.getHeight())
                 .width(request.getWidth())
                 .length(request.getLength())
                 .radius(request.getRadius())
                 .weight(request.getWeight())
+                .size(packageSize)
                 .originGovernorate(referenceResolver.resolve(Governorate.class,originGov.getId()))
                 .originCity(referenceResolver.resolve(City.class,originCity.getId()))
                 .destinationGovernorate(referenceResolver.resolve(Governorate.class,destGov.getId()))
@@ -109,9 +136,12 @@ public class PackageService {
                 .senderMobile(request.getSenderMobile())
                 .senderNationalId(request.getSenderNationalId())
                 .receiverMobile(request.getReceiverMobile())
-                .lastDestinationLatitude(request.getLastDestinationLatitude())
-                .lastDestinationLongitude(request.getLastDestinationLongitude())
-                .paymentMethodId(paymentMethod.getId())
+                .lastDestinationLatitude(destLat)
+                .lastDestinationLongitude(destLon)
+                .pickupLatitude(pickupLat)
+                .pickupLongitude(pickupLon)
+
+                .paymentMethod(referenceResolver.resolve(PaymentMethod.class, paymentMethod.getId()))
                 .senderId((receiver != null) ? receiver.getId() : null)
                 .estimatedFee(bill.getTotal())
                 .baseFee(bill.getBaseFee())
@@ -124,6 +154,7 @@ public class PackageService {
                 .deliveryStatus(DeliveryStatus.CREATED)
                 .locationStatus(LocationStatus.AT_SENDER_LOCATION)
                 .paymentStatus(PaymentStatus.UNPAID)
+                .senderVerified(false)
                 .build();
 
         packageRepository.save(pkg);
@@ -141,11 +172,14 @@ public class PackageService {
     }
 
     private double calculatePackageSize(CreatePackageRequest request) {
-        return switch (PackageShape.valueOf(request.getPackageShape())) {
+        double size =  switch (PackageShape.valueOf(request.getPackageShape())) {
             case BOX -> request.getHeight() * request.getWidth() * request.getLength();
             case CYLINDRICAL -> Math.PI * Math.pow(request.getRadius(), 2) * request.getHeight();
             default -> throw new IllegalArgumentException("Unsupported package shape");
         };
+        return BigDecimal.valueOf(size)
+                .setScale(2, RoundingMode.HALF_UP)
+                .doubleValue();
     }
 
 }

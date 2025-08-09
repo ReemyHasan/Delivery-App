@@ -1,6 +1,7 @@
 package com.qlc.modules.payment.service;
 
 import com.qlc.general.enums.DeliveryType;
+import com.qlc.general.enums.TransportMode;
 import com.qlc.modules.payment.model.PricingConfiguration;
 import com.qlc.modules.payment.model.WeightFee;
 import com.qlc.modules.payment.repository.WeightFeeRepo;
@@ -15,10 +16,9 @@ public class DimensionalWeightStrategy implements PricingStrategy {
 
     @Override
     public double calculateBillableWeight(double size, double weight,
-                                         String deliveryType, PricingConfiguration config)  throws BadRequestException {
-        double dimensionalFactor = (deliveryType.equalsIgnoreCase(DeliveryType.LAND_TO_DOOR.name())
-        ||
-                deliveryType.equalsIgnoreCase(DeliveryType.LAND_STANDARD.name()))
+                                         String deliveryType,
+                                          String transportationMode, PricingConfiguration config)  throws BadRequestException {
+        double dimensionalFactor = deliveryType.equalsIgnoreCase(TransportMode.LAND.name())
                 ? Float.parseFloat(config.getDimensional_factor_land())
                 : Float.parseFloat(config.getDimensional_factor_air());
 
