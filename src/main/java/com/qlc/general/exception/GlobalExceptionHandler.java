@@ -184,6 +184,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<ApiResponse<?>> handleBadRequestException(BadRequestException ex) {
+        ex.printStackTrace(); // Or use a logger
 
         return ResponseEntity.badRequest().body(new ApiResponse<>(false, ex.getMessage(), null));
 

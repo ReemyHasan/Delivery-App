@@ -15,6 +15,10 @@ import lombok.NoArgsConstructor;
 public class PackageDTO {
     private Long id;
 
+
+    private String trackingNumber;
+    private String barcodeImagePath;
+
     private String deliveryType;
     private String packageShape;
 

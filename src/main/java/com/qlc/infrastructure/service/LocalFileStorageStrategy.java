@@ -17,7 +17,8 @@ import java.nio.file.Paths;
 public class LocalFileStorageStrategy implements FileStorageStrategy {
     private final MediaStorageProperties mediaStorageProperties;
 
-    private Path resolvePath(String relativePath) {
+    @Override
+    public Path resolvePath(String relativePath) {
         // Base path: project root + relative path from config
         Path base = Paths.get("").toAbsolutePath().resolve(mediaStorageProperties.getLocalPath());
         return base.resolve(relativePath);
@@ -33,6 +34,23 @@ public class LocalFileStorageStrategy implements FileStorageStrategy {
 
             // Save the file
             file.transferTo(fullPath.toFile());
+
+            return relativePath;
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to store file locally", e);
+        }
+    }
+
+    @Override
+    public String write(String relativePath, byte[] fileBytes) {
+        try {
+            Path fullPath = resolvePath(relativePath);
+
+            Files.createDirectories(fullPath.getParent());
+            System.out.println("C: "+ fullPath);
+
+            Files.write(fullPath, fileBytes);
+            System.out.println("D: "+ fullPath);
 
             return relativePath;
         } catch (IOException e) {

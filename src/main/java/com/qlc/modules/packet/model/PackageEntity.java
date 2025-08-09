@@ -27,8 +27,11 @@ public class PackageEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true)
+    @Column(name = "tracking_number", unique = true)
     private String trackingNumber;
+
+    @Column(name = "barcode_image_path")
+    private String barcodeImagePath;
 
     @Enumerated(EnumType.STRING)
     private DeliveryStatus deliveryStatus = DeliveryStatus.CREATED;
@@ -98,7 +101,7 @@ public class PackageEntity {
     private double lastDestinationLongitude;
 
 
-    private boolean deleted = false;
+    private LocalDateTime deletedAt;
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

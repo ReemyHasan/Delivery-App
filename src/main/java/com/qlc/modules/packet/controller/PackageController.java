@@ -24,7 +24,7 @@ public class PackageController {
 
     private final PackageService packageService;
 
-    @PostMapping(RouteConstants.Package.CREATE)
+    @PostMapping(RouteConstants.ClientPackage.CREATE)
     public ResponseEntity<ApiResponse<PackageDTO>> createPackage(
             @Valid @RequestBody CreatePackageRequest request,
             @RequestHeader("Authorization") String authHeader) throws BadRequestException {

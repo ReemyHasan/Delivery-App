@@ -1,6 +1,7 @@
 package com.qlc.modules.packet.mapper;
 
 
+import com.qlc.infrastructure.service.MediaService;
 import com.qlc.modules.packet.dto.response.PackageDTO;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.shared.mapper.CityMapper;
@@ -11,12 +12,15 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class PackageMapper {
+    private final MediaService mediaService;
 
-    public static PackageDTO toDto(PackageEntity entity) {
+    public PackageDTO toDto(PackageEntity entity) {
         if (entity == null) return null;
 
         return PackageDTO.builder()
                 .id(entity.getId())
+                .trackingNumber(entity.getTrackingNumber())
+                .barcodeImagePath(mediaService.getPublicUrl(entity.getBarcodeImagePath()))
                 .deliveryType(entity.getDeliveryType().name())
                 .packageShape(entity.getPackageShape().name())
                 .height(entity.getHeight())

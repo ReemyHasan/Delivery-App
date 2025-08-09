@@ -39,8 +39,8 @@ public class RouteConstants {
         public static final String ACTIVE_PAYMENT_METHODS = ROOT + "/active-payment-methods";
     }
 
-    public static class Package {
-        public static final String ROOT = API + "/packages";
+    public static class ClientPackage {
+        public static final String ROOT = API + "/client/packages";
         public static final String CREATE = ROOT + "/";
 
     }

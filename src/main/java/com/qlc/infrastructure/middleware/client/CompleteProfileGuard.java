@@ -30,12 +30,12 @@ public class CompleteProfileGuard  implements ClientRequestGuard {
 
     private boolean isProtectedRoute(String path) {
         List<String> exactMatches = List.of(
-                RouteConstants.Package.CREATE,
+//                RouteConstants.ClientPackage.CREATE,
                 RouteConstants.CLientAuth.UPDATE_PROFILE
         );
 
         List<String> prefixMatches = List.of(
-                RouteConstants.Package.CREATE
+                RouteConstants.ClientPackage.CREATE
         );
 
         return exactMatches.contains(path) ||

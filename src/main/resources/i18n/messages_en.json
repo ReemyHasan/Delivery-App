@@ -75,5 +75,6 @@
   "governorate_not_exist" : "Governorate doesn't exist.",
   "payment_method_not_exist" : "Payment method doesn't exist.",
   "no_fee_configured_between_governorates" : "No fee configured between governorates",
-  "No active pricing configuration found": "No active pricing configuration found."
+  "No active pricing configuration found": "No active pricing configuration found.",
+  "failed_generate_barcode_image" : "Failed to generate barcode image."
 }
