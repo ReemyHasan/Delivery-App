@@ -113,6 +113,8 @@ public class PackageEntity {
     private double pickupLatitude;
     private double pickupLongitude;
 
+    private LocalDateTime deliveredAt;
+
 
     private LocalDateTime deletedAt;
 

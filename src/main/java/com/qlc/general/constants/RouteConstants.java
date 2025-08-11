@@ -42,6 +42,9 @@ public class RouteConstants {
     public static class ClientPackage {
         public static final String ROOT = API + "/client/packages";
         public static final String CREATE = ROOT + "/";
+        public static final String SIMULATE = ROOT + "/simulate";
+        public static final String SENT_PACKAGES = ROOT + "/sent-packages";
+        public static final String RECEIVED_PACKAGES = ROOT + "/received-packages";
 
     }
 

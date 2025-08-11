@@ -5,8 +5,11 @@ import com.qlc.general.enums.DeliveryType;
 import com.qlc.general.enums.PackageShape;
 import com.qlc.general.enums.TransportMode;
 import com.qlc.general.utils.validation.EnumValue;
+import com.qlc.general.utils.validation.Unique;
+import com.qlc.modules.client.model.Client;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,48 +18,20 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @ValidPackage
-public class CreatePackageRequest {
-
-    @NotNull(message = "{field.not_blank}")
-    @EnumValue(enumClass = TransportMode.class)
-    @NotBlank(message = "{field.not_blank}")
-    private String transportMode;
-
-    @NotNull(message = "{field.not_blank}")
-    @EnumValue(enumClass = DeliveryType.class)
-    @NotBlank(message = "{field.not_blank}")
-    private String deliveryType;
-
-    @NotNull(message = "{field.not_blank}")
-    private Long paymentMethodId;
-
-    @NotNull(message = "{field.not_blank}")
-    @EnumValue(enumClass = PackageShape.class)
-    @NotBlank(message = "{field.not_blank}")
-    private String packageShape;
-
-    private Float height;
-    private Float width;
-    private Float length;
-    private Float radius;
-    private Float weight;
+public class CreatePackageRequest extends BasePackageRequest {
 
 
     private String senderMobile;
     private String senderNationalId;
 
+
+    @NotNull(message = "{field.not_blank}")
+    @NotBlank(message = "{field.not_blank}")
+    @Pattern(
+            regexp = "^09[936485][0-9]{7}$",
+            message = "{pattern.phone_number}"  // Example: "Phone number must start with 09 and be 10 digits (valid prefixes: 093, 096, etc.)"
+    )
     private String receiverMobile;
 
-    private Long originGovernorateId;
-    private Long originCityId;
-    private Long destinationGovernorateId;
-    private Long destinationCityId;
-
-    private Float lastDestinationLatitude;
-    private Float lastDestinationLongitude;
-
-
-    private Float pickupLatitude;
-    private Float pickupLongitude;
 
 }

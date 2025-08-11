@@ -7,10 +7,10 @@ import jakarta.validation.ConstraintValidatorContext;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
-public class CreatePackageValidator implements ConstraintValidator<ValidPackage, CreatePackageRequest> {
+public class CreatePackageValidator implements ConstraintValidator<ValidPackage, BasePackageRequest> {
 
     @Override
-    public boolean isValid(CreatePackageRequest request, ConstraintValidatorContext context) {
+    public boolean isValid(BasePackageRequest request, ConstraintValidatorContext context) {
         boolean valid = true;
 
         context.disableDefaultConstraintViolation();
@@ -18,7 +18,7 @@ public class CreatePackageValidator implements ConstraintValidator<ValidPackage,
         // Validate shape-based dimensions
         if (PackageShape.BOX.name().equalsIgnoreCase(request.getPackageShape())) {
             if (request.getHeight() == null || request.getWidth() == null || request.getLength() == null
-             || request.getHeight() <= 0 || request.getWidth() <= 0 || request.getLength() <= 0) {
+                    || request.getHeight() <= 0 || request.getWidth() <= 0 || request.getLength() <= 0) {
                 context.buildConstraintViolationWithTemplate(getMessage("dimensions_required_for_box_packages"))
                         .addPropertyNode("width")
                         .addConstraintViolation();
@@ -27,7 +27,7 @@ public class CreatePackageValidator implements ConstraintValidator<ValidPackage,
             }
         } else if (PackageShape.CYLINDRICAL.name().equalsIgnoreCase(request.getPackageShape())) {
             if (request.getRadius() == null || request.getHeight() == null
-            || request.getRadius() <= 0 || request.getHeight() <= 0) {
+                    || request.getRadius() <= 0 || request.getHeight() <= 0) {
                 context.buildConstraintViolationWithTemplate(getMessage("dimensions_required_for_cylindrical_packages"))
                         .addPropertyNode("radius")
                         .addConstraintViolation();
@@ -80,7 +80,6 @@ public class CreatePackageValidator implements ConstraintValidator<ValidPackage,
                 valid = false;
             }
         }
-
 
 
         if (DeliveryType.DOOR_TO_DOOR.name().equalsIgnoreCase(request.getDeliveryType())) {

@@ -50,5 +50,13 @@ public class BarcodeGenerator {
         return result.getText();
     }
 
-
+    public static String calculateCheckDigit(String code12) {
+        int sum = 0;
+        for (int i = 0; i < 12; i++) {
+            int digit = code12.charAt(i) - '0';
+            sum += (i % 2 == 0) ? digit : digit * 3;
+        }
+        int mod = sum % 10;
+        return mod == 0 ? "0" : String.valueOf(10 - mod);
+    }
 }

@@ -3,6 +3,7 @@ package com.qlc.modules.packet.mapper;
 
 import com.qlc.infrastructure.service.MediaService;
 import com.qlc.modules.packet.dto.response.PackageDTO;
+import com.qlc.modules.packet.dto.response.PackageSummaryProjection;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.payment.mapper.PaymentMethodMapper;
 import com.qlc.modules.shared.mapper.CityMapper;
@@ -54,7 +55,10 @@ public class PackageMapper {
                 .discount(entity.getDiscount())
                 .actualFee(entity.getActualFee())
                 .senderVerified(entity.getSenderVerified())
+                .createdAt(entity.getCreatedAt())
+                .deliveredAt(entity.getDeliveredAt())
 //                .strategyId(entity.getFeeCalcStrategyUsedId())
                 .build();
     }
+
 }
