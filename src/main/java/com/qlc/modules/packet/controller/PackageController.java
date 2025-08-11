@@ -8,8 +8,7 @@ import com.qlc.modules.packet.dto.request.FilterPackagesList;
 import com.qlc.modules.packet.dto.request.SimulatePackageRequest;
 import com.qlc.modules.packet.dto.response.PackageBillDTO;
 import com.qlc.modules.packet.dto.response.PackageDTO;
-import com.qlc.modules.packet.dto.response.PackageSummaryProjection;
-import com.qlc.modules.packet.model.PackageEntity;
+import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.service.PackageService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -61,33 +60,63 @@ public class PackageController {
         return ResponseEntity.ok(new ApiResponse<>(false, getMessage("error_try_later"), null));
     }
 
-//    @GetMapping(RouteConstants.ClientPackage.SENT_PACKAGES)
-//    public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryProjection>>> sentPackages(
-//            @RequestBody FilterPackagesList request,
-//            @RequestParam(defaultValue = "0") int page,
-//            @RequestHeader("Authorization") String authHeader) throws BadRequestException {
-//
-//        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-//            String token = authHeader.substring(7);
-//            Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE);
-//
-//
-//            Page<PackageSummaryProjection> responsePage = packageService.getMySendingPackages(request, token, pageable);
-//
-//            PaginatedResponse<PackageSummaryProjection> paginatedResponse = new PaginatedResponse<>(
-//                    responsePage.getContent(),
-//                    responsePage.getNumber(),
-//                    responsePage.getSize(),
-//                    responsePage.getTotalElements(),
-//                    responsePage.getTotalPages()
-//            );
-//
-//            return ResponseEntity.ok( new ApiResponse<>(true, "", paginatedResponse));
-//
-//
-//        }
-//
-//        return ResponseEntity.ok(new ApiResponse<>(false, getMessage("error_try_later"), null));
-//    }
+    @GetMapping(RouteConstants.ClientPackage.SENT_PACKAGES)
+    public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> sentPackages(
+            @RequestBody(required = false) FilterPackagesList request,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestHeader("Authorization") String authHeader) throws BadRequestException {
+
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE);
+
+
+            Page<PackageSummaryRecord> responsePage = packageService.getMySendingPackages(request, token, pageable);
+
+            PaginatedResponse<PackageSummaryRecord> paginatedResponse = new PaginatedResponse<>(
+                    responsePage.getContent(),
+                    responsePage.getNumber(),
+                    responsePage.getSize(),
+                    responsePage.getTotalElements(),
+                    responsePage.getTotalPages()
+            );
+
+            return ResponseEntity.ok( new ApiResponse<>(true, "", paginatedResponse));
+
+
+        }
+
+        return ResponseEntity.ok(new ApiResponse<>(false, getMessage("error_try_later"), null));
+    }
+
+
+    @GetMapping(RouteConstants.ClientPackage.RECEIVED_PACKAGES)
+    public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> receivePackages(
+            @RequestBody(required = false) FilterPackagesList request,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestHeader("Authorization") String authHeader) throws BadRequestException {
+
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE);
+
+
+            Page<PackageSummaryRecord> responsePage = packageService.getMyReceivedPackages(request, token, pageable);
+
+            PaginatedResponse<PackageSummaryRecord> paginatedResponse = new PaginatedResponse<>(
+                    responsePage.getContent(),
+                    responsePage.getNumber(),
+                    responsePage.getSize(),
+                    responsePage.getTotalElements(),
+                    responsePage.getTotalPages()
+            );
+
+            return ResponseEntity.ok( new ApiResponse<>(true, "", paginatedResponse));
+
+
+        }
+
+        return ResponseEntity.ok(new ApiResponse<>(false, getMessage("error_try_later"), null));
+    }
 
 }

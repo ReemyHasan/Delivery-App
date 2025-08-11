@@ -3,6 +3,7 @@ package com.qlc.modules.packet.service;
 
 import com.qlc.general.enums.*;
 import com.qlc.general.records.ShapeParams;
+import com.qlc.general.utils.GenericSpecification;
 import com.qlc.general.utils.ReferenceResolver;
 import com.qlc.infrastructure.service.BarcodeGenerator;
 import com.qlc.infrastructure.service.JwtService;
@@ -15,11 +16,11 @@ import com.qlc.modules.packet.dto.request.FilterPackagesList;
 import com.qlc.modules.packet.dto.request.SimulatePackageRequest;
 import com.qlc.modules.packet.dto.response.PackageBillDTO;
 import com.qlc.modules.packet.dto.response.PackageDTO;
-import com.qlc.modules.packet.dto.response.PackageSummaryProjection;
+import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.mapper.PackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
+import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
-import com.qlc.modules.packet.repository.PackageSpecifications;
 import com.qlc.modules.payment.model.PaymentMethod;
 import com.qlc.modules.payment.service.FeeCalculatorService;
 import com.qlc.modules.payment.service.PaymentService;
@@ -35,7 +36,6 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 import static com.qlc.infrastructure.service.BarcodeGenerator.calculateCheckDigit;
@@ -54,6 +54,7 @@ public class PackageService {
     private final FeeCalculatorService feeCalculatorService;
     private final PackageMapper packageMapper;
     private final MediaService mediaService;
+    private final CustomPackageRepository customPackageRepository;
 
     /// ////////////////////////////// For Testing until binding with packet shops
     private static final double MIN_LAT = 29.0; // Example: Egypt range
@@ -214,24 +215,35 @@ public class PackageService {
         return shape.calculateSize(shapeParams);
     }
 
-//    public Page<PackageSummaryProjection> getMySendingPackages(FilterPackagesList filters, String token, Pageable pageable) {
-//
-//        String mobile = jwtService.extractPhoneNumber(token, UserType.CLIENT);
-//
-//        // default sort: latest first
-//        if (!pageable.getSort().isSorted()) {
-//            pageable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by(Sort.Direction.DESC, "createdAt"));
-//        }
-//
-//        Specification<PackageEntity> base = PackageSpecifications.hasSenderMobile(mobile);
-//        Specification<PackageEntity> extra = filters != null ? filters.toSpecification() : null;
-//
-//        Specification<PackageEntity> spec = (extra != null) ? base.and(extra) : base;
-//
-//        return packageRepository.findAll(spec, pageable, PackageSummaryProjection.class);
-//
-//       // return packageEntities.map(packageMapper::toDto);
-//
-//
-//    }
+    public Page<PackageSummaryRecord> getMySendingPackages(FilterPackagesList filters, String token, Pageable pageable) {
+
+        String mobile = jwtService.extractPhoneNumber(token, UserType.CLIENT);
+
+        Specification<PackageEntity> base = GenericSpecification.equalsIgnoreNull("senderMobile",mobile);
+        Specification<PackageEntity> extra = null;
+        if (filters != null) {
+            extra = filters.toSpecification();
+        }
+
+        Specification<PackageEntity> spec = (extra != null) ? base.and(extra) : base;
+
+        return customPackageRepository.findSummaries(spec, pageable);
+
+    }
+
+
+    public Page<PackageSummaryRecord> getMyReceivedPackages(FilterPackagesList filters, String token, Pageable pageable) {
+
+        String mobile = jwtService.extractPhoneNumber(token, UserType.CLIENT);
+
+        Specification<PackageEntity> base = GenericSpecification.equalsIgnoreNull("receiverMobile",mobile);
+        Specification<PackageEntity> extra = null;
+        if (filters != null) {
+            extra = filters.toSpecification();
+        }
+
+        Specification<PackageEntity> spec = (extra != null) ? base.and(extra) : base;
+
+        return customPackageRepository.findSummaries(spec, pageable);
+    }
 }
