@@ -191,6 +191,14 @@ public class GlobalExceptionHandler {
 
     }
 
+    @ExceptionHandler(com.qlc.general.exception.BadRequestException.class)
+    public ResponseEntity<ApiResponse<?>> handleBadRequestException(com.qlc.general.exception.BadRequestException ex) {
+        ex.printStackTrace(); // Or use a logger
+
+        return ResponseEntity.badRequest().body(new ApiResponse<>(false, ex.getMessage(), null));
+
+
+    }
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ResponseEntity<ApiResponse<?>> handleOtherExceptions(Exception ex) {
