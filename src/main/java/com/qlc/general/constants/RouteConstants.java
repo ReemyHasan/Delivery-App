@@ -26,6 +26,24 @@ public class RouteConstants {
 
     }
 
+    public static class EmployeeAuth {
+        public static final String ROOT = API + "/employee/auth";
+        public static final String LOGIN = ROOT + "/login";
+        public static final String LOGOUT = ROOT + "/logout";
+
+        public static final String VERIFY_OTP = ROOT + "/verify-otp";
+        public static final String RESEND_VERIFY_OTP = ROOT + "/resend-verification-otp";
+        public static final String CHANGE_PASSWORD = ROOT + "/change-password";
+
+
+        public static final String RESET_PASSWORD = ROOT + "/reset-password";
+        public static final String SET_PREFERRED_LANGUAGE = ROOT + "/set-preferred-language";
+
+        public static final String UPDATE_PROFILE_IMAGE = ROOT + "/update-profile-image";
+
+
+    }
+
     public static class StaticData {
         public static final String ROOT = API + "/resources";
         public static final String GOVERNORATES = ROOT + "/governorates";

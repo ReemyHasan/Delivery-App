@@ -35,8 +35,8 @@ public class PublicFunctions {
     }
 
 
-    public static String generateFingerprint(String deviceId, String osVersion, String userAgent, String screenSize,String id) {
-        String raw = deviceId + ":" + osVersion + ":" + userAgent + ":" + screenSize+ ":" + id;
+    public static String generateFingerprint(String deviceId, String osVersion, String screenSize,String id) {
+        String raw = deviceId + ":" + osVersion + ":" + screenSize+ ":" + id;
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hash = digest.digest(raw.getBytes(StandardCharsets.UTF_8));
@@ -47,8 +47,8 @@ public class PublicFunctions {
 
     }
 
-    public static void validateHeaders(String deviceId, String osVersion, String userAgent, String screenSize) throws BadRequestException {
-        if (isBlank(deviceId) || isBlank(osVersion) || isBlank(userAgent) || isBlank(screenSize)) {
+    public static void validateHeaders(String deviceId, String osVersion, String screenSize) throws BadRequestException {
+        if (isBlank(deviceId) || isBlank(osVersion) || isBlank(screenSize)) {
             throw new BadRequestException(getMessage("missing_or_empty_required_headers"));
         }
     }

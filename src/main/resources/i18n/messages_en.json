@@ -78,5 +78,7 @@
   "No active pricing configuration found": "No active pricing configuration found.",
   "failed_generate_barcode_image" : "Failed to generate barcode image.",
   "pick_up_coordinates_required_for_to_door_delivery" : "Pick up coordinates are required for TO DOOR delivery.",
-  "cannot_send_package_to_your_mobile" : "You cannot use the same phone number for sender and receiver"
+  "cannot_send_package_to_your_mobile" : "You cannot use the same phone number for sender and receiver",
+  "employee.not_found": "",
+  "user.inactive_account": ""
 }

@@ -1,4 +1,4 @@
-package com.qlc.modules.client.dto.request;
+package com.qlc.modules.shared.dto.request;
 
 import com.qlc.general.utils.validation.FileConstraint;
 import jakarta.validation.constraints.NotNull;

@@ -1,14 +1,14 @@
 package com.qlc.modules.client.controller;
 
-import com.qlc.modules.client.dto.request.ChangeLanguageRequest;
+import com.qlc.modules.shared.dto.request.ChangeLanguageRequest;
 import com.qlc.modules.client.dto.request.CompleteProfileRequest;
-import com.qlc.modules.client.dto.request.ProfileImageRequest;
+import com.qlc.modules.shared.dto.request.ProfileImageRequest;
 import com.qlc.modules.client.dto.request.UpdateProfileRequest;
 import com.qlc.modules.client.dto.response.ClientDTO;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.client.service.ClientDetailsService;
 import com.qlc.general.constants.RouteConstants;
-import com.qlc.modules.client.dto.response.ProfileImageDTO;
+import com.qlc.modules.shared.dto.response.ProfileImageDTO;
 import com.qlc.general.response.ApiResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;

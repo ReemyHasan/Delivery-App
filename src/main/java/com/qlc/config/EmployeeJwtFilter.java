@@ -1,11 +1,11 @@
 package com.qlc.config;
 
-import com.qlc.infrastructure.middleware.client.ClientRequestGuard;
+import com.qlc.infrastructure.middleware.employee.EmployeeRequestGuard;
 import com.qlc.infrastructure.service.JwtService;
 import com.qlc.infrastructure.service.TokenBlacklistService;
-import com.qlc.modules.client.service.ClientDetailsService;
 import com.qlc.general.enums.UserType;
 import com.qlc.general.exception.UserBlockedException;
+import com.qlc.modules.employee.service.EmployeeDetailsService;
 import com.qlc.modules.shared.service.AuthUser;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -31,9 +31,9 @@ import java.util.List;
 @Qualifier("employeeFilter")
 public class EmployeeJwtFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
-    private final ClientDetailsService clientDetailsService;
+    private final EmployeeDetailsService employeeDetailsService;
     private final TokenBlacklistService tokenBlacklistService;
-    private final List<ClientRequestGuard> clientRequestGuards;
+    private final List<EmployeeRequestGuard> employeeRequestGuards;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -54,17 +54,17 @@ public class EmployeeJwtFilter extends OncePerRequestFilter {
                 throw new AccessDeniedException("login.notAllowed");
             }
 
-            final String username = jwtService.extractUsername(jwt, UserType.CLIENT);
+            final String username = jwtService.extractUsername(jwt, UserType.EMPLOYEE);
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                UserDetails userDetails = clientDetailsService.loadUserByUsername(username);
+                UserDetails userDetails = employeeDetailsService.loadUserByUsername(username);
 
-                if (jwtService.isTokenValid(jwt, userDetails, UserType.CLIENT)) {
+                if (jwtService.isTokenValid(jwt, userDetails, UserType.EMPLOYEE)) {
                     UsernamePasswordAuthenticationToken authToken =
                             new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
 
-                    for (ClientRequestGuard guard : clientRequestGuards) {
+                    for (EmployeeRequestGuard guard : employeeRequestGuards) {
                         guard.check((AuthUser) userDetails, path);
                     }
                 }

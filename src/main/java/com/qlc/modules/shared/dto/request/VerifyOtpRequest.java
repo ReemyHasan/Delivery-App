@@ -1,6 +1,8 @@
-package com.qlc.modules.client.dto.request;
+package com.qlc.modules.shared.dto.request;
 
 
+import com.qlc.general.enums.OtpType;
+import com.qlc.general.utils.validation.EnumValue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -11,8 +13,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class VerifyResetCodeRequest {
-
+public class VerifyOtpRequest {
 
     @NotNull(message = "{field.not_blank}")
     @NotBlank(message = "{field.not_blank}")
@@ -21,6 +22,10 @@ public class VerifyResetCodeRequest {
             message = "{pattern.phone_number}"  // Example: "Phone number must start with 09 and be 10 digits (valid prefixes: 093, 096, etc.)"
     )
     private String phoneNumber;
+
+    @EnumValue(enumClass = OtpType.class)
+    @NotBlank(message = "{field.not_blank}")
+    private String type;
 
     @NotBlank(message = "{field.not_blank}")
     private String code;

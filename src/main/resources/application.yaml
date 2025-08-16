@@ -79,3 +79,12 @@ jwt:
       expires: 1440
       reset-expiry: 10
       refresh-token-days: 365
+
+mqtt:
+  broker-urls: tcp://http://5.134.255.136:1883
+  client-id: qlc-app
+  username: admin
+  password: ${MQTT_SECRET}
+  clean-session: true
+  connection-timeout: 30
+  keep-alive-interval: 60

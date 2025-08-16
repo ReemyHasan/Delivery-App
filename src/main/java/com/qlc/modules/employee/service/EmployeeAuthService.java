@@ -1,0 +1,179 @@
+package com.qlc.modules.employee.service;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.qlc.general.constants.Constants;
+import com.qlc.general.enums.BlockedScope;
+import com.qlc.general.enums.OtpType;
+import com.qlc.general.enums.UserType;
+import com.qlc.infrastructure.service.JwtService;
+import com.qlc.infrastructure.service.RedisCacheService;
+import com.qlc.infrastructure.service.TokenBlacklistService;
+import com.qlc.modules.employee.dto.request.EmployeeLoginRequest;
+import com.qlc.modules.employee.dto.response.EmployeeAuthResponse;
+import com.qlc.modules.employee.dto.response.EmployeeDTO;
+import com.qlc.modules.employee.mapper.EmployeeMapper;
+import com.qlc.modules.employee.model.Employee;
+import com.qlc.modules.employee.model.EmployeeStatus;
+import com.qlc.modules.employee.repository.EmployeeRepository;
+import com.qlc.modules.shared.service.OtpService;
+import com.qlc.modules.shared.service.security.BlockService;
+import com.qlc.modules.shared.service.security.FailureContext;
+import com.qlc.modules.shared.service.security.FailureHandlerService;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+
+import java.time.Duration;
+import java.util.Date;
+
+import static com.qlc.general.utils.PublicFunctions.getMessage;
+
+@Service
+@RequiredArgsConstructor
+public class EmployeeAuthService {
+
+
+    private final EmployeeRepository employeeRepository;
+    private final OtpService otpService;
+    private final JwtService jwtService;
+
+    private final EmployeeMapper employeeMapper;
+    private final TokenBlacklistService tokenBlacklistService;
+    private final RedisCacheService redisCacheService;
+    private final BlockService blockService;
+    private final FailureHandlerService failureHandlerService;
+
+    @Autowired
+    private AuthenticationManager authenticationManager;
+    @Value(Constants.SAVED_DAYS_DEVICE_FINGERPRINT)
+    private int SAVED_DAYS_DEVICE_FINGERPRINT;
+
+    public Employee getUserByUsername(String username){
+        return employeeRepository.findByPhoneNumberAndDeletedAtIsNull(username)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("employee.not_found")));
+    }
+
+    public EmployeeAuthResponse verifyOtp(Employee employee, String code, OtpType otpType, String fingerprint) throws BadRequestException {
+
+        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,fingerprint);
+        blockService.checkBlocked(BlockedScope.NATIONAL_ID, employee.getNationalId());
+
+        if (employee.getStatus().equals(EmployeeStatus.ACTIVE) && otpType.equals(OtpType.REGISTRATION)){
+
+            failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"));
+
+        }
+
+        verifyOtpAndActivate(employee, code, fingerprint);
+
+        String token = jwtService.generateToken(employee, false);
+
+        return loginResponse(employee, token);
+
+    }
+
+    @Transactional
+    protected void verifyOtpAndActivate(Employee employee, String code, String fingerprint) throws BadRequestException {
+        otpService.verifyOtp(employee.getPhoneNumber(), code, fingerprint);
+
+        if(employee.getStatus().equals(EmployeeStatus.PENDING)) {
+            employee.setStatus(EmployeeStatus.ACTIVE);
+        }
+        employee.setDeviceFingerprint(fingerprint);
+        employee.setTempDeviceFingerprint(null);
+        employeeRepository.save(employee);
+    }
+
+
+    public EmployeeAuthResponse login(EmployeeLoginRequest request, String fingerprint) throws BadRequestException {
+
+        Employee employee = employeeRepository.findByPhoneNumberAndDeletedAtIsNull(request.getPhoneNumber())
+                .orElseThrow(() -> new UsernameNotFoundException(getMessage("employee.not_found")));
+
+
+        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,fingerprint);
+        blockService.checkBlocked(BlockedScope.NATIONAL_ID, employee.getNationalId());
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(employee.getUsername(), request.getPassword())
+            );
+
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        } catch (BadCredentialsException ex) {
+            failureHandlerService.handleFailure(fingerprint, FailureContext.LOGIN, "");
+        }
+
+        failureHandlerService.resetFailures(fingerprint);
+
+        // check if device has changed
+        String cachedDeviceId = redisCacheService.get("employee:currentDevice:" + employee.getId(), new TypeReference<String>() {});
+        if (cachedDeviceId != null && !cachedDeviceId.equals(fingerprint)) {
+            employee.setTempDeviceFingerprint(fingerprint);
+            employeeRepository.save(employee);
+
+            otpService.sendOtp(employee.getPhoneNumber(), employee.getId(), UserType.EMPLOYEE, fingerprint, OtpType.LOGIN, getMessage("new_device.otp_verification_required"));
+            throw new BadRequestException(getMessage("new_device.otp_verification_required"));
+        }
+
+        // save new device as current
+        redisCacheService.put("employee:currentDevice:" + employee.getId(), fingerprint, Duration.ofDays(SAVED_DAYS_DEVICE_FINGERPRINT));
+
+
+        String token = jwtService.generateToken(employee, false);
+
+        return loginResponse(employee, token);
+    }
+
+    public EmployeeAuthResponse loginResponse(Employee employee, String token){
+        EmployeeDTO employeeDTO = employeeMapper.toDto(employee);
+
+        return new EmployeeAuthResponse(token, employeeDTO);
+
+    }
+    public void logout(HttpServletRequest request, HttpServletResponse response, String token) {
+        // Blacklist the access token
+        Date expirationDate = jwtService.extractExpiration(token, UserType.EMPLOYEE);
+        long expirationMillis = expirationDate.getTime();
+        long ttl = expirationMillis - System.currentTimeMillis();
+
+        if (ttl > 0) {
+            tokenBlacklistService.blacklistToken(token, ttl);
+        }
+
+    }
+
+    public void resendCode(String username, String fingerprint, OtpType otpType) {
+        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,fingerprint);
+
+        Employee employee = employeeRepository.findByPhoneNumberAndDeletedAtIsNull(username)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("employee.not_found")));
+
+        blockService.checkBlocked(BlockedScope.NATIONAL_ID, employee.getNationalId());
+
+        if (employee.getStatus().equals(EmployeeStatus.ACTIVE) && otpType.equals(OtpType.REGISTRATION)){
+
+            failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"));
+
+        }
+        otpService.sendOtp(employee.getPhoneNumber(), employee.getId(), UserType.EMPLOYEE, fingerprint, otpType, "");
+    }
+
+    public String extractUsername(String token, UserType type) {
+        return jwtService.extractUsername(token, type);
+    }
+
+
+}

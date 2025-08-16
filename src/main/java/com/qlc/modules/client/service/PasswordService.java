@@ -8,7 +8,6 @@ import com.qlc.modules.client.dto.response.AuthResponse;
 import com.qlc.modules.client.model.Client;
 import com.qlc.general.enums.OtpType;
 import com.qlc.general.enums.UserType;
-import com.qlc.modules.shared.repository.OtpRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,7 +19,6 @@ public class PasswordService {
     private final ClientDetailsService clientDetailsService;
     private final PasswordEncoder passwordEncoder;
     private final SmsService smsJobService;
-    private final OtpRepository otpRepository;
     private final AuthService authService;
     private final JwtService jwtService; // Service that generates token
 

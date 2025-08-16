@@ -1,4 +1,4 @@
-package com.qlc.modules.client.dto.request;
+package com.qlc.modules.shared.dto.request;
 
 import com.qlc.general.enums.OtpType;
 import com.qlc.general.utils.validation.EnumValue;

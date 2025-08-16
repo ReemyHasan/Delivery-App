@@ -22,7 +22,7 @@ public class ClientBlockedGuard implements ClientRequestGuard {
     @Override
     public void check(AuthUser user, String path) {
 
-        Boolean blocked = blockService
+        boolean blocked = blockService
                 .isBlocked(BlockedScope.DEVICE_FINGERPRINT, user.getUserDeviceFingerPrint());
 
         if (blocked) {

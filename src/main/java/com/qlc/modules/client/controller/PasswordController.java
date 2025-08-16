@@ -4,6 +4,7 @@ import com.qlc.modules.client.dto.request.*;
 import com.qlc.modules.client.service.PasswordService;
 import com.qlc.general.constants.RouteConstants;
 import com.qlc.general.response.ApiResponse;
+import com.qlc.modules.shared.dto.request.ResetPasswordRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

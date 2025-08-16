@@ -1,9 +1,9 @@
 package com.qlc.modules.client.service;
 
 import com.qlc.infrastructure.service.MediaService;
-import com.qlc.modules.client.dto.request.ChangeLanguageRequest;
+import com.qlc.modules.shared.dto.request.ChangeLanguageRequest;
 import com.qlc.modules.client.dto.request.CompleteProfileRequest;
-import com.qlc.modules.client.dto.request.ProfileImageRequest;
+import com.qlc.modules.shared.dto.request.ProfileImageRequest;
 import com.qlc.modules.client.dto.request.UpdateProfileRequest;
 import com.qlc.modules.client.dto.response.ClientDTO;
 import com.qlc.modules.client.mapper.ClientMapper;

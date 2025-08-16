@@ -1,4 +1,4 @@
-package com.qlc.modules.client.dto.response;
+package com.qlc.modules.shared.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
