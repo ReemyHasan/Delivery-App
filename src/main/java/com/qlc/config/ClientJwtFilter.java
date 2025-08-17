@@ -87,7 +87,7 @@ public class ClientJwtFilter extends OncePerRequestFilter {
             sendErrorResponse(response, HttpStatus.FORBIDDEN, "Connection Error");
         } catch (Exception ex) {
             ex.printStackTrace();
-            sendErrorResponse(response, HttpStatus.UNAUTHORIZED, ex.getMessage());
+            sendErrorResponse(response, HttpStatus.UNAUTHORIZED, "{unauthorized}");
         }
     }
 

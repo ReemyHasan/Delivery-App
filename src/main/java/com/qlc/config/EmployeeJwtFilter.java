@@ -84,7 +84,7 @@ public class EmployeeJwtFilter extends OncePerRequestFilter {
         } catch (Exception ex) {
             ex.printStackTrace();
 
-            sendErrorResponse(response, HttpStatus.UNAUTHORIZED, ex.getMessage());
+            sendErrorResponse(response, HttpStatus.UNAUTHORIZED, "{unauthorized}");
         }
     }
 

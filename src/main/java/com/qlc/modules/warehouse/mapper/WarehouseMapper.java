@@ -1,0 +1,42 @@
+package com.qlc.modules.warehouse.mapper;
+
+
+import com.qlc.modules.shared.mapper.CityMapper;
+import com.qlc.modules.shared.mapper.GovernorateMapper;
+import com.qlc.modules.warehouse.dto.response.WarehouseEmployeeDTO;
+import com.qlc.modules.warehouse.model.Warehouse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+public class WarehouseMapper {
+
+    public static WarehouseEmployeeDTO toEmployeeDTO(Warehouse warehouse) {
+        if (warehouse == null) return null;
+
+        return WarehouseEmployeeDTO.builder()
+                .id(warehouse.getId())
+                .name(warehouse.getName())
+                .code(warehouse.getCode())
+                .type(warehouse.getType())
+                .address(warehouse.getAddress())
+                .governorate(
+                        warehouse.getGovernorate() == null ? null : GovernorateMapper.toDto(warehouse.getGovernorate())
+
+                )
+                .city(
+                        warehouse.getCity() == null ? null : CityMapper.toDto(warehouse.getCity())
+
+                )
+                .manager(warehouse.getManager() != null ?
+                        WarehouseEmployeeDTO.ManagerDTO.builder()
+                                .id(warehouse.getManager().getId())
+                                .fullName(warehouse.getManager().getFullName())
+                                .phoneNumber(warehouse.getManager().getPhoneNumber())
+                                .build()
+                        : null)
+                .build();
+    }
+
+}
