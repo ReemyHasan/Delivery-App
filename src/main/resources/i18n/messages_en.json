@@ -80,5 +80,6 @@
   "pick_up_coordinates_required_for_to_door_delivery" : "Pick up coordinates are required for TO DOOR delivery.",
   "cannot_send_package_to_your_mobile" : "You cannot use the same phone number for sender and receiver",
   "employee.not_found": "",
-  "user.inactive_account": ""
+  "user.inactive_account": "",
+  "field.is_required": "This Field is required."
 }

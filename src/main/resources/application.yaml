@@ -74,17 +74,17 @@ media:
 
 jwt:
   client_secret: ${CLIENT_SECRET}
-  employee_secret: c8510cafa0cfa938a819862236806e5734389cad02d41b35b554e85cb7d332f787d7465d3a89148161cec80df2d46ec9a3efdbe107e55a7a1b57e8af62a4c6c3
+  employee_secret: ${EMPLOYEE_SECRET}
   token:
       expires: 1440
       reset-expiry: 10
       refresh-token-days: 365
 
-mqtt:
-  broker-urls: tcp://http://5.134.255.136:1883
-  client-id: qlc-app
-  username: admin
-  password: ${MQTT_SECRET}
-  clean-session: true
-  connection-timeout: 30
-  keep-alive-interval: 60
+#mqtt:
+#  broker-urls: tcp://http://5.134.255.136:1883
+#  client-id: qlc-app
+#  username: admin
+#  password: ${MQTT_SECRET}
+#  clean-session: true
+#  connection-timeout: 30
+#  keep-alive-interval: 60

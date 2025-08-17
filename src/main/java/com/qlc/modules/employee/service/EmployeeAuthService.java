@@ -23,9 +23,9 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -41,7 +41,6 @@ import java.util.Date;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
-@RequiredArgsConstructor
 public class EmployeeAuthService {
 
 
@@ -56,9 +55,22 @@ public class EmployeeAuthService {
     private final FailureHandlerService failureHandlerService;
 
     @Autowired
+    @Qualifier("employeeAuthenticationManager")
     private AuthenticationManager authenticationManager;
+
     @Value(Constants.SAVED_DAYS_DEVICE_FINGERPRINT)
     private int SAVED_DAYS_DEVICE_FINGERPRINT;
+
+    public EmployeeAuthService(EmployeeRepository employeeRepository, OtpService otpService, JwtService jwtService, EmployeeMapper employeeMapper, TokenBlacklistService tokenBlacklistService, RedisCacheService redisCacheService, BlockService blockService, FailureHandlerService failureHandlerService) {
+        this.employeeRepository = employeeRepository;
+        this.otpService = otpService;
+        this.jwtService = jwtService;
+        this.employeeMapper = employeeMapper;
+        this.tokenBlacklistService = tokenBlacklistService;
+        this.redisCacheService = redisCacheService;
+        this.blockService = blockService;
+        this.failureHandlerService = failureHandlerService;
+    }
 
     public Employee getUserByUsername(String username){
         return employeeRepository.findByPhoneNumberAndDeletedAtIsNull(username)
@@ -94,6 +106,8 @@ public class EmployeeAuthService {
         employee.setDeviceFingerprint(fingerprint);
         employee.setTempDeviceFingerprint(null);
         employeeRepository.save(employee);
+        redisCacheService.put("client:currentDevice:" + employee.getId(), fingerprint, Duration.ofDays(SAVED_DAYS_DEVICE_FINGERPRINT));
+
     }
 
 

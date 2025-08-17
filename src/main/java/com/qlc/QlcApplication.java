@@ -10,13 +10,13 @@ import java.util.Base64;
 @SpringBootApplication
 public class QlcApplication {
 
-	public static String generateSecretKey() {
-		Key key = Keys.secretKeyFor(io.jsonwebtoken.SignatureAlgorithm.HS256);
-		return Base64.getEncoder().encodeToString(key.getEncoded());
-	}
+//	public static String generateSecretKey() {
+//		Key key = Keys.secretKeyFor(io.jsonwebtoken.SignatureAlgorithm.HS256);
+//		return Base64.getEncoder().encodeToString(key.getEncoded());
+//	}
 	public static void main(String[] args) {
-		String secretKey = generateSecretKey();
-		System.out.println("Generated JWT Secret Key (JJWT): " + secretKey);
+//		String secretKey = generateSecretKey();
+//		System.out.println("Generated JWT Secret Key (JJWT): " + secretKey);
 		SpringApplication.run(QlcApplication.class, args);
 	}
 

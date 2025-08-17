@@ -7,7 +7,7 @@ import lombok.Data;
 @AllArgsConstructor
 public class EmployeeAuthResponse {
     private String token;
-    private EmployeeDTO employeeDTO;
+    private EmployeeDTO employee;
 
 
 }

@@ -12,6 +12,7 @@ import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -42,11 +43,13 @@ public class PackageHistory {
     @Column(columnDefinition = "JSON", nullable = true)
     private String metadata;
 
-    @Column(nullable = true)
-    private Double latitude;
 
-    @Column(nullable = true)
-    private Double longitude;
+
+    @Column(nullable = true, precision = 10, scale = 7)
+    private BigDecimal latitude;
+
+    @Column(nullable = true, precision = 10, scale = 7)
+    private BigDecimal longitude;
 
     @Column(nullable = true)
     private Long actorId;

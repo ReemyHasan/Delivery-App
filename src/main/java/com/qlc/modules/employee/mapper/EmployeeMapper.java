@@ -3,11 +3,16 @@ package com.qlc.modules.employee.mapper;
 
 import com.qlc.infrastructure.service.MediaService;
 import com.qlc.modules.employee.dto.response.EmployeeDTO;
+import com.qlc.modules.employee.dto.response.PermissionResponse;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.shared.mapper.CityMapper;
 import com.qlc.modules.shared.mapper.GovernorateMapper;
+import com.qlc.modules.warehouse.mapper.WarehouseMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+
+import java.util.Collections;
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -15,6 +20,21 @@ public class EmployeeMapper {
 
 
     private final MediaService mediaService;
+    private final WarehouseMapper warehouseMapper;
+
+    public List<PermissionResponse> mapRolePermissions(Employee employee) {
+        if (employee.getRole() == null || employee.getRole().getPermissions() == null) {
+            return Collections.emptyList();
+        }
+
+        return employee.getRole().getPermissions()
+                .stream()
+                .map(p -> PermissionResponse.builder()
+                .id(p.getId())
+                .name(p.getName())
+                .build())
+                .toList();
+    }
 
     public EmployeeDTO toDto(Employee employee) {
         return new EmployeeDTO(employee.getId(),
@@ -30,7 +50,9 @@ public class EmployeeMapper {
                 employee.getCity() == null ? null : CityMapper.toDto(employee.getCity()),
                 employee.getHomeAddress(),
                 employee.getCreatedAt(),
-                mediaService.getPublicUrl(employee.getProfileImage())
+                mediaService.getPublicUrl(employee.getProfileImage()),
+                warehouseMapper.toEmployeeDTO(employee.getWarehouse()),
+                mapRolePermissions(employee)
         );
     }
 }

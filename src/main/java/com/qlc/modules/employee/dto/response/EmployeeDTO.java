@@ -5,11 +5,13 @@ import com.qlc.general.enums.Language;
 import com.qlc.modules.employee.model.EmployeeStatus;
 import com.qlc.modules.shared.dto.response.CityDTO;
 import com.qlc.modules.shared.dto.response.GovernorateDTO;
+import com.qlc.modules.warehouse.dto.response.WarehouseEmployeeDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -31,6 +33,9 @@ public class EmployeeDTO {
 
 
     private String profileImage;
+    private WarehouseEmployeeDTO warehouse;
+
+    private List<PermissionResponse> permissions;
 
 
 }

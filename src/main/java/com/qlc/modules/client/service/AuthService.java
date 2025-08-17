@@ -25,9 +25,9 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -44,7 +44,6 @@ import java.util.Date;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
-@RequiredArgsConstructor
 public class AuthService {
 
 
@@ -61,9 +60,23 @@ public class AuthService {
     private final FailureHandlerService failureHandlerService;
 
     @Autowired
+    @Qualifier("clientAuthenticationManager")
     private AuthenticationManager authenticationManager;
+
     @Value(Constants.SAVED_DAYS_DEVICE_FINGERPRINT)
     private int SAVED_DAYS_DEVICE_FINGERPRINT;
+
+    public AuthService(ClientRepository clientRepository, OtpService otpService, PasswordEncoder passwordEncoder, JwtService jwtService, ClientMapper clientMapper, TokenBlacklistService tokenBlacklistService, RedisCacheService redisCacheService, BlockService blockService, FailureHandlerService failureHandlerService) {
+        this.clientRepository = clientRepository;
+        this.otpService = otpService;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
+        this.clientMapper = clientMapper;
+        this.tokenBlacklistService = tokenBlacklistService;
+        this.redisCacheService = redisCacheService;
+        this.blockService = blockService;
+        this.failureHandlerService = failureHandlerService;
+    }
 
 
     @Transactional
@@ -134,6 +147,8 @@ public class AuthService {
         client.setDeviceFingerprint(fingerprint);
         client.setTempDeviceFingerprint(null);
         clientRepository.save(client);
+        redisCacheService.put("client:currentDevice:" + client.getId(), fingerprint, Duration.ofDays(SAVED_DAYS_DEVICE_FINGERPRINT));
+
     }
 
 

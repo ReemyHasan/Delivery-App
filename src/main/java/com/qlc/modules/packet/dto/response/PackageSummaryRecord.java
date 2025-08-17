@@ -5,7 +5,7 @@ import com.qlc.general.enums.PaymentStatus;
 
 import java.time.LocalDateTime;
 
-    public record PackageSummaryRecord(
+public record PackageSummaryRecord(
         Long id,
         String trackingNumber,
         String senderMobile,
@@ -14,4 +14,4 @@ import java.time.LocalDateTime;
         PaymentStatus paymentStatus,
         LocalDateTime createdAt,
         LocalDateTime deliveredAt
-    ){}
+){}

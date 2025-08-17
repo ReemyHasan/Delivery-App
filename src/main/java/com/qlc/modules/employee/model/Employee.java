@@ -7,6 +7,7 @@ import com.qlc.general.enums.UserType;
 import com.qlc.modules.shared.model.City;
 import com.qlc.modules.shared.model.Governorate;
 import com.qlc.modules.shared.service.AuthUser;
+import com.qlc.modules.warehouse.model.Warehouse;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -75,6 +76,12 @@ public class Employee implements AuthUser {
     @ManyToOne
     @JoinColumn(name = "city_id")
     private City city;
+
+
+
+    @ManyToOne
+    @JoinColumn(name = "warehouse_id")
+    private Warehouse warehouse;
 
     @Column(columnDefinition = "TEXT")
     private String homeAddress;

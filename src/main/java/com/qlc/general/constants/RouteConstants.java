@@ -66,4 +66,14 @@ public class RouteConstants {
 
     }
 
+    public static class ClientWarehouse {
+        public static final String ROOT = API + "/client/warehouses";
+        public static final String WAREHOUSES = ROOT + "/";
+
+    }
+    public static class EmployeeWarehouse {
+        public static final String ROOT = API + "/employee/warehouses";
+        public static final String WAREHOUSES = ROOT + "/";
+
+    }
 }

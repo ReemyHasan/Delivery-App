@@ -8,6 +8,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
@@ -47,12 +48,12 @@ public class PackageDTO {
     private String receiverMobile;
 //    private Long receiverId;
 
-    private double lastDestinationLatitude;
-    private double lastDestinationLongitude;
+    private BigDecimal lastDestinationLatitude;
+    private BigDecimal lastDestinationLongitude;
 
 
-    private double pickupLatitude;
-    private double pickupLongitude;
+    private BigDecimal pickupLatitude;
+    private BigDecimal pickupLongitude;
 
     private PaymentMethodDTO paymentMethod;
 

@@ -10,6 +10,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -45,11 +47,11 @@ public class BasePackageRequest {
     private Long destinationGovernorateId;
     private Long destinationCityId;
 
-    private Float lastDestinationLatitude;
-    private Float lastDestinationLongitude;
+    private BigDecimal lastDestinationLatitude;
+    private BigDecimal lastDestinationLongitude;
 
 
-    private Float pickupLatitude;
-    private Float pickupLongitude;
+    private BigDecimal pickupLatitude;
+    private BigDecimal pickupLongitude;
 
 }

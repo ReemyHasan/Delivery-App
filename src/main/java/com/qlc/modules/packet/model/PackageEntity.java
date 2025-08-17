@@ -12,6 +12,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -41,7 +42,7 @@ public class PackageEntity {
     private PaymentStatus paymentStatus = PaymentStatus.UNPAID;
 
     @Enumerated(EnumType.STRING)
-    private LocationStatus locationStatus = LocationStatus.AT_SENDER_LOCATION;
+    private LocationStatus locationStatus = LocationStatus.AT_SOURCE_LOCATION;
 
     @Enumerated(EnumType.STRING)
     private DeliveryType deliveryType;
@@ -105,12 +106,21 @@ public class PackageEntity {
     private Long assignedDriverId;
     private Long packageGroupId;
 
-    private double lastDestinationLatitude;
-    private double lastDestinationLongitude;
+
+    @Column(precision = 10, scale = 7)
+    private BigDecimal lastDestinationLatitude;
+
+    @Column(precision = 10, scale = 7)
+    private BigDecimal lastDestinationLongitude;
 
 
-    private double pickupLatitude;
-    private double pickupLongitude;
+
+    @Column(precision = 10, scale = 7)
+    private BigDecimal pickupLatitude;
+
+    @Column(precision = 10, scale = 7)
+    private BigDecimal pickupLongitude;
+
 
     private LocalDateTime deliveredAt;
 

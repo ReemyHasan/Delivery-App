@@ -2,10 +2,17 @@ package com.qlc.config;
 
 
 import com.qlc.general.constants.RouteConstants;
+import com.qlc.modules.client.service.ClientDetailsService;
+import com.qlc.modules.employee.service.EmployeeDetailsService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -24,16 +31,34 @@ import java.util.List;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+    @Autowired
+    private ClientDetailsService clientDetailsService;
 
+    @Autowired
+    private EmployeeDetailsService employeeDetailsService;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
-        return configuration.getAuthenticationManager();
+
+
+    @Bean("clientAuthenticationManager")
+    @Primary
+    public AuthenticationManager clientAuthenticationManager(HttpSecurity http) throws Exception {
+        AuthenticationManagerBuilder authenticationManagerBuilder = http.getSharedObject(AuthenticationManagerBuilder.class);
+        authenticationManagerBuilder.userDetailsService(clientDetailsService)
+                .passwordEncoder(passwordEncoder());
+        return authenticationManagerBuilder.build();
+    }
+
+    @Bean("employeeAuthenticationManager")
+    public AuthenticationManager employeeAuthenticationManager(HttpSecurity http) throws Exception {
+        AuthenticationManagerBuilder authenticationManagerBuilder = http.getSharedObject(AuthenticationManagerBuilder.class);
+        authenticationManagerBuilder.userDetailsService(employeeDetailsService)
+                .passwordEncoder(passwordEncoder());
+        return authenticationManagerBuilder.build();
     }
 
     @Bean
@@ -51,6 +76,7 @@ public class SecurityConfig {
                                 RouteConstants.CLientAuth.VERIFY_OTP).permitAll()
                         .anyRequest().hasRole("CLIENT")
                 )
+                .userDetailsService(clientDetailsService)
                 .addFilterBefore(clientJwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
@@ -71,6 +97,7 @@ public class SecurityConfig {
                                 RouteConstants.EmployeeAuth.VERIFY_OTP).permitAll()
                         .anyRequest().hasRole("EMPLOYEE")
                 )
+                .userDetailsService(employeeDetailsService)
                 .addFilterBefore(employeeJwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
         return http.build();

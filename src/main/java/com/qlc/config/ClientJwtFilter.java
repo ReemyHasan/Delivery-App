@@ -8,7 +8,6 @@ import com.qlc.general.enums.UserType;
 import com.qlc.general.exception.UserBlockedException;
 import com.qlc.modules.shared.service.AuthUser;
 import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -40,7 +39,7 @@ public class ClientJwtFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
+                                    FilterChain filterChain) throws IOException {
         try {
             String path = request.getRequestURI();
 
@@ -78,10 +77,8 @@ public class ClientJwtFilter extends OncePerRequestFilter {
         } catch (AccessDeniedException ex) {
             sendErrorResponse(response, HttpStatus.FORBIDDEN, ex.getMessage());
         } catch (RedisConnectionFailureException ex) {
-            ex.printStackTrace();
             sendErrorResponse(response, HttpStatus.FORBIDDEN, "Connection Error");
         } catch (Exception ex) {
-            ex.printStackTrace();
             sendErrorResponse(response, HttpStatus.UNAUTHORIZED, getMessage("unauthorized"));
         }
     }

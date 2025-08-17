@@ -35,6 +35,7 @@ import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
@@ -62,12 +63,12 @@ public class PackageService {
     private static final double MIN_LON = 30.0;
     private static final double MAX_LON = 32.5;
 
-    private double randomLat() {
-        return MIN_LAT + (MAX_LAT - MIN_LAT) * new Random().nextDouble();
+    private BigDecimal randomLat() {
+        return BigDecimal.valueOf(MIN_LAT + (MAX_LAT - MIN_LAT) * new Random().nextDouble());
     }
 
-    private double randomLon() {
-        return MIN_LON + (MAX_LON - MIN_LON) * new Random().nextDouble();
+    private BigDecimal randomLon() {
+        return BigDecimal.valueOf(MIN_LON + (MAX_LON - MIN_LON) * new Random().nextDouble());
     }
 
     /// ////////////////////////////////////////////////////////////////////////
@@ -78,10 +79,10 @@ public class PackageService {
 
 
         // 3- distance --TO DO---
-        double pickupLat = request.getPickupLatitude() != null ? request.getPickupLatitude() : randomLat();
-        double pickupLon = request.getPickupLongitude() != null ? request.getPickupLongitude() : randomLon();
-        double destLat = request.getLastDestinationLatitude() != null ? request.getLastDestinationLatitude() : randomLat();
-        double destLon = request.getLastDestinationLongitude() != null ? request.getLastDestinationLongitude() : randomLon();
+        BigDecimal pickupLat = request.getPickupLatitude() != null ? request.getPickupLatitude() : randomLat();
+        BigDecimal pickupLon = request.getPickupLongitude() != null ? request.getPickupLongitude() : randomLon();
+        BigDecimal destLat = request.getLastDestinationLatitude() != null ? request.getLastDestinationLatitude() : randomLat();
+        BigDecimal destLon = request.getLastDestinationLongitude() != null ? request.getLastDestinationLongitude() : randomLon();
 
         double distance = 0;
 
@@ -103,10 +104,10 @@ public class PackageService {
 
 
         // 3- distance --TO DO---
-        double pickupLat = request.getPickupLatitude() != null ? request.getPickupLatitude() : randomLat();
-        double pickupLon = request.getPickupLongitude() != null ? request.getPickupLongitude() : randomLon();
-        double destLat = request.getLastDestinationLatitude() != null ? request.getLastDestinationLatitude() : randomLat();
-        double destLon = request.getLastDestinationLongitude() != null ? request.getLastDestinationLongitude() : randomLon();
+        BigDecimal pickupLat = request.getPickupLatitude() != null ? request.getPickupLatitude() : randomLat();
+        BigDecimal pickupLon = request.getPickupLongitude() != null ? request.getPickupLongitude() : randomLon();
+        BigDecimal destLat = request.getLastDestinationLatitude() != null ? request.getLastDestinationLatitude() : randomLat();
+        BigDecimal destLon = request.getLastDestinationLongitude() != null ? request.getLastDestinationLongitude() : randomLon();
 
         double distance = 0;
 
@@ -154,7 +155,7 @@ public class PackageService {
 
                 .senderId(sender.getId())
                 .deliveryStatus(DeliveryStatus.CREATED)
-                .locationStatus(LocationStatus.AT_SENDER_LOCATION)
+                .locationStatus(LocationStatus.AT_SOURCE_LOCATION)
                 .paymentStatus(PaymentStatus.UNPAID)
                 .senderVerified(false)
                 .build();
