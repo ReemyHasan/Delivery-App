@@ -35,6 +35,8 @@ public class EmployeeDTO {
     private String profileImage;
     private WarehouseEmployeeDTO warehouse;
 
+    private RoleDTO role;
+
     private List<PermissionResponse> permissions;
 
 

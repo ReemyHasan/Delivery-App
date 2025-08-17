@@ -106,7 +106,7 @@ public class EmployeeAuthService {
         employee.setDeviceFingerprint(fingerprint);
         employee.setTempDeviceFingerprint(null);
         employeeRepository.save(employee);
-        redisCacheService.put("client:currentDevice:" + employee.getId(), fingerprint, Duration.ofDays(SAVED_DAYS_DEVICE_FINGERPRINT));
+        redisCacheService.put("employee:currentDevice:" + employee.getId(), fingerprint, Duration.ofDays(SAVED_DAYS_DEVICE_FINGERPRINT));
 
     }
 
@@ -134,7 +134,7 @@ public class EmployeeAuthService {
 
         // check if device has changed
         String cachedDeviceId = redisCacheService.get("employee:currentDevice:" + employee.getId(), new TypeReference<String>() {});
-        if (cachedDeviceId != null && !cachedDeviceId.equals(fingerprint)) {
+        if (cachedDeviceId == null || !cachedDeviceId.equals(fingerprint)) {
             employee.setTempDeviceFingerprint(fingerprint);
             employeeRepository.save(employee);
 

@@ -25,86 +25,86 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
-@Entity
-@Table(name = "employees")
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-@SQLRestriction("deleted_at IS NULL")
-@SQLDelete(sql = "UPDATE employees SET deleted_at = NOW() WHERE id = ?")
-public class Employee implements AuthUser {
+    @Entity
+    @Table(name = "employees")
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    @SQLRestriction("deleted_at IS NULL")
+    @SQLDelete(sql = "UPDATE employees SET deleted_at = NOW() WHERE id = ?")
+    public class Employee implements AuthUser {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-
-    @Enumerated(EnumType.STRING)
-    private EmployeeStatus status;
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        private Long id;
 
 
-    private String fullName;
-    private String nationalId;
-    private String phoneNumber;
-    private String password;
-
-    @Enumerated(EnumType.STRING)
-    private Gender gender;
-    private String email;
-    private LocalDate birthDate;
+        @Enumerated(EnumType.STRING)
+        private EmployeeStatus status;
 
 
+        private String fullName;
+        private String nationalId;
+        private String phoneNumber;
+        private String password;
 
-    @Column(name = "temp_device_fingerprint")
-    private String tempDeviceFingerprint;
-
-    @Column(name = "device_fingerprint")
-    private String deviceFingerprint;
-
-    @Column(name = "profile_image")
-    private String profileImage;
-
-    @ManyToOne
-    @JoinColumn(name = "role_id")
-    private Role role;
-
-    @ManyToOne
-    @JoinColumn(name = "governorate_id")
-    private Governorate governorate;
-
-    @ManyToOne
-    @JoinColumn(name = "city_id")
-    private City city;
+        @Enumerated(EnumType.STRING)
+        private Gender gender;
+        private String email;
+        private LocalDate birthDate;
 
 
 
-    @ManyToOne
-    @JoinColumn(name = "warehouse_id")
-    private Warehouse warehouse;
+        @Column(name = "temp_device_fingerprint")
+        private String tempDeviceFingerprint;
 
-    @Column(columnDefinition = "TEXT")
-    private String homeAddress;
+        @Column(name = "device_fingerprint")
+        private String deviceFingerprint;
+
+        @Column(name = "profile_image")
+        private String profileImage;
+
+        @ManyToOne
+        @JoinColumn(name = "role_id")
+        private Role role;
+
+        @ManyToOne
+        @JoinColumn(name = "governorate_id")
+        private Governorate governorate;
+
+        @ManyToOne
+        @JoinColumn(name = "city_id")
+        private City city;
 
 
 
-    @Column(name = "front_view_national_id_image")
-    private String frontViewNationalIdImage;
+        @ManyToOne
+        @JoinColumn(name = "warehouse_id")
+        private Warehouse warehouse;
 
-    @Column(name = "back_view_national_id_image")
-    private String backViewNationalIdImage;
+        @Column(columnDefinition = "TEXT")
+        private String homeAddress;
 
 
-    @Enumerated(EnumType.STRING)
-    private Language preferredLanguage;
 
-    private LocalDateTime deletedAt;
+        @Column(name = "front_view_national_id_image")
+        private String frontViewNationalIdImage;
 
-    @CreationTimestamp
-    private LocalDateTime createdAt;
+        @Column(name = "back_view_national_id_image")
+        private String backViewNationalIdImage;
 
-    @UpdateTimestamp
-    private LocalDateTime updatedAt;
+
+        @Enumerated(EnumType.STRING)
+        private Language preferredLanguage;
+
+        private LocalDateTime deletedAt;
+
+        @CreationTimestamp
+        private LocalDateTime createdAt;
+
+        @UpdateTimestamp
+        private LocalDateTime updatedAt;
 
 
 

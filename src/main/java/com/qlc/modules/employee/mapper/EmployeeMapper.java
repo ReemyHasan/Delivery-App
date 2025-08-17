@@ -4,7 +4,9 @@ package com.qlc.modules.employee.mapper;
 import com.qlc.infrastructure.service.MediaService;
 import com.qlc.modules.employee.dto.response.EmployeeDTO;
 import com.qlc.modules.employee.dto.response.PermissionResponse;
+import com.qlc.modules.employee.dto.response.RoleDTO;
 import com.qlc.modules.employee.model.Employee;
+import com.qlc.modules.employee.model.Role;
 import com.qlc.modules.shared.mapper.CityMapper;
 import com.qlc.modules.shared.mapper.GovernorateMapper;
 import com.qlc.modules.warehouse.mapper.WarehouseMapper;
@@ -52,7 +54,12 @@ public class EmployeeMapper {
                 employee.getCreatedAt(),
                 mediaService.getPublicUrl(employee.getProfileImage()),
                 warehouseMapper.toEmployeeDTO(employee.getWarehouse()),
+                employee.getRole() == null ? null : toRoleDTO(employee.getRole()),
+
                 mapRolePermissions(employee)
         );
+    }
+    public RoleDTO toRoleDTO(Role role){
+        return new RoleDTO(role.getId(),role.getName());
     }
 }
