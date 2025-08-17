@@ -59,7 +59,7 @@ public class RouteConstants {
 
     public static class ClientPackage {
         public static final String ROOT = API + "/client/packages";
-        public static final String CREATE = ROOT + "/";
+        public static final String CREATE = ROOT ;
         public static final String SIMULATE = ROOT + "/simulate";
         public static final String SENT_PACKAGES = ROOT + "/sent-packages";
         public static final String RECEIVED_PACKAGES = ROOT + "/received-packages";
@@ -68,12 +68,12 @@ public class RouteConstants {
 
     public static class ClientWarehouse {
         public static final String ROOT = API + "/client/warehouses";
-        public static final String WAREHOUSES = ROOT + "/";
+        public static final String WAREHOUSES = ROOT ;
 
     }
     public static class EmployeeWarehouse {
         public static final String ROOT = API + "/employee/warehouses";
-        public static final String WAREHOUSES = ROOT + "/";
+        public static final String WAREHOUSES = ROOT ;
 
     }
 }

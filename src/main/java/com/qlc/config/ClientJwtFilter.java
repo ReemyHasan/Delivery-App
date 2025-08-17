@@ -10,7 +10,6 @@ import com.qlc.modules.shared.service.AuthUser;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.http.HttpStatus;
@@ -18,7 +17,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -27,14 +25,23 @@ import java.util.List;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
-@Component
-@RequiredArgsConstructor
 @Qualifier("clientFilter")
 public class ClientJwtFilter extends OncePerRequestFilter {
+
     private final JwtService jwtService;
     private final ClientDetailsService clientDetailsService;
     private final TokenBlacklistService tokenBlacklistService;
     private final List<ClientRequestGuard> clientRequestGuards;
+
+    public ClientJwtFilter(JwtService jwtService,
+                           ClientDetailsService clientDetailsService,
+                           TokenBlacklistService tokenBlacklistService,
+                           List<ClientRequestGuard> clientRequestGuards) {
+        this.jwtService = jwtService;
+        this.clientDetailsService = clientDetailsService;
+        this.tokenBlacklistService = tokenBlacklistService;
+        this.clientRequestGuards = clientRequestGuards;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -79,7 +86,8 @@ public class ClientJwtFilter extends OncePerRequestFilter {
         } catch (RedisConnectionFailureException ex) {
             sendErrorResponse(response, HttpStatus.FORBIDDEN, "Connection Error");
         } catch (Exception ex) {
-            sendErrorResponse(response, HttpStatus.UNAUTHORIZED, getMessage("unauthorized"));
+            ex.printStackTrace();
+            sendErrorResponse(response, HttpStatus.UNAUTHORIZED, ex.getMessage());
         }
     }
 

@@ -90,18 +90,23 @@ public class GlobalExceptionHandler {
     // Authentication Failure (401)
     @ExceptionHandler(org.springframework.security.authentication.BadCredentialsException.class)
     public ResponseEntity<ApiResponse<Void>> handleBadCredentials(Exception ex) {
+        ex.printStackTrace();
+
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ApiResponse.error(getMessage("credentials.incorrect")));
     }
 
     @ExceptionHandler(UnauthorizedException.class)
     public ResponseEntity<ApiResponse<Void>> handleUnauthorizedException(UnauthorizedException ex) {
+        ex.printStackTrace();
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ApiResponse.error(ex.getMessage()));
     }
 
     @ExceptionHandler(UsernameNotFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleUsernameNotFoundException(Exception ex) {
+        ex.printStackTrace();
+
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ApiResponse.error(getMessage("credentials.incorrect")));
     }
@@ -120,6 +125,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(org.springframework.security.authentication.AuthenticationCredentialsNotFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleAuthRequired(Exception ex) {
+        ex.printStackTrace();
+
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ApiResponse.error(getMessage("unauthorized")));
     }

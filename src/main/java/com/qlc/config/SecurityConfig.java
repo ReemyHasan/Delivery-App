@@ -2,6 +2,10 @@ package com.qlc.config;
 
 
 import com.qlc.general.constants.RouteConstants;
+import com.qlc.infrastructure.middleware.client.ClientRequestGuard;
+import com.qlc.infrastructure.middleware.employee.EmployeeRequestGuard;
+import com.qlc.infrastructure.service.JwtService;
+import com.qlc.infrastructure.service.TokenBlacklistService;
 import com.qlc.modules.client.service.ClientDetailsService;
 import com.qlc.modules.employee.service.EmployeeDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,9 +65,16 @@ public class SecurityConfig {
         return authenticationManagerBuilder.build();
     }
 
+
     @Bean
     @Order(1)
-    public SecurityFilterChain clientSecurityFilterChain(HttpSecurity http,ClientJwtFilter clientJwtFilter) throws Exception {
+    public SecurityFilterChain clientSecurityFilterChain(HttpSecurity http, JwtService jwtService,
+                                                         ClientDetailsService clientDetailsService,
+                                                         TokenBlacklistService tokenBlacklistService,
+                                                         List<ClientRequestGuard> clientRequestGuards) throws Exception {
+
+        ClientJwtFilter clientJwtFilter = new ClientJwtFilter(jwtService, clientDetailsService, tokenBlacklistService, clientRequestGuards);
+
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
@@ -85,7 +96,15 @@ public class SecurityConfig {
 
     @Bean
     @Order(2)
-    public SecurityFilterChain employeeSecurityFilterChain(HttpSecurity http,EmployeeJwtFilter employeeJwtFilter) throws Exception {
+    public SecurityFilterChain employeeSecurityFilterChain(HttpSecurity http,
+                                                           JwtService jwtService,
+                                           EmployeeDetailsService employeeDetailsService,
+                                           TokenBlacklistService tokenBlacklistService,
+                                           List<EmployeeRequestGuard> employeeRequestGuards
+                                           ) throws Exception {
+
+        EmployeeJwtFilter employeeJwtFilter = new EmployeeJwtFilter(jwtService, employeeDetailsService, tokenBlacklistService, employeeRequestGuards);
+
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 

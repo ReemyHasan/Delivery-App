@@ -10,7 +10,6 @@ import com.qlc.modules.shared.service.AuthUser;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.http.HttpStatus;
@@ -18,21 +17,27 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
 import java.util.List;
 
-@Component
-@RequiredArgsConstructor
 @Qualifier("employeeFilter")
 public class EmployeeJwtFilter extends OncePerRequestFilter {
+
+
     private final JwtService jwtService;
     private final EmployeeDetailsService employeeDetailsService;
     private final TokenBlacklistService tokenBlacklistService;
     private final List<EmployeeRequestGuard> employeeRequestGuards;
+
+    public EmployeeJwtFilter(JwtService jwtService, EmployeeDetailsService employeeDetailsService, TokenBlacklistService tokenBlacklistService, List<EmployeeRequestGuard> employeeRequestGuards) {
+        this.jwtService = jwtService;
+        this.employeeDetailsService = employeeDetailsService;
+        this.tokenBlacklistService = tokenBlacklistService;
+        this.employeeRequestGuards = employeeRequestGuards;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -77,7 +82,9 @@ public class EmployeeJwtFilter extends OncePerRequestFilter {
         } catch (RedisConnectionFailureException ex) {
             sendErrorResponse(response, HttpStatus.FORBIDDEN, "Connection Error");
         } catch (Exception ex) {
-            sendErrorResponse(response, HttpStatus.UNAUTHORIZED, "unauthorized");
+            ex.printStackTrace();
+
+            sendErrorResponse(response, HttpStatus.UNAUTHORIZED, ex.getMessage());
         }
     }
 
