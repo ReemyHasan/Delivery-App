@@ -5,6 +5,7 @@ import com.qlc.general.response.ApiResponse;
 import com.qlc.general.utils.PaginatedResponse;
 import com.qlc.modules.packet.dto.request.CreatePackageRequest;
 import com.qlc.modules.packet.dto.request.FilterPackagesList;
+import com.qlc.modules.packet.dto.request.GuestCreatePackageRequest;
 import com.qlc.modules.packet.dto.request.SimulatePackageRequest;
 import com.qlc.modules.packet.dto.response.PackageBillDTO;
 import com.qlc.modules.packet.dto.response.PackageDTO;
@@ -59,6 +60,15 @@ public class PackageController {
 
         return ResponseEntity.ok(new ApiResponse<>(false, getMessage("error_try_later"), null));
     }
+
+
+    @PostMapping(RouteConstants.GuestEndPoints.CREATE_PACKAGE)
+    public ResponseEntity<ApiResponse<PackageDTO>> createPackageAsGuest(
+            @Valid @RequestBody GuestCreatePackageRequest request) throws BadRequestException {
+        PackageDTO dto = packageService.createGuestPackage(request);
+        return ResponseEntity.ok(new ApiResponse<>(true, "", dto));
+    }
+
 
     @GetMapping(RouteConstants.ClientPackage.SENT_PACKAGES)
     public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> sentPackages(
@@ -118,5 +128,6 @@ public class PackageController {
 
         return ResponseEntity.ok(new ApiResponse<>(false, getMessage("error_try_later"), null));
     }
+
 
 }

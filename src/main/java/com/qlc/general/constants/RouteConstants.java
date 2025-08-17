@@ -76,4 +76,12 @@ public class RouteConstants {
         public static final String WAREHOUSES = ROOT ;
 
     }
+
+
+
+    public static class GuestEndPoints {
+        public static final String ROOT = API + "/guest";
+        public static final String CREATE_PACKAGE = ROOT + "/packages";
+    }
+
 }
