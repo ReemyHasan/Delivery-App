@@ -62,12 +62,12 @@ public class PackageController {
     }
 
 
-    @PostMapping(RouteConstants.GuestEndPoints.CREATE_PACKAGE)
-    public ResponseEntity<ApiResponse<PackageDTO>> createPackageAsGuest(
-            @Valid @RequestBody GuestCreatePackageRequest request) throws BadRequestException {
-        PackageDTO dto = packageService.createGuestPackage(request);
-        return ResponseEntity.ok(new ApiResponse<>(true, "", dto));
-    }
+//    @PostMapping(RouteConstants.GuestEndPoints.CREATE_PACKAGE)
+//    public ResponseEntity<ApiResponse<PackageDTO>> createPackageAsGuest(
+//            @Valid @RequestBody GuestCreatePackageRequest request) throws BadRequestException {
+//        PackageDTO dto = packageService.createGuestPackage(request);
+//        return ResponseEntity.ok(new ApiResponse<>(true, "", dto));
+//    }
 
 
     @GetMapping(RouteConstants.ClientPackage.SENT_PACKAGES)

@@ -70,74 +70,74 @@ public class PackageService {
 
 
 
-    @Transactional
-    public PackageDTO createGuestPackage(GuestCreatePackageRequest request) throws BadRequestException {
-        // 1- Validate receiver
-        Client receiver = clientService.findByPhoneNumberAcceptNull(request.getReceiverMobile());
-        if (request.getSenderMobile().equals(request.getReceiverMobile())) {
-            throw new BadRequestException(getMessage("cannot_send_package_to_your_mobile"));
-        }
-
-        // 2- Validate location/payment
-        validateLocationAndPayment(request);
-
-        // 3- distance --TO DO---
-        BigDecimal pickupLat = request.getPickupLatitude() != null ? request.getPickupLatitude() : randomLat();
-        BigDecimal pickupLon = request.getPickupLongitude() != null ? request.getPickupLongitude() : randomLon();
-        BigDecimal destLat = request.getLastDestinationLatitude() != null ? request.getLastDestinationLatitude() : randomLat();
-        BigDecimal destLon = request.getLastDestinationLongitude() != null ? request.getLastDestinationLongitude() : randomLon();
-
-        double distance = 0;
-
-        // 4- Bill
-        double packageSize = calculatePackageSize(request);
-        PackageBillDTO bill = calculateBill(request, packageSize, distance);
-
-        // 5- Tracking number + barcode
-        String trackingNumber = generateTrackingNumber();
-        String barcodePath = generateBarcodeImage(trackingNumber);
-
-        // 6- Persist
-        PackageEntity pkg = PackageEntity.builder()
-                .trackingNumber(trackingNumber)
-                .barcodeImagePath(barcodePath)
-                .deliveryType(DeliveryType.valueOf(request.getDeliveryType()))
-                .transportMode(TransportMode.valueOf(request.getTransportMode()))
-                .packageShape(PackageShape.valueOf(request.getPackageShape()))
-                .height(request.getHeight())
-                .width(request.getWidth())
-                .length(request.getLength())
-                .radius(request.getRadius())
-                .weight(request.getWeight())
-                .size(packageSize)
-                .originGovernorate(referenceResolver.resolve(Governorate.class, request.getOriginGovernorateId()))
-                .originCity(referenceResolver.resolve(City.class, request.getOriginCityId()))
-                .destinationGovernorate(referenceResolver.resolve(Governorate.class, request.getDestinationGovernorateId()))
-                .destinationCity(referenceResolver.resolve(City.class, request.getDestinationCityId()))
-                .senderMobile(request.getSenderMobile())
-                .senderNationalId(request.getSenderNationalId())
-                .receiverMobile(request.getReceiverMobile())
-                .lastDestinationLatitude(destLat)
-                .lastDestinationLongitude(destLon)
-                .pickupLatitude(pickupLat)
-                .pickupLongitude(pickupLon)
-                .paymentMethod(referenceResolver.resolve(PaymentMethod.class, request.getPaymentMethodId()))
-                .receiverId((receiver != null) ? receiver.getId() : null)
-                .estimatedFee(bill.getTotal())
-                .baseFee(bill.getBaseFee())
-                .extraDistanceFee(bill.getExtraDistanceFee())
-                .billableFee(bill.getBillableFee())
-                .discount(bill.getDiscount())
-                .feeCalcStrategyUsedId(bill.getStrategyId())
-                .deliveryStatus(DeliveryStatus.CREATED)
-                .locationStatus(LocationStatus.AT_SOURCE_LOCATION)
-                .paymentStatus(PaymentStatus.UNPAID)
-                .senderVerified(false)
-                .build();
-
-        packageRepository.save(pkg);
-        return packageMapper.toDto(pkg);
-    }
+//    @Transactional
+//    public PackageDTO createGuestPackage(GuestCreatePackageRequest request) throws BadRequestException {
+//        // 1- Validate receiver
+//        Client receiver = clientService.findByPhoneNumberAcceptNull(request.getReceiverMobile());
+//        if (request.getSenderMobile().equals(request.getReceiverMobile())) {
+//            throw new BadRequestException(getMessage("cannot_send_package_to_your_mobile"));
+//        }
+//
+//        // 2- Validate location/payment
+//        validateLocationAndPayment(request);
+//
+//        // 3- distance --TO DO---
+//        BigDecimal pickupLat = request.getPickupLatitude() != null ? request.getPickupLatitude() : randomLat();
+//        BigDecimal pickupLon = request.getPickupLongitude() != null ? request.getPickupLongitude() : randomLon();
+//        BigDecimal destLat = request.getLastDestinationLatitude() != null ? request.getLastDestinationLatitude() : randomLat();
+//        BigDecimal destLon = request.getLastDestinationLongitude() != null ? request.getLastDestinationLongitude() : randomLon();
+//
+//        double distance = 0;
+//
+//        // 4- Bill
+//        double packageSize = calculatePackageSize(request);
+//        PackageBillDTO bill = calculateBill(request, packageSize, distance);
+//
+//        // 5- Tracking number + barcode
+//        String trackingNumber = generateTrackingNumber();
+//        String barcodePath = generateBarcodeImage(trackingNumber);
+//
+//        // 6- Persist
+//        PackageEntity pkg = PackageEntity.builder()
+//                .trackingNumber(trackingNumber)
+//                .barcodeImagePath(barcodePath)
+//                .deliveryType(DeliveryType.valueOf(request.getDeliveryType()))
+//                .transportMode(TransportMode.valueOf(request.getTransportMode()))
+//                .packageShape(PackageShape.valueOf(request.getPackageShape()))
+//                .height(request.getHeight())
+//                .width(request.getWidth())
+//                .length(request.getLength())
+//                .radius(request.getRadius())
+//                .weight(request.getWeight())
+//                .size(packageSize)
+//                .originGovernorate(referenceResolver.resolve(Governorate.class, request.getOriginGovernorateId()))
+//                .originCity(referenceResolver.resolve(City.class, request.getOriginCityId()))
+//                .destinationGovernorate(referenceResolver.resolve(Governorate.class, request.getDestinationGovernorateId()))
+//                .destinationCity(referenceResolver.resolve(City.class, request.getDestinationCityId()))
+//                .senderMobile(request.getSenderMobile())
+//                .senderNationalId(request.getSenderNationalId())
+//                .receiverMobile(request.getReceiverMobile())
+//                .lastDestinationLatitude(destLat)
+//                .lastDestinationLongitude(destLon)
+//                .pickupLatitude(pickupLat)
+//                .pickupLongitude(pickupLon)
+//                .paymentMethod(referenceResolver.resolve(PaymentMethod.class, request.getPaymentMethodId()))
+//                .receiverId((receiver != null) ? receiver.getId() : null)
+//                .estimatedFee(bill.getTotal())
+//                .baseFee(bill.getBaseFee())
+//                .extraDistanceFee(bill.getExtraDistanceFee())
+//                .billableFee(bill.getBillableFee())
+//                .discount(bill.getDiscount())
+//                .feeCalcStrategyUsedId(bill.getStrategyId())
+//                .deliveryStatus(DeliveryStatus.CREATED)
+//                .locationStatus(LocationStatus.AT_SOURCE_LOCATION)
+//                .paymentStatus(PaymentStatus.UNPAID)
+//                .senderVerified(false)
+//                .build();
+//
+//        packageRepository.save(pkg);
+//        return packageMapper.toDto(pkg);
+//    }
 
     /// ////////////////////////////////////////////////////////////////////////
     public PackageBillDTO simulatePackageCreation(SimulatePackageRequest request, String token) throws BadRequestException {
