@@ -1,0 +1,75 @@
+spring:
+  application:
+    name: tracking-service
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/qlc?useSSL=false&serverTimezone=UTC
+    username: root
+    password: reem123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+    locale: en
+    locale-resolver: fixed
+
+  http:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+  redis:
+    host: localhost
+    port: 6379
+    timeout: 60000
+
+server:
+  port: 8081
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+    org:
+      hibernate:
+        SQL: DEBUG
+        type:
+          descriptor:
+            sql:
+              BasicBinder: TRACE
+
+#mqtt:
+#  broker-urls: tcp://http://5.134.255.136:1883
+#  client-id: qlc-app
+#  username: admin
+#  password: ${MQTT_SECRET}
+#  clean-session: true
+#  connection-timeout: 30
+#  keep-alive-interval: 60
+
+mqtt:
+  broker-url: "ssl://quantrexlogistics.com:8883"
+  client-id: "spring-boot-client"
+  username: "springuser"
+  password: "springuser1234"
+  truststore: "C:/mosquitto/certs/mqtt-ca.jks"
+  truststore-password: "changeit"
+  topic-in: "demo/secure"
+  topic-out: "demo/secure"
