@@ -4,6 +4,7 @@ package com.qlc.modules.packet.service;
 import com.qlc.general.enums.*;
 import com.qlc.general.records.ShapeParams;
 import com.qlc.general.utils.GenericSpecification;
+import com.qlc.general.utils.GeoUtils;
 import com.qlc.general.utils.ReferenceResolver;
 import com.qlc.infrastructure.service.BarcodeGenerator;
 import com.qlc.infrastructure.service.JwtService;
@@ -24,6 +25,8 @@ import com.qlc.modules.payment.service.PaymentService;
 import com.qlc.modules.shared.model.City;
 import com.qlc.modules.shared.model.Governorate;
 import com.qlc.modules.shared.service.ResourcesService;
+import com.qlc.modules.warehouse.model.Warehouse;
+import com.qlc.modules.warehouse.service.WarehouseService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,7 +35,6 @@ import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.util.*;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
@@ -53,22 +55,7 @@ public class PackageService {
     private final PackageMapper packageMapper;
     private final MediaService mediaService;
     private final CustomPackageRepository customPackageRepository;
-
-    /// ////////////////////////////// For Testing until binding with packet shops
-    private static final double MIN_LAT = 29.0;
-    private static final double MAX_LAT = 31.5;
-    private static final double MIN_LON = 30.0;
-    private static final double MAX_LON = 32.5;
-
-    private BigDecimal randomLat() {
-        return BigDecimal.valueOf(MIN_LAT + (MAX_LAT - MIN_LAT) * new Random().nextDouble());
-    }
-
-    private BigDecimal randomLon() {
-        return BigDecimal.valueOf(MIN_LON + (MAX_LON - MIN_LON) * new Random().nextDouble());
-    }
-
-
+    private final WarehouseService warehouseService;
 
 //    @Transactional
 //    public PackageDTO createGuestPackage(GuestCreatePackageRequest request) throws BadRequestException {
@@ -146,14 +133,58 @@ public class PackageService {
         double packageSize = calculatePackageSize(request);
 
 
+        Warehouse originWarehouse = warehouseService.validateWarehouseBelongsToLocation(
+                request.getOriginWarehouseId(),
+                request.getOriginCityId(),
+                request.getOriginGovernorateId()
+        );
+        Warehouse destWarehouse = warehouseService.validateWarehouseBelongsToLocation(
+                request.getDestinationWarehouseId(),
+                request.getDestinationCityId(),
+                request.getDestinationGovernorateId()
+        );
+
+
         // 3- distance --TO DO---
-        BigDecimal pickupLat = request.getPickupLatitude() != null ? request.getPickupLatitude() : randomLat();
-        BigDecimal pickupLon = request.getPickupLongitude() != null ? request.getPickupLongitude() : randomLon();
-        BigDecimal destLat = request.getLastDestinationLatitude() != null ? request.getLastDestinationLatitude() : randomLat();
-        BigDecimal destLon = request.getLastDestinationLongitude() != null ? request.getLastDestinationLongitude() : randomLon();
+        double pickupLat = request.getPickupLatitude() != null ?request.getPickupLatitude() : originWarehouse.getLatitude();
+        double pickupLon = request.getPickupLongitude()!= null?request.getPickupLongitude() : originWarehouse.getLongitude();
+        double destLat = request.getLastDestinationLatitude()!= null? request.getLastDestinationLatitude() : destWarehouse.getLatitude();
+        double destLon = request.getLastDestinationLongitude()!= null?request.getLastDestinationLongitude() : originWarehouse.getLongitude();
+
 
         double distance = 0;
+        if (request.getDeliveryType().equals(DeliveryType.DOOR_TO_DOOR.name())){
+            // Distance calculations
+            double distancePickupToWarehouse = GeoUtils.calculateDistance(
+                    pickupLat, pickupLon,
+                    originWarehouse.getLatitude(), originWarehouse.getLongitude()
+            );
 
+            double distanceWarehouseToDest = GeoUtils.calculateDistance(
+                    destWarehouse.getLatitude(), destWarehouse.getLongitude(),
+                    destLat, destLon
+            );
+            distance = distancePickupToWarehouse + distanceWarehouseToDest;
+
+        }else if(request.getDeliveryType().equals(DeliveryType.SENDER_TO_DOOR.name())){
+            // Distance calculations
+
+            distance = GeoUtils.calculateDistance(
+                    pickupLat, pickupLon,
+                    originWarehouse.getLatitude(), originWarehouse.getLongitude()
+            );
+
+
+        }else if(request.getDeliveryType().equals(DeliveryType.RECEIVER_TO_DOOR.name())){
+
+            distance = GeoUtils.calculateDistance(
+                    destWarehouse.getLatitude(), destWarehouse.getLongitude(),
+                    destLat, destLon
+            );
+
+        }
+
+        System.out.println("distance: "+ distance);
         return calculateBill(request, packageSize, distance);
     }
 
@@ -171,13 +202,58 @@ public class PackageService {
         validateLocationAndPayment(request);
 
 
+
+
+        Warehouse originWarehouse = warehouseService.validateWarehouseBelongsToLocation(
+                request.getOriginWarehouseId(),
+                request.getOriginCityId(),
+                request.getOriginGovernorateId()
+        );
+        Warehouse destWarehouse = warehouseService.validateWarehouseBelongsToLocation(
+                request.getDestinationWarehouseId(),
+                request.getDestinationCityId(),
+                request.getDestinationGovernorateId()
+        );
+
+
         // 3- distance --TO DO---
-        BigDecimal pickupLat = request.getPickupLatitude() != null ? request.getPickupLatitude() : randomLat();
-        BigDecimal pickupLon = request.getPickupLongitude() != null ? request.getPickupLongitude() : randomLon();
-        BigDecimal destLat = request.getLastDestinationLatitude() != null ? request.getLastDestinationLatitude() : randomLat();
-        BigDecimal destLon = request.getLastDestinationLongitude() != null ? request.getLastDestinationLongitude() : randomLon();
+        double pickupLat = request.getPickupLatitude() != null ?request.getPickupLatitude() : originWarehouse.getLatitude();
+        double pickupLon = request.getPickupLongitude()!= null?request.getPickupLongitude() : originWarehouse.getLongitude();
+        double destLat = request.getLastDestinationLatitude()!= null? request.getLastDestinationLatitude() : destWarehouse.getLatitude();
+        double destLon = request.getLastDestinationLongitude()!= null?request.getLastDestinationLongitude() : originWarehouse.getLongitude();
 
         double distance = 0;
+        if (request.getDeliveryType().equals(DeliveryType.DOOR_TO_DOOR.name())){
+            // Distance calculations
+            double distancePickupToWarehouse = GeoUtils.calculateDistance(
+                    pickupLat, pickupLon,
+                    originWarehouse.getLatitude(), originWarehouse.getLongitude()
+            );
+
+            double distanceWarehouseToDest = GeoUtils.calculateDistance(
+                    destWarehouse.getLatitude(), destWarehouse.getLongitude(),
+                    destLat, destLon
+            );
+            distance = distancePickupToWarehouse + distanceWarehouseToDest;
+
+        }else if(request.getDeliveryType().equals(DeliveryType.SENDER_TO_DOOR.name())){
+            // Distance calculations
+
+            distance = GeoUtils.calculateDistance(
+                    pickupLat, pickupLon,
+                    originWarehouse.getLatitude(), originWarehouse.getLongitude()
+            );
+
+
+        }else if(request.getDeliveryType().equals(DeliveryType.RECEIVER_TO_DOOR.name())){
+
+            distance = GeoUtils.calculateDistance(
+                    destWarehouse.getLatitude(), destWarehouse.getLongitude(),
+                    destLat, destLon
+            );
+
+        }
+
 
         // 4- bill
         double packageSize = calculatePackageSize(request);
@@ -200,10 +276,15 @@ public class PackageService {
                 .radius(request.getRadius())
                 .weight(request.getWeight())
                 .size(packageSize)
+
                 .originGovernorate(referenceResolver.resolve(Governorate.class, request.getOriginGovernorateId()))
                 .originCity(referenceResolver.resolve(City.class, request.getOriginCityId()))
+                .originWarehouse(referenceResolver.resolve(Warehouse.class, request.getOriginWarehouseId()))
+
                 .destinationGovernorate(referenceResolver.resolve(Governorate.class, request.getDestinationGovernorateId()))
                 .destinationCity(referenceResolver.resolve(City.class, request.getDestinationCityId()))
+                .destinationWarehouse(referenceResolver.resolve(Warehouse.class, request.getDestinationWarehouseId()))
+
                 .senderMobile(sender.getPhoneNumber())
                 .senderNationalId(sender.getNationalId())
                 .receiverMobile(request.getReceiverMobile())

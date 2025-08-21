@@ -60,11 +60,11 @@ public class Warehouse {
 
     private String address;
 
-    @Column(precision = 10, scale = 7)
-    private BigDecimal latitude;
+//    @Column(precision = 10, scale = 7)
+    private double latitude;
 
-    @Column(precision = 10, scale = 7)
-    private BigDecimal longitude;
+//    @Column(precision = 10, scale = 7)
+    private double longitude;
 
     @Column(name = "contact_info")
     private String contactInfo;

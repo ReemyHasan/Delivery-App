@@ -48,12 +48,12 @@ public class PackageDTO {
     private String receiverMobile;
 //    private Long receiverId;
 
-    private BigDecimal lastDestinationLatitude;
-    private BigDecimal lastDestinationLongitude;
+    private double lastDestinationLatitude;
+    private double lastDestinationLongitude;
 
 
-    private BigDecimal pickupLatitude;
-    private BigDecimal pickupLongitude;
+    private double pickupLatitude;
+    private double pickupLongitude;
 
     private PaymentMethodDTO paymentMethod;
 

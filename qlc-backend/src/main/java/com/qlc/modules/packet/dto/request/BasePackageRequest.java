@@ -44,14 +44,17 @@ public class BasePackageRequest {
 
     private Long originGovernorateId;
     private Long originCityId;
+    private Long originWarehouseId;
+
     private Long destinationGovernorateId;
     private Long destinationCityId;
+    private Long destinationWarehouseId;
 
-    private BigDecimal lastDestinationLatitude;
-    private BigDecimal lastDestinationLongitude;
+    private Double lastDestinationLatitude;
+    private Double lastDestinationLongitude;
 
 
-    private BigDecimal pickupLatitude;
-    private BigDecimal pickupLongitude;
+    private Double pickupLatitude;
+    private Double pickupLongitude;
 
 }

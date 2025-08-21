@@ -61,6 +61,22 @@ public class CreatePackageValidator implements ConstraintValidator<ValidPackage,
             valid = false;
         }
 
+        if (request.getOriginWarehouseId() == null) {
+            context.buildConstraintViolationWithTemplate(getMessage("origin_packet_shop_must_provided"))
+                    .addPropertyNode("origin_warehouse_id")
+
+                    .addConstraintViolation();
+            valid = false;
+        }
+
+        if (request.getDestinationWarehouseId() == null) {
+            context.buildConstraintViolationWithTemplate(getMessage("destination_packet_shop_must_provided"))
+                    .addPropertyNode("destination_warehouse_id")
+
+                    .addConstraintViolation();
+            valid = false;
+        }
+
         // Validate TO_DOOR delivery type
         if (DeliveryType.RECEIVER_TO_DOOR.name().equalsIgnoreCase(request.getDeliveryType())) {
             if (request.getLastDestinationLatitude() == null || request.getLastDestinationLongitude() == null) {

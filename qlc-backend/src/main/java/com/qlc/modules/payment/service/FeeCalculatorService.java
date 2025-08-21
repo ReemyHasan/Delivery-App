@@ -39,7 +39,12 @@ public class FeeCalculatorService {
 
         double billableFee = strategy.calculateBillableWeight(size, weight, deliveryType,transportationMode, config);
         double baseFee = calculateBaseFee(fromGovernorateId, toGovernorateId);
-        double extraDistanceFee = calculateExtraDistanceFee(distance);
+
+        double extraDistanceFee = 0;
+        if (distance > 0){
+            extraDistanceFee = calculateExtraDistanceFee(distance);
+
+        }
         double discount = calculateDiscountIfAny();
 
         double total = baseFee + billableFee + extraDistanceFee - discount;

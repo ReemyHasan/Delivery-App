@@ -45,11 +45,11 @@ public class PackageHistory {
 
 
 
-    @Column(nullable = true, precision = 10, scale = 7)
-    private BigDecimal latitude;
+//    @Column(nullable = true, precision = 10, scale = 7)
+    private double latitude;
 
-    @Column(nullable = true, precision = 10, scale = 7)
-    private BigDecimal longitude;
+//    @Column(nullable = true, precision = 10, scale = 7)
+    private double longitude;
 
     @Column(nullable = true)
     private Long actorId;

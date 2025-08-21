@@ -4,6 +4,7 @@ import com.qlc.general.enums.*;
 import com.qlc.modules.payment.model.PaymentMethod;
 import com.qlc.modules.shared.model.City;
 import com.qlc.modules.shared.model.Governorate;
+import com.qlc.modules.warehouse.model.Warehouse;
 import jakarta.persistence.*;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -93,6 +94,11 @@ public class PackageEntity {
     @ManyToOne
     @JoinColumn(name = "origin_city_id")
     private City originCity;
+
+
+    @ManyToOne
+    @JoinColumn(name = "origin_warehouse_id")
+    private Warehouse originWarehouse;
     @ManyToOne
     @JoinColumn(name = "destination_governorate_id")
     private Governorate destinationGovernorate;
@@ -101,25 +107,29 @@ public class PackageEntity {
     @JoinColumn(name = "destination_city_id")
     private City destinationCity;
 
+    @ManyToOne
+    @JoinColumn(name = "destination_warehouse_id")
+    private Warehouse destinationWarehouse;
+
 //    private Warehouse currentLocation;
 
     private Long assignedDriverId;
     private Long packageGroupId;
 
 
-    @Column(precision = 10, scale = 7)
-    private BigDecimal lastDestinationLatitude;
+//    @Column(precision = 10, scale = 7)
+    private double lastDestinationLatitude;
 
-    @Column(precision = 10, scale = 7)
-    private BigDecimal lastDestinationLongitude;
+//    @Column(precision = 10, scale = 7)
+    private double lastDestinationLongitude;
 
 
 
-    @Column(precision = 10, scale = 7)
-    private BigDecimal pickupLatitude;
+//    @Column(precision = 10, scale = 7)
+    private double pickupLatitude;
 
-    @Column(precision = 10, scale = 7)
-    private BigDecimal pickupLongitude;
+//    @Column(precision = 10, scale = 7)
+    private double pickupLongitude;
 
 
     private LocalDateTime deliveredAt;

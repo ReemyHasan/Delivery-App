@@ -3,6 +3,7 @@ package com.qlc.modules.warehouse.mapper;
 
 import com.qlc.modules.shared.mapper.CityMapper;
 import com.qlc.modules.shared.mapper.GovernorateMapper;
+import com.qlc.modules.warehouse.dto.response.WarehouseClientDTO;
 import com.qlc.modules.warehouse.dto.response.WarehouseEmployeeDTO;
 import com.qlc.modules.warehouse.model.Warehouse;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,8 @@ public class WarehouseMapper {
                 .code(warehouse.getCode())
                 .type(warehouse.getType())
                 .address(warehouse.getAddress())
+                .longitude(warehouse.getLongitude())
+                .latitude(warehouse.getLatitude())
                 .governorate(
                         warehouse.getGovernorate() == null ? null : GovernorateMapper.toDto(warehouse.getGovernorate())
 
@@ -36,6 +39,28 @@ public class WarehouseMapper {
                                 .phoneNumber(warehouse.getManager().getPhoneNumber())
                                 .build()
                         : null)
+                .build();
+    }
+
+
+    public static WarehouseClientDTO toClientDTO(Warehouse warehouse) {
+        if (warehouse == null) return null;
+
+        return WarehouseClientDTO.builder()
+                .id(warehouse.getId())
+                .name(warehouse.getName())
+                .code(warehouse.getCode())
+                .address(warehouse.getAddress())
+                .longitude(warehouse.getLongitude())
+                .latitude(warehouse.getLatitude())
+                .governorate(
+                        warehouse.getGovernorate() == null ? null : GovernorateMapper.toDto(warehouse.getGovernorate())
+
+                )
+                .city(
+                        warehouse.getCity() == null ? null : CityMapper.toDto(warehouse.getCity())
+
+                )
                 .build();
     }
 

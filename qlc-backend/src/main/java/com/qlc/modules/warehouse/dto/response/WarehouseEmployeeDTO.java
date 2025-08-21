@@ -8,6 +8,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @Data
 @AllArgsConstructor
 @Builder
@@ -19,6 +21,8 @@ public class WarehouseEmployeeDTO {
     private WarehouseType type;
     private final GovernorateDTO governorate;
     private final CityDTO city;
+    private final double latitude;
+    private final double longitude;
 
     private String address;
 

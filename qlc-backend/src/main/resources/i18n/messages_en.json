@@ -81,5 +81,9 @@
   "cannot_send_package_to_your_mobile" : "You cannot use the same phone number for sender and receiver",
   "employee.not_found": "",
   "user.inactive_account": "",
-  "field.is_required": "This Field is required."
+  "field.is_required": "This Field is required.",
+  "warehouse_not_exist" : "",
+  "origin_packet_shop_must_provided": "",
+  "destination_packet_shop_must_provided": "",
+  "warehouse_not_exist_or_not_belong_to_city_or_governorate": ""
 }
