@@ -8,7 +8,7 @@
 		<version>3.5.4</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.qlc</groupId>
+	<groupId>com</groupId>
 	<artifactId>tracking</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>tracking service</name>
@@ -38,6 +38,12 @@
 		<dependency>
 			<groupId>org.springframework.integration</groupId>
 			<artifactId>spring-integration-mqtt</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.eclipse.paho</groupId>
+			<artifactId>org.eclipse.paho.client.mqttv3</artifactId>
+			<version>1.2.5</version> <!-- Use a recent stable version -->
 		</dependency>
 
 		<dependency>

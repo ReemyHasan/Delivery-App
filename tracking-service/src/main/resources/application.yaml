@@ -2,20 +2,30 @@ spring:
   application:
     name: tracking-service
 
-  datasource:
-    url: jdbc:mysql://localhost:3306/qlc?useSSL=false&serverTimezone=UTC
-    username: root
-    password: reem123
-    driver-class-name: com.mysql.cj.jdbc.Driver
-
-  jpa:
-    hibernate:
-      ddl-auto: none
-    show-sql: true
-    open-in-view: false
-    properties:
-      hibernate:
-        format_sql: true
+  mqtt:
+    broker: ssl://5.134.255.136:8883
+    client-id: spring-service
+    username: ""       # iEMQX auth later
+    password: ""
+    ca-file: classpath:certs/ca.cert.pem
+    default-qos: 1
+    topics:
+      employee-events: logistics/{employeeId}/events
+      client-commands: logistics/{clientId}/commands
+#  datasource:
+#    url: jdbc:mysql://localhost:3306/qlc?useSSL=false&serverTimezone=UTC
+#    username: root
+#    password: reem123
+#    driver-class-name: com.mysql.cj.jdbc.Driver
+#
+#  jpa:
+#    hibernate:
+#      ddl-auto: none
+#    show-sql: true
+#    open-in-view: false
+#    properties:
+#      hibernate:
+#        format_sql: true
 
   messages:
     basename: messages
