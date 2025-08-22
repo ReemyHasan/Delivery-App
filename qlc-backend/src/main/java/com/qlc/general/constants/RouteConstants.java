@@ -50,6 +50,9 @@ public class RouteConstants {
         public static final String CITIES = ROOT + "/cities";
         public static final String GOVERNORATE_CITIES = ROOT + "/governorates/{governorateId}/cities";
 
+        public static final String ONBOARDING = ROOT + "/onboardings";
+
+
     }
 
     public static class Payment {

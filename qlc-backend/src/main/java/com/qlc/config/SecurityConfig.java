@@ -99,7 +99,8 @@ public class SecurityConfig {
                         .requestMatchers(RouteConstants.CLientAuth.LOGIN,
                                 RouteConstants.CLientAuth.REGISTER,
                                 RouteConstants.CLientAuth.RESEND_VERIFY_OTP,
-                                RouteConstants.CLientAuth.VERIFY_OTP).permitAll()
+                                RouteConstants.CLientAuth.VERIFY_OTP,
+                                RouteConstants.StaticData.ONBOARDING).permitAll()
                         .anyRequest().hasRole("CLIENT")
                 )
                 .userDetailsService(clientDetailsService)

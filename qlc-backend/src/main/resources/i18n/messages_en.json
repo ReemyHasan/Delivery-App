@@ -85,5 +85,7 @@
   "warehouse_not_exist" : "",
   "origin_packet_shop_must_provided": "",
   "destination_packet_shop_must_provided": "",
-  "warehouse_not_exist_or_not_belong_to_city_or_governorate": ""
+  "warehouse_not_exist_or_not_belong_to_city_or_governorate": "",
+  "package_verified_approved" : "Package was verified and approved.",
+  "package_not_found" : "Package not found"
 }

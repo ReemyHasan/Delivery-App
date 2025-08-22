@@ -1,6 +1,7 @@
 package com.qlc.modules.packet.model;
 
 import com.qlc.general.enums.*;
+import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.payment.model.PaymentMethod;
 import com.qlc.modules.shared.model.City;
 import com.qlc.modules.shared.model.Governorate;
@@ -111,9 +112,20 @@ public class PackageEntity {
     @JoinColumn(name = "destination_warehouse_id")
     private Warehouse destinationWarehouse;
 
-//    private Warehouse currentLocation;
+    @ManyToOne
+    @JoinColumn(name = "current_location_id")
+    private Warehouse currentLocation;
 
-    private Long assignedDriverId;
+
+    @ManyToOne
+    @JoinColumn(name = "assigned_driver_id")
+    private Employee assignedDriver;
+
+    @ManyToOne
+    @JoinColumn(name = "approved_by")
+    private Employee approvedBy;
+
+
     private Long packageGroupId;
 
 

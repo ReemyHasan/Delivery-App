@@ -5,17 +5,22 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.qlc.infrastructure.service.RedisCacheService;
 import com.qlc.modules.shared.dto.response.CityDTO;
 import com.qlc.modules.shared.dto.response.GovernorateDTO;
+import com.qlc.modules.shared.dto.response.OnboardingDTO;
 import com.qlc.modules.shared.model.City;
+import com.qlc.modules.shared.model.Onboarding;
 import com.qlc.modules.shared.repository.CityRepository;
 import com.qlc.modules.shared.repository.GovernorateRepository;
+import com.qlc.modules.shared.repository.OnboardingRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
@@ -25,11 +30,14 @@ import static com.qlc.general.utils.PublicFunctions.getMessage;
 public class ResourcesService {
     private final GovernorateRepository governorateRepository;
     private final CityRepository cityRepository;
+    private final OnboardingRepository onboardingRepository;
+
     private final RedisCacheService redisCacheService;
 
 
     private static final String CITY_LIST_KEY = "cities:all";
     private static final String GOVERNORATE_LIST_KEY = "governorates:all";
+    private static final String ONBOARDING_LIST_KEY_PREFIX = "onboardings:locale:";
     private static final int SAVED_DATA_IN_MINUTES = 60;
 
 
@@ -86,6 +94,31 @@ public class ResourcesService {
     public City validateCityBelongsToGovernorate(Long cityId, Long governorateId) {
         return cityRepository.findByIdAndGovernorateId(cityId, governorateId)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("city_not_exist_or_not_belong_to_governorate")));
+    }
+
+
+    public List<OnboardingDTO> getTranslatedOnboardings() {
+        Locale locale = LocaleContextHolder.getLocale();
+        String lang = locale.getLanguage();
+
+        String cacheKey = ONBOARDING_LIST_KEY_PREFIX + lang;
+
+        List<OnboardingDTO> cached = redisCacheService.get(cacheKey, new TypeReference<>() {});
+        if (cached != null) return cached;
+
+        List<OnboardingDTO> result = onboardingRepository.findByLocaleOrderByStepAsc(lang).stream()
+                .map(o -> new OnboardingDTO(
+                        o.getId(),
+                        o.getTitle(),
+                        o.getDescription(),
+                        o.getStep(),
+                        o.getLocale()
+                ))
+                .toList();
+
+        redisCacheService.put(cacheKey, result, Duration.ofMinutes(SAVED_DATA_IN_MINUTES));
+
+        return result;
     }
 
 }

@@ -4,6 +4,7 @@ import com.qlc.general.constants.RouteConstants;
 import com.qlc.modules.shared.dto.response.CityDTO;
 import com.qlc.modules.shared.dto.response.GovernorateDTO;
 import com.qlc.general.response.ApiResponse;
+import com.qlc.modules.shared.dto.response.OnboardingDTO;
 import com.qlc.modules.shared.service.ResourcesService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -32,5 +33,10 @@ public class ResourcesController {
     @GetMapping(RouteConstants.StaticData.GOVERNORATE_CITIES)
     public ResponseEntity<ApiResponse<List<CityDTO>>> getCitiesByGovernorate(@PathVariable Long governorateId) {
         return ResponseEntity.ok(new ApiResponse<>(true, "", resourcesService.getCitiesByGovernorateId(governorateId)));
+    }
+
+    @GetMapping(RouteConstants.StaticData.ONBOARDING)
+    public ResponseEntity<ApiResponse<List<OnboardingDTO>>> getAllOnboardings() {
+        return ResponseEntity.ok(new ApiResponse<>(true, "", resourcesService.getTranslatedOnboardings()));
     }
 }
