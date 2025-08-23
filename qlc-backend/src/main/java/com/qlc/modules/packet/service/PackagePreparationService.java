@@ -1,0 +1,185 @@
+package com.qlc.modules.packet.service;
+
+import com.qlc.general.enums.DeliveryType;
+import com.qlc.general.enums.PackageShape;
+import com.qlc.general.records.ShapeParams;
+import com.qlc.general.utils.GeoUtils;
+import com.qlc.modules.packet.dto.request.BasePackageRequest;
+import com.qlc.modules.packet.dto.request.CheckPackageBillRequest;
+import com.qlc.modules.packet.dto.request.CreatePackageRequest;
+import com.qlc.modules.packet.dto.request.SimulateCreatePackage;
+import com.qlc.modules.packet.dto.response.PackageBillDTO;
+import com.qlc.modules.packet.dto.response.PackageContext;
+import com.qlc.modules.payment.service.FeeCalculatorService;
+import com.qlc.modules.payment.service.PaymentService;
+import com.qlc.modules.shared.service.ResourcesService;
+import com.qlc.modules.warehouse.model.Warehouse;
+import com.qlc.modules.warehouse.service.WarehouseService;
+import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
+import org.springframework.stereotype.Service;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@Service
+@RequiredArgsConstructor
+public class PackagePreparationService {
+
+    private final WarehouseService warehouseService;
+    private final FeeCalculatorService feeCalculatorService;
+
+    private final ResourcesService resourcesService;
+    private final PaymentService paymentService;
+
+    public PackageContext prepareContext(CreatePackageRequest request) throws BadRequestException {
+        paymentService.validateActivePaymentMethod(request.getPaymentMethodId());
+        Warehouse originWarehouse = warehouseService.validateWarehouseBelongsToLocation(
+                request.getOriginWarehouseId(),
+                request.getOriginCityId(),
+                request.getOriginGovernorateId()
+        );
+
+        Warehouse destinationWarehouse = warehouseService.validateWarehouseBelongsToLocation(
+                request.getDestinationWarehouseId(),
+                request.getDestinationCityId(),
+                request.getDestinationGovernorateId()
+        );
+
+        return buildContext(request, originWarehouse, destinationWarehouse);
+    }
+
+    public PackageContext prepareContext(CheckPackageBillRequest request) throws BadRequestException {
+        Warehouse originWarehouse = warehouseService.validateWarehouseBelongsToLocation(
+                request.getOriginWarehouseId(),
+                request.getOriginCityId(),
+                request.getOriginGovernorateId()
+        );
+
+        Warehouse destinationWarehouse = warehouseService.validateWarehouseBelongsToLocation(
+                request.getDestinationWarehouseId(),
+                request.getDestinationCityId(),
+                request.getDestinationGovernorateId()
+        );
+
+        return buildContext(request, originWarehouse, destinationWarehouse);
+
+     }
+
+    public PackageContext prepareContext(SimulateCreatePackage request) throws BadRequestException {
+
+        return buildContext(request, null, null);
+
+    }
+
+    private PackageContext buildContext(BasePackageRequest request,
+                                        Warehouse origin,
+                                        Warehouse destination) throws BadRequestException {
+
+        validateLocation(request);
+
+        double pickupLat = request.getPickupLatitude() != null
+                ? request.getPickupLatitude()
+                : origin != null ? origin.getLatitude() : 0.0;
+
+        double pickupLon = request.getPickupLongitude() != null
+                ? request.getPickupLongitude()
+                : origin != null ? origin.getLongitude() : 0.0;
+
+        double destLat = request.getLastDestinationLatitude() != null
+                ? request.getLastDestinationLatitude()
+                : destination != null ? destination.getLatitude() : 0.0;
+
+        double destLon = request.getLastDestinationLongitude() != null
+                ? request.getLastDestinationLongitude()
+                : destination != null ? destination.getLongitude() : 0.0;
+
+        double distance = calculateDistance(request.getDeliveryType(), pickupLat, pickupLon, origin, destination, destLat, destLon);
+
+
+        double size = calculatePackageSize(request);
+
+        PackageBillDTO bill = feeCalculatorService.calculateTotalBill(
+                request.getOriginGovernorateId(),
+                request.getDestinationGovernorateId(),
+                size,
+                request.getWeight(),
+                distance,
+                request.getTransportMode(),
+                request.getDeliveryType()
+        );
+
+        return PackageContext.builder()
+                .originWarehouse(origin)
+                .destinationWarehouse(destination)
+                .pickupLat(pickupLat)
+                .pickupLon(pickupLon)
+                .destLat(destLat)
+                .destLon(destLon)
+                .distance(distance)
+                .size(size)
+                .bill(bill)
+                .build();
+    }
+
+
+    private double calculatePackageSize(BasePackageRequest request) {
+        Map<String, Double> params = new HashMap<>();
+        params.put("height", Double.valueOf(request.getHeight()));
+        params.put("width", Double.valueOf(request.getWidth()));
+        params.put("length", Double.valueOf(request.getLength()));
+        params.put("radius", Double.valueOf(request.getRadius()));
+
+        ShapeParams shapeParams = new ShapeParams(params);
+        PackageShape shape = PackageShape.valueOf(request.getPackageShape());
+        return shape.calculateSize(shapeParams);
+    }
+
+    private double calculateDistance(String deliveryType, double pickupLat, double pickupLon, Warehouse originWarehouse,
+                                     Warehouse destinationWarehouse,double destLat,double destLon) {
+
+        double distance = 0;
+        if (deliveryType.equals(DeliveryType.DOOR_TO_DOOR.name())) {
+            // Distance calculations
+            double distancePickupToWarehouse = GeoUtils.calculateDistance(
+                    pickupLat, pickupLon,
+                    originWarehouse.getLatitude(), originWarehouse.getLongitude()
+            );
+
+            double distanceWarehouseToDest = GeoUtils.calculateDistance(
+                    destinationWarehouse.getLatitude(), destinationWarehouse.getLongitude(),
+                    destLat, destLon
+            );
+            distance = distancePickupToWarehouse + distanceWarehouseToDest;
+
+        } else if (deliveryType.equals(DeliveryType.SENDER_TO_DOOR.name())) {
+            // Distance calculations
+
+            distance = GeoUtils.calculateDistance(
+                    pickupLat, pickupLon,
+                    originWarehouse.getLatitude(), originWarehouse.getLongitude()
+            );
+
+
+        } else if (deliveryType.equals(DeliveryType.RECEIVER_TO_DOOR.name())) {
+
+            distance = GeoUtils.calculateDistance(
+                    destinationWarehouse.getLatitude(), destinationWarehouse.getLongitude(),
+                    destLat, destLon
+            );
+
+        }
+        System.out.println("distance: "+ distance);
+
+        return distance;
+    }
+
+    private void validateLocation(BasePackageRequest request) {
+        resourcesService.validateGovernorate(request.getOriginGovernorateId());
+        resourcesService.validateGovernorate(request.getDestinationGovernorateId());
+        resourcesService.validateCityBelongsToGovernorate(request.getOriginCityId(), request.getOriginGovernorateId());
+        resourcesService.validateCityBelongsToGovernorate(request.getDestinationCityId(), request.getDestinationGovernorateId());
+
+    }
+
+}

@@ -58,6 +58,11 @@ public class ClientDetailsService implements UserDetailsService {
                 .orElse(null);
 
     }
+    public Client findByID(Long id) {
+        return clientRepository.findByIdAndDeletedAtIsNull(id)
+                .orElseThrow(() -> new UsernameNotFoundException(getMessage("client.not_found")));
+
+    }
 
     public void save(Client user) {
          clientRepository.save(user);
@@ -101,6 +106,11 @@ public class ClientDetailsService implements UserDetailsService {
         return clientMapper.toDto(client);
     }
 
+
+
+    public ClientDTO getMyProfile(Client client){
+        return clientMapper.toDto(client);
+    }
 
 
     public void setPreferredLanguage(ChangeLanguageRequest request, Client client) {

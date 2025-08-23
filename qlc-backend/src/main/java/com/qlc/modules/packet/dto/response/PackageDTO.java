@@ -37,6 +37,7 @@ public class PackageDTO {
     private double radius;
     private double weight;
     private double size;
+    private double extraDistance;
 
     private GovernorateDTO originGovernorate;
     private CityDTO originCity;

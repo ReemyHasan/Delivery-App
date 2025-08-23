@@ -10,7 +10,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.math.BigDecimal;
 
 @Data
 @NoArgsConstructor
@@ -27,8 +26,6 @@ public class BasePackageRequest {
     @NotBlank(message = "{field.not_blank}")
     private String deliveryType;
 
-    @NotNull(message = "{field.not_blank}")
-    private Long paymentMethodId;
 
     @NotNull(message = "{field.not_blank}")
     @EnumValue(enumClass = PackageShape.class)
@@ -44,11 +41,9 @@ public class BasePackageRequest {
 
     private Long originGovernorateId;
     private Long originCityId;
-    private Long originWarehouseId;
 
     private Long destinationGovernorateId;
     private Long destinationCityId;
-    private Long destinationWarehouseId;
 
     private Double lastDestinationLatitude;
     private Double lastDestinationLongitude;

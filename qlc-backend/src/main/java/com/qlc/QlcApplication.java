@@ -3,10 +3,12 @@ package com.qlc;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 import java.security.Key;
 import java.util.Base64;
 
+@EnableAsync
 @SpringBootApplication
 public class QlcApplication {
 

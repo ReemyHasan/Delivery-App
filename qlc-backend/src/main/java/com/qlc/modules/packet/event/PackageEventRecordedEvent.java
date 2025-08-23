@@ -1,0 +1,43 @@
+package com.qlc.modules.packet.event;
+
+import com.qlc.general.enums.PackageEvent;
+import com.qlc.modules.packet.model.PackageEntity;
+import com.qlc.modules.packet.model.PackageHistory;
+import org.springframework.context.ApplicationEvent;
+
+
+public class PackageEventRecordedEvent extends ApplicationEvent {
+
+    private final PackageEntity pkg;
+    private final PackageEvent eventType;
+    private final PackageHistory history;
+
+
+    private final String message;
+
+    public PackageEventRecordedEvent(Object source, PackageEntity pkg, PackageEvent eventType, PackageHistory history, String message) {
+        super(source);
+        this.pkg = pkg;
+        this.eventType = eventType;
+        this.history = history;
+        this.message = message;
+
+    }
+
+    public PackageEntity getPkg() {
+        return pkg;
+    }
+
+    public PackageEvent getEventType() {
+        return eventType;
+    }
+
+    public PackageHistory getHistory() {
+        return history;
+    }
+
+
+    public String getMessage() {
+        return message;
+    }
+}

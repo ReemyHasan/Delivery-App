@@ -39,6 +39,15 @@ public class ProfileController {
     @Autowired
     private Validator validator;
 
+
+    @GetMapping(value = RouteConstants.CLientAuth.GET_PROFILE)
+    public ResponseEntity<ApiResponse<ClientDTO>> getProfile(
+            @AuthenticationPrincipal Client client){
+
+        ClientDTO clientDTO = clientDetailsService.getMyProfile(client);
+        return ResponseEntity.ok(new ApiResponse<>(true, "", clientDTO));
+    }
+
     @PostMapping(value = RouteConstants.CLientAuth.UPDATE_PROFILE)
     public ResponseEntity<ApiResponse<ClientDTO>> updateProfile(
             @RequestBody UpdateProfileRequest request,

@@ -1,9 +1,9 @@
 package com.qlc.modules.payment.service;
 
+import com.qlc.modules.packet.dto.response.FeeBreakdown;
 import com.qlc.modules.packet.dto.response.PackageBillDTO;
 import com.qlc.modules.payment.model.AdditionalDistanceFee;
 import com.qlc.modules.payment.model.PricingConfiguration;
-import com.qlc.modules.payment.model.WeightFee;
 import com.qlc.modules.payment.repository.AdditionalDistanceFeeRepo;
 import com.qlc.modules.payment.repository.GovernorateFeeRepo;
 import com.qlc.modules.payment.repository.PricingConfigurationRepository;
@@ -11,6 +11,9 @@ import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
@@ -27,8 +30,7 @@ public class FeeCalculatorService {
                                      Long toGovernorateId,
                                      double size,
                                      double weight,
-                                     double distance,
-                                             String transportationMode, // in km
+                                     double distance, String transportationMode,
                                      String deliveryType) throws BadRequestException {
 
         PricingConfiguration config = pricingConfigRepo.findFirstByIsActiveTrueOrderByIdAsc()
@@ -37,18 +39,56 @@ public class FeeCalculatorService {
         String strategyName = config.getStrategy();
         PricingStrategy strategy = strategyResolver.resolve(strategyName);
 
-        double billableFee = strategy.calculateBillableWeight(size, weight, deliveryType,transportationMode, config);
-        double baseFee = calculateBaseFee(fromGovernorateId, toGovernorateId);
+        List<FeeBreakdown> breakdowns = new ArrayList<>();
 
+        double billableFee = strategy.calculateBillableWeight(size, weight, deliveryType,transportationMode, config);
+        breakdowns.add(new FeeBreakdown(
+                "billable_fee",
+                Map.of(
+                        "weight", weight,
+                        "size", size,
+                        "delivery_type", deliveryType,
+                        "transport_mode", transportationMode
+                ),
+                billableFee
+        ));
+        double baseFee = 0;
+        if (fromGovernorateId != null && toGovernorateId != null){
+            baseFee = calculateBaseFee(fromGovernorateId, toGovernorateId);
+            breakdowns.add(new FeeBreakdown(
+                    "base_fee",
+                    Map.of(
+                            "fromGovernorate", fromGovernorateId,
+                            "toGovernorate", toGovernorateId
+                    ),
+                    baseFee
+            ));
+        }
         double extraDistanceFee = 0;
         if (distance > 0){
             extraDistanceFee = calculateExtraDistanceFee(distance);
 
         }
+        breakdowns.add(new FeeBreakdown(
+                "extra_distance_fee",
+                Map.of(
+                        "distance", distance
+                ),
+                extraDistanceFee
+        ));
         double discount = calculateDiscountIfAny();
-
+        if (discount > 0) {
+            breakdowns.add(new FeeBreakdown(
+                    "Discount",
+                    Map.of("reason", "Promotional/Custom rule"),
+                    -discount
+            ));
+        }
         double total = baseFee + billableFee + extraDistanceFee - discount;
-        return new PackageBillDTO(baseFee, billableFee, extraDistanceFee, discount, total, config.getId());
+
+        return new PackageBillDTO(baseFee, billableFee, extraDistanceFee, discount,total, config.getId(), breakdowns);
+
+//        return new PackageBillDTO(baseFee, billableFee, extraDistanceFee, discount, total, config.getId());
     }
 
     public double calculateBaseFee(Long fromGovernorateId, Long toGovernorateId) {

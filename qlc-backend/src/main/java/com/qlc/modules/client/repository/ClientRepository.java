@@ -13,6 +13,8 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
 
     Optional<Client> findByPhoneNumberAndDeletedAtIsNull(String phoneNumber);
 
+    Optional<Client> findByIdAndDeletedAtIsNull(Long Id);
+
     boolean existsByDeviceFingerprintAndDeletedAtIsNull(String deviceId);
 
 }

@@ -25,92 +25,89 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
-    @Entity
-    @Table(name = "employees")
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    @SQLRestriction("deleted_at IS NULL")
-    @SQLDelete(sql = "UPDATE employees SET deleted_at = NOW() WHERE id = ?")
-    public class Employee implements AuthUser {
+@Entity
+@Table(name = "employees")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@SQLRestriction("deleted_at IS NULL")
+@SQLDelete(sql = "UPDATE employees SET deleted_at = NOW() WHERE id = ?")
+public class Employee implements AuthUser {
 
-        @Id
-        @GeneratedValue(strategy = GenerationType.IDENTITY)
-        private Long id;
-
-
-        @Enumerated(EnumType.STRING)
-        private EmployeeStatus status;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
 
-        private String fullName;
-        private String nationalId;
-        private String phoneNumber;
-        private String password;
-
-        @Enumerated(EnumType.STRING)
-        private Gender gender;
-        private String email;
-        private LocalDate birthDate;
+    @Enumerated(EnumType.STRING)
+    private EmployeeStatus status;
 
 
+    private String fullName;
+    private String nationalId;
+    private String phoneNumber;
+    private String password;
 
-        @Column(name = "temp_device_fingerprint")
-        private String tempDeviceFingerprint;
-
-        @Column(name = "device_fingerprint")
-        private String deviceFingerprint;
-
-        @Column(name = "profile_image")
-        private String profileImage;
-
-        @ManyToOne
-        @JoinColumn(name = "role_id")
-        private Role role;
-
-        @ManyToOne
-        @JoinColumn(name = "governorate_id")
-        private Governorate governorate;
-
-        @ManyToOne
-        @JoinColumn(name = "city_id")
-        private City city;
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
+    private String email;
+    private LocalDate birthDate;
 
 
+    @Column(name = "temp_device_fingerprint")
+    private String tempDeviceFingerprint;
 
-        @ManyToOne
-        @JoinColumn(name = "warehouse_id")
-        private Warehouse warehouse;
+    @Column(name = "device_fingerprint")
+    private String deviceFingerprint;
 
-        @Column(columnDefinition = "TEXT")
-        private String homeAddress;
+    @Column(name = "profile_image")
+    private String profileImage;
 
+    @ManyToOne
+    @JoinColumn(name = "role_id")
+    private Role role;
 
+    @ManyToOne
+    @JoinColumn(name = "governorate_id")
+    private Governorate governorate;
 
-        @Column(name = "front_view_national_id_image")
-        private String frontViewNationalIdImage;
-
-        @Column(name = "back_view_national_id_image")
-        private String backViewNationalIdImage;
-
-
-        @Enumerated(EnumType.STRING)
-        private Language preferredLanguage;
-
-        private LocalDateTime deletedAt;
-
-        @CreationTimestamp
-        private LocalDateTime createdAt;
-
-        @UpdateTimestamp
-        private LocalDateTime updatedAt;
+    @ManyToOne
+    @JoinColumn(name = "city_id")
+    private City city;
 
 
+    @ManyToOne
+    @JoinColumn(name = "warehouse_id")
+    private Warehouse warehouse;
+
+    @Column(columnDefinition = "TEXT")
+    private String homeAddress;
+
+
+    @Column(name = "front_view_national_id_image")
+    private String frontViewNationalIdImage;
+
+    @Column(name = "back_view_national_id_image")
+    private String backViewNationalIdImage;
+
+
+    @Enumerated(EnumType.STRING)
+    private Language preferredLanguage;
+
+    private LocalDateTime deletedAt;
+
+    @CreationTimestamp
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
 
 
     @Override
-    public String getUsername() { return this.getPhoneNumber(); }
+    public String getUsername() {
+        return this.getPhoneNumber();
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -118,19 +115,29 @@ import java.util.List;
     }
 
     @Override
-    public UserType getType() { return UserType.EMPLOYEE; }
+    public UserType getType() {
+        return UserType.EMPLOYEE;
+    }
 
 
     @Override
-    public String getCurrentStatus() { return this.getStatus().toString(); }
+    public String getCurrentStatus() {
+        return this.getStatus().toString();
+    }
 
     @Override
-    public String getUserDeviceFingerPrint() { return this.getDeviceFingerprint(); }
+    public String getUserDeviceFingerPrint() {
+        return this.getDeviceFingerprint();
+    }
 
     @Override
-    public LocalDateTime getDeletedStatus() { return this.getDeletedAt(); }
+    public LocalDateTime getDeletedStatus() {
+        return this.getDeletedAt();
+    }
 
     @Override
-    public Boolean getCompleteProfile() { return true; }
+    public Boolean getCompleteProfile() {
+        return true;
+    }
 
 }

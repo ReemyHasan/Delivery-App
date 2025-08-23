@@ -5,8 +5,8 @@ import com.qlc.general.response.ApiResponse;
 import com.qlc.general.utils.PaginatedResponse;
 import com.qlc.modules.packet.dto.request.CreatePackageRequest;
 import com.qlc.modules.packet.dto.request.FilterPackagesList;
-import com.qlc.modules.packet.dto.request.GuestCreatePackageRequest;
-import com.qlc.modules.packet.dto.request.SimulatePackageRequest;
+import com.qlc.modules.packet.dto.request.CheckPackageBillRequest;
+import com.qlc.modules.packet.dto.request.SimulateCreatePackage;
 import com.qlc.modules.packet.dto.response.PackageBillDTO;
 import com.qlc.modules.packet.dto.response.PackageDTO;
 import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
@@ -46,14 +46,30 @@ public class PackageController {
     }
 
 
-    @PostMapping(RouteConstants.ClientPackage.SIMULATE)
-    public ResponseEntity<ApiResponse<PackageBillDTO>> simulatePackage(
-            @Valid @RequestBody SimulatePackageRequest request,
+    @PutMapping(RouteConstants.ClientPackage.UPDATE)
+    public ResponseEntity<ApiResponse<PackageDTO>> updatePackage(
+            @Valid @RequestBody CreatePackageRequest request,
+            @PathVariable Long packageId,
             @RequestHeader("Authorization") String authHeader) throws BadRequestException {
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
-            PackageBillDTO response = packageService.simulatePackageCreation(request, token);
+            PackageDTO response = packageService.updatePackageByClient(packageId, request, token);
+            return ResponseEntity.ok(new ApiResponse<>(true, "", response));
+
+        }
+        return ResponseEntity.ok(new ApiResponse<>(false, getMessage("error_try_later"), null));
+    }
+
+
+    @PostMapping(RouteConstants.ClientPackage.CHECK_PACKAGE_BILL)
+    public ResponseEntity<ApiResponse<PackageBillDTO>> CheckPackageBill(
+            @Valid @RequestBody CheckPackageBillRequest request,
+            @RequestHeader("Authorization") String authHeader) throws BadRequestException {
+
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            PackageBillDTO response = packageService.CheckPackageBill(request, token);
             return ResponseEntity.ok(new ApiResponse<>(true, "", response));
 
         }
@@ -61,14 +77,20 @@ public class PackageController {
         return ResponseEntity.ok(new ApiResponse<>(false, getMessage("error_try_later"), null));
     }
 
+    @PostMapping(RouteConstants.ClientPackage.SIMULATE)
+    public ResponseEntity<ApiResponse<PackageBillDTO>> simulate(
+            @Valid @RequestBody SimulateCreatePackage request,
+            @RequestHeader("Authorization") String authHeader) throws BadRequestException {
 
-//    @PostMapping(RouteConstants.GuestEndPoints.CREATE_PACKAGE)
-//    public ResponseEntity<ApiResponse<PackageDTO>> createPackageAsGuest(
-//            @Valid @RequestBody GuestCreatePackageRequest request) throws BadRequestException {
-//        PackageDTO dto = packageService.createGuestPackage(request);
-//        return ResponseEntity.ok(new ApiResponse<>(true, "", dto));
-//    }
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            PackageBillDTO response = packageService.simulate(request, token);
+            return ResponseEntity.ok(new ApiResponse<>(true, "", response));
 
+        }
+
+        return ResponseEntity.ok(new ApiResponse<>(false, getMessage("error_try_later"), null));
+    }
 
     @GetMapping(RouteConstants.ClientPackage.SENT_PACKAGES)
     public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> sentPackages(

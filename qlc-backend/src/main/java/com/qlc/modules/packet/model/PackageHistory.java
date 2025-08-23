@@ -45,10 +45,10 @@ public class PackageHistory {
 
 
 
-//    @Column(nullable = true, precision = 10, scale = 7)
+    @Column(nullable = true)
     private double latitude;
 
-//    @Column(nullable = true, precision = 10, scale = 7)
+    @Column(nullable = true)
     private double longitude;
 
     @Column(nullable = true)

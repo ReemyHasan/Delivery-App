@@ -10,6 +10,7 @@ import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.employee.repository.EmployeeRepository;
 import com.qlc.modules.shared.service.ResourcesService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -75,5 +76,19 @@ public class EmployeeDetailsService implements UserDetailsService {
         employeeRepository.save(user);
 
         return mediaService.getPublicUrl(user.getProfileImage());
+    }
+
+    public boolean hasPermission(Employee employee, String permissionName) {
+        return employee.getRole() != null &&
+                employee.getRole().getPermissions().stream()
+                        .anyMatch(p -> p.getName().equalsIgnoreCase(permissionName));
+    }
+
+    public void validatePermission(Employee employee, String permissionName) {
+        if (!hasPermission(employee, permissionName)) {
+            throw new AccessDeniedException(
+                    String.format("Employee %d does not have permission: %s", employee.getId(), permissionName)
+            );
+        }
     }
 }

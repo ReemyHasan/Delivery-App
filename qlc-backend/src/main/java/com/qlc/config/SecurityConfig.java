@@ -65,22 +65,6 @@ public class SecurityConfig {
         return authenticationManagerBuilder.build();
     }
 
-
-    @Bean
-    @Order(0)
-    public SecurityFilterChain guestSecurityFilterChain(HttpSecurity http) throws Exception {
-        http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .csrf(AbstractHttpConfigurer::disable)
-                .securityMatcher(RouteConstants.API+"/guest/**")
-                .authorizeHttpRequests(auth -> auth
-                        .anyRequest().permitAll()
-                )
-                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-
-        return http.build();
-    }
-
     @Bean
     @Order(1)
     public SecurityFilterChain clientSecurityFilterChain(HttpSecurity http, JwtService jwtService,

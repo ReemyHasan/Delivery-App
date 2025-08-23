@@ -1,0 +1,130 @@
+package com.qlc.modules.packet.service;
+
+import com.qlc.general.enums.*;
+import com.qlc.general.utils.ReferenceResolver;
+import com.qlc.modules.client.model.Client;
+import com.qlc.modules.packet.dto.request.CreatePackageRequest;
+import com.qlc.modules.packet.dto.response.PackageBillDTO;
+import com.qlc.modules.packet.dto.response.PackageContext;
+import com.qlc.modules.packet.model.PackageEntity;
+import com.qlc.modules.payment.model.PaymentMethod;
+import com.qlc.modules.shared.model.City;
+import com.qlc.modules.shared.model.Governorate;
+import com.qlc.modules.warehouse.model.Warehouse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+public class PackageFactory {
+
+    private final ReferenceResolver referenceResolver;
+
+    public PackageEntity createFromRequest(
+            CreatePackageRequest request,
+            Client sender,
+            Client receiver,
+            String trackingNumber,
+            String barcodePath,
+            PackageContext context
+    ) {
+
+        return PackageEntity.builder()
+                .trackingNumber(trackingNumber)
+                .barcodeImagePath(barcodePath)
+                .deliveryType(DeliveryType.valueOf(request.getDeliveryType()))
+                .transportMode(TransportMode.valueOf(request.getTransportMode()))
+                .packageShape(PackageShape.valueOf(request.getPackageShape()))
+                .height(request.getHeight())
+                .width(request.getWidth())
+                .length(request.getLength())
+                .radius(request.getRadius())
+                .weight(request.getWeight())
+                .size(context.getSize())
+                .extraDistance(context.getDistance())
+
+                .originGovernorate(referenceResolver.resolve(Governorate.class, request.getOriginGovernorateId()))
+                .originCity(referenceResolver.resolve(City.class, request.getOriginCityId()))
+                .originWarehouse(referenceResolver.resolve(Warehouse.class, request.getOriginWarehouseId()))
+
+                .destinationGovernorate(referenceResolver.resolve(Governorate.class, request.getDestinationGovernorateId()))
+                .destinationCity(referenceResolver.resolve(City.class, request.getDestinationCityId()))
+                .destinationWarehouse(referenceResolver.resolve(Warehouse.class, request.getDestinationWarehouseId()))
+
+                .senderMobile(request.getSenderMobile())
+                .senderNationalId(sender.getNationalId())
+                .receiverMobile(request.getReceiverMobile())
+                .lastDestinationLatitude(context.getDestLat())
+                .lastDestinationLongitude(context.getDestLon())
+                .pickupLatitude(context.getPickupLat())
+                .pickupLongitude(context.getPickupLon())
+
+                .paymentMethod(referenceResolver.resolve(PaymentMethod.class, request.getPaymentMethodId()))
+                .receiverId((receiver != null) ? receiver.getId() : null)
+
+                .estimatedFee(context.getBill().getTotal())
+                .baseFee(context.getBill().getBaseFee())
+                .extraDistanceFee(context.getBill().getExtraDistanceFee())
+                .billableFee(context.getBill().getBillableFee())
+                .discount(context.getBill().getDiscount())
+                .feeCalcStrategyUsedId(context.getBill().getStrategyId())
+
+                .senderId(sender.getId())
+                .deliveryStatus(DeliveryStatus.CREATED)
+                .locationStatus(LocationStatus.AT_SOURCE_LOCATION)
+                .paymentStatus(PaymentStatus.UNPAID)
+                .senderVerified(false)
+                .build();
+    }
+
+
+    public PackageEntity updateFromRequest(
+            CreatePackageRequest request,
+            Client sender,
+            Client receiver,
+            PackageContext context,
+            PackageEntity pkg
+    ) {
+
+
+        pkg.setReceiverMobile(request.getReceiverMobile());
+        pkg.setSenderMobile(request.getSenderMobile());
+        pkg.setPickupLatitude(context.getPickupLat());
+        pkg.setPickupLongitude(context.getPickupLon());
+        pkg.setLastDestinationLatitude(context.getDestLat());
+        pkg.setLastDestinationLongitude(context.getDestLon());
+        pkg.setHeight(request.getHeight());
+        pkg.setWidth(request.getWidth());
+        pkg.setLength(request.getLength());
+        pkg.setRadius(request.getRadius());
+        pkg.setWeight(request.getWeight());
+        pkg.setSize(context.getSize());
+        pkg.setEstimatedFee(context.getBill().getTotal());
+        pkg.setBaseFee(context.getBill().getBaseFee());
+        pkg.setExtraDistanceFee(context.getBill().getExtraDistanceFee());
+        pkg.setExtraDistance(context.getDistance());
+        pkg.setBillableFee(context.getBill().getBillableFee());
+        pkg.setDiscount(context.getBill().getDiscount());
+        pkg.setFeeCalcStrategyUsedId(context.getBill().getStrategyId());
+        pkg.setDeliveryType(DeliveryType.valueOf(request.getDeliveryType()));
+        pkg.setPackageShape(PackageShape.valueOf(request.getPackageShape()));
+        pkg.setTransportMode(TransportMode.valueOf(request.getTransportMode()));
+
+        pkg.setOriginGovernorate(referenceResolver.resolve(Governorate.class, request.getOriginGovernorateId()));
+        pkg.setOriginCity(referenceResolver.resolve(City.class, request.getOriginCityId()));
+        pkg.setOriginWarehouse(referenceResolver.resolve(Warehouse.class, request.getOriginWarehouseId()));
+
+
+
+        pkg.setDestinationGovernorate(referenceResolver.resolve(Governorate.class, request.getDestinationGovernorateId()));
+        pkg.setDestinationCity(referenceResolver.resolve(City.class, request.getDestinationCityId()));
+        pkg.setDestinationWarehouse(referenceResolver.resolve(Warehouse.class, request.getDestinationWarehouseId()));
+        pkg.setPaymentMethod(referenceResolver.resolve(PaymentMethod.class, request.getPaymentMethodId()));
+        pkg.setReceiverId((receiver != null) ? receiver.getId() : null);
+
+        return pkg;
+
+    }
+
+}
+

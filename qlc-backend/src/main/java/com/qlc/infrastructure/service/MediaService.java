@@ -34,8 +34,8 @@ public class MediaService {
 
 
 
-    public String writeImageFromBytes(String folder,String trackingNumber, byte[] bytes) throws IOException {
-        String filename = trackingNumber + ".png";
+    public String writeImageFromBytes(String folder,String trackingNumber, byte[] bytes, String imageFormat) throws IOException {
+        String filename = trackingNumber + imageFormat;
         String path = String.format("%s/%s",
                 folder, UUID.randomUUID() + "_" + filename);
         System.out.println("BA: "+ path);

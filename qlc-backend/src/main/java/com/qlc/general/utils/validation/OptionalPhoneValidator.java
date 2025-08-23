@@ -6,7 +6,7 @@ import jakarta.validation.ConstraintValidatorContext;
 import java.util.regex.Pattern;
 
 public class OptionalPhoneValidator implements ConstraintValidator<OptionalPhone, String> {
-    private static final Pattern PHONE_PATTERN = Pattern.compile("^09[936485][0-9]{7}$");
+    private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+963[936485][0-9]{8}$");
 
     @Override
     public boolean isValid(String phone, ConstraintValidatorContext context) {

@@ -32,7 +32,7 @@ public class RegisterRequest {
     @Unique(entity = Client.class, fieldName = "phoneNumber", message = "{unique.phone_number}")
     @NotBlank(message = "{field.not_blank}")
     @Pattern(
-            regexp = "^09[936485][0-9]{7}$",
+            regexp = "^\\+963[936485][0-9]{8}$",
             message = "{pattern.phone_number}"  // Example: "Phone number must start with 09 and be 10 digits (valid prefixes: 093, 096, etc.)"
     )
     private String phoneNumber;

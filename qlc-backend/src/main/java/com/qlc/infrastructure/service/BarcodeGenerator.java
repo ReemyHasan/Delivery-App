@@ -4,6 +4,8 @@ import com.google.zxing.*;
 import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.common.HybridBinarizer;
+import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -11,13 +13,21 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
+import java.util.Random;
+import java.util.UUID;
+
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
+@RequiredArgsConstructor
 public class BarcodeGenerator {
 
 
-    private static final String DEFAULT_IMAGE_FORMAT = "png";
+
+    private static final String DEFAULT_IMAGE_FORMAT = ".svg";
+    private final MediaService mediaService;
 
     public static byte[] generateBarcode(String text) throws IOException, WriterException {
         var height = 145;
@@ -26,17 +36,25 @@ public class BarcodeGenerator {
         hints.put(EncodeHintType.CHARACTER_SET, "UTF-8");
         MultiFormatWriter writer = new MultiFormatWriter();
 
-        BitMatrix bitMatrix = writer.encode(text, BarcodeFormat.EAN_13, width, height, hints); // TO DO use CODE 128 in future if needed
+        BitMatrix bitMatrix = writer.encode(text, BarcodeFormat.CODE_128, width, height, hints); // TO DO use CODE 128 in future if needed
 
-        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-        for (int x = 0; x < width; x++) {
-            for (int y = 0; y < height; y++) {
-                image.setRGB(x, y, bitMatrix.get(x, y) ? 0 : 0xFFFFFF);
+
+        if (".svg".equalsIgnoreCase(DEFAULT_IMAGE_FORMAT)) {
+            // ✅ Generate SVG string and return bytes
+            String svg = MatrixToSvgWriter.toSvg(bitMatrix, 1);
+            return svg.getBytes(StandardCharsets.UTF_8);
+        } else {
+            // ✅ Default: generate PNG (bitmap)
+            BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+            for (int x = 0; x < width; x++) {
+                for (int y = 0; y < height; y++) {
+                    image.setRGB(x, y, bitMatrix.get(x, y) ? 0 : 0xFFFFFF);
+                }
             }
+            ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+            ImageIO.write(image, "png", outputStream);
+            return outputStream.toByteArray();
         }
-        ByteArrayOutputStream pngOutputStream = new ByteArrayOutputStream();
-        ImageIO.write(image, DEFAULT_IMAGE_FORMAT, pngOutputStream);
-        return pngOutputStream.toByteArray();
     }
 
 
@@ -50,7 +68,7 @@ public class BarcodeGenerator {
         return result.getText();
     }
 
-    public static String calculateCheckDigit(String code12) {
+    public String calculateCheckDigit(String code12) {
         int sum = 0;
         for (int i = 0; i < 12; i++) {
             int digit = code12.charAt(i) - '0';
@@ -59,4 +77,22 @@ public class BarcodeGenerator {
         int mod = sum % 10;
         return mod == 0 ? "0" : String.valueOf(10 - mod);
     }
+
+
+    public String generateTrackingNumber() {
+        return UUID.randomUUID().toString().replace("-", "").substring(0, 24).toUpperCase();
+//        String base = String.format("%012d", new Random().nextInt(1_000_000_000));
+//        String checkDigit = calculateCheckDigit(base);
+//        return base + checkDigit;
+    }
+
+    public String generateBarcodeImage(String trackingNumber) throws BadRequestException {
+        try {
+            byte[] barcodeBytes = generateBarcode(trackingNumber);
+            return mediaService.writeImageFromBytes("barcodes", trackingNumber, barcodeBytes, DEFAULT_IMAGE_FORMAT);
+        } catch (Exception e) {
+            throw new BadRequestException(getMessage("failed_generate_barcode_image"));
+        }
+    }
+
 }

@@ -4,6 +4,7 @@ import com.qlc.modules.client.repository.ClientRepository;
 import com.qlc.modules.shared.service.ResourcesService;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -31,8 +32,7 @@ public class UpdateProfileValidator implements ConstraintValidator<ValidateUpdat
                         .addPropertyNode("phoneNumber").addConstraintViolation();
                 valid = false;
             }
-
-            if (!req.getPhoneNumber().matches("^09[936485][0-9]{7}$")) {
+            if (!req.getPhoneNumber().matches("^\\+963[936485][0-9]{8}$")) {
                 ctx.buildConstraintViolationWithTemplate("{pattern.phone_number}")
                         .addPropertyNode("phoneNumber").addConstraintViolation();
                 valid = false;

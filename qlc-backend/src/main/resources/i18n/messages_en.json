@@ -87,5 +87,10 @@
   "destination_packet_shop_must_provided": "",
   "warehouse_not_exist_or_not_belong_to_city_or_governorate": "",
   "package_verified_approved" : "Package was verified and approved.",
-  "package_not_found" : "Package not found"
+  "package_not_found" : "Package not found",
+  "your_package_has_approved": "",
+  "your_package_has_rejected": "",
+  "package_has_handled_successfully": "",
+  "package_not_in_created_status": "Package does not in created status.",
+  "employee_not_allowed_wrong_warehouse": "Employee not allowed: Wrong warehouse"
 }

@@ -20,6 +20,8 @@ public class RouteConstants {
         public static final String SET_PREFERRED_LANGUAGE = ROOT + "/set-preferred-language";
 
         public static final String UPDATE_PROFILE = ROOT + "/update-profile";
+        public static final String GET_PROFILE = ROOT + "/my-profile";
+
         public static final String DELETE_ACCOUNT = ROOT + "/delete-account";
         public static final String UPDATE_PROFILE_IMAGE = ROOT + "/update-profile-image";
 
@@ -64,6 +66,9 @@ public class RouteConstants {
         public static final String ROOT = API + "/client/packages";
         public static final String CREATE = ROOT ;
         public static final String SIMULATE = ROOT + "/simulate";
+        public static final String CHECK_PACKAGE_BILL = ROOT + "/check-package-bill";
+
+        public static final String UPDATE = ROOT + "/{packageId}/update";
         public static final String SENT_PACKAGES = ROOT + "/sent-packages";
         public static final String RECEIVED_PACKAGES = ROOT + "/received-packages";
 
@@ -80,11 +85,9 @@ public class RouteConstants {
 
     }
 
+    public static class EmployeePackage {
+        public static final String ROOT = API + "/employee/packages";
+        public static final String APPROVE_PACKAGE = ROOT + "/{packageId}/approve";
 
-
-    public static class GuestEndPoints {
-        public static final String ROOT = API + "/guest";
-        public static final String CREATE_PACKAGE = ROOT + "/packages";
     }
-
 }

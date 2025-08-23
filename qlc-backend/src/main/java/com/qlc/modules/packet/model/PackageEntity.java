@@ -76,6 +76,7 @@ public class PackageEntity {
     private double extraDistanceFee;
     private double discount;
     private double estimatedFee;
+    private double extraDistance;
 
     private Long feeCalcStrategyUsedId;
 
@@ -143,6 +144,7 @@ public class PackageEntity {
 //    @Column(precision = 10, scale = 7)
     private double pickupLongitude;
 
+    private String rejectionReason;
 
     private LocalDateTime deliveredAt;
 
