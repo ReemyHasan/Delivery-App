@@ -17,6 +17,10 @@ public class CompleteProfileGuard  implements ClientRequestGuard {
 
     private final AuthWhitelist authWhitelist;
 
+    private static final List<String> NOT_ALLOWED_PATHS = List.of(
+            RouteConstants.CLientAuth.COMPLETE_PROFILE
+    );
+
     @Override
     public void check(AuthUser user, String path) {
         if (!authWhitelist.isWhitelisted(path)) {
@@ -25,6 +29,11 @@ public class CompleteProfileGuard  implements ClientRequestGuard {
             if (!user.getCompleteProfile() && isProtectedRoute(path)) {
                 throw new AccessDeniedException(getMessage("profile.not_completed_message"));
             }
+
+            if (NOT_ALLOWED_PATHS.contains(path) && user.getCompleteProfile() ) {
+                throw new AccessDeniedException(getMessage("profile.already_completed_message"));
+            }
+
         }
     }
 

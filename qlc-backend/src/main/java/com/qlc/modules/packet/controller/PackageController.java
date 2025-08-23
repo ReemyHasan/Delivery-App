@@ -11,18 +11,21 @@ import com.qlc.modules.packet.dto.response.PackageBillDTO;
 import com.qlc.modules.packet.dto.response.PackageDTO;
 import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.service.PackageService;
+import com.qlc.modules.shared.dto.request.ResendOtpRequest;
+import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import static com.qlc.general.constants.Constants.DEFAULT_PAGE_SIZE;
-import static com.qlc.general.utils.PublicFunctions.getMessage;
+import static com.qlc.general.utils.PublicFunctions.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -39,7 +42,7 @@ public class PackageController {
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
             PackageDTO response = packageService.createPackage(request, token);
-            return ResponseEntity.ok(new ApiResponse<>(true, "", response));
+            return ResponseEntity.ok(new ApiResponse<>(true, getMessage("please_verify_your_order"), response));
 
         }
         return ResponseEntity.ok(new ApiResponse<>(false, getMessage("error_try_later"), null));
@@ -151,5 +154,41 @@ public class PackageController {
         return ResponseEntity.ok(new ApiResponse<>(false, getMessage("error_try_later"), null));
     }
 
+
+
+
+    @PostMapping(RouteConstants.ClientPackage.VERIFY)
+    public ResponseEntity<ApiResponse<Void>> verifyOtp(@PathVariable Long packageId,
+                                                               @Valid @RequestBody VerifyOtpRequest request,
+                                                       @RequestHeader("Authorization") String authHeader)  throws BadRequestException {
+
+
+
+        String token = authHeader.substring(7);
+
+        packageService.verifyPackageOtp(request,token, packageId);
+
+        String message = getMessage("order_placed_successfully");
+        return ResponseEntity.ok(new ApiResponse<>(true, message, null));
+    }
+
+
+    @PostMapping(RouteConstants.ClientPackage.RESEND_CODE)
+    public ResponseEntity<ApiResponse<Void>> resendVerificationCode(@PathVariable Long packageId,
+                                            @Valid @RequestBody ResendOtpRequest request,
+                                                                    @RequestHeader("Authorization") String authHeader
+    ) throws BadRequestException {
+
+        String token = authHeader.substring(7);
+
+        packageService.resendPackageOtp(request, token, packageId);
+
+        String message = getMessage("resend_verification_code");
+
+
+        return ResponseEntity.status(HttpStatus.OK).body(
+                new ApiResponse<>(true, message, null)
+        );
+    }
 
 }

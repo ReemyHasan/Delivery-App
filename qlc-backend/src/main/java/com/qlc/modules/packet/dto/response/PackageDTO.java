@@ -44,6 +44,11 @@ public class PackageDTO {
     private GovernorateDTO destinationGovernorate;
     private CityDTO destinationCity;
 
+
+
+    private String senderAddress;
+    private String receiverAddress;
+
     private String senderMobile;
     private String senderNationalId;
     private String receiverMobile;

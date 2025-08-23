@@ -44,6 +44,23 @@ public class FailureHandlerService {
         }
     }
 
+
+    public void handleFailure(String scopeKey, FailureContext context) {
+        int attempts = attemptTrackerService.increment(scopeKey);
+
+        if (attempts >= context.getPermAttempts()) {
+            blockService.blockPermanently(BlockedScope.DEVICE_FINGERPRINT, scopeKey,
+                    getMessage("auth.permanent_block"));
+            attemptTrackerService.reset(scopeKey);
+            throw new AttemptLimitExceededException(getMessage("auth.permanently_blocked"), 0, true);
+        } else if (attempts >= context.getMaxAttempts()) {
+            blockService.blockTemporarily(BlockedScope.DEVICE_FINGERPRINT, scopeKey,
+                    getMessage("auth.temp_block"), context.getTempBlockDuration());
+            attemptTrackerService.reset(scopeKey);
+            throw new AttemptLimitExceededException(getMessage("auth.temporarily_blocked"), 0, true);
+        }
+    }
+
     public void resetFailures(String scopeKey) {
         attemptTrackerService.reset(scopeKey);
     }

@@ -5,7 +5,9 @@ import com.qlc.general.enums.*;
 import com.qlc.general.utils.GenericSpecification;
 import com.qlc.infrastructure.service.BarcodeGenerator;
 import com.qlc.infrastructure.service.JwtService;
+import com.qlc.modules.client.dto.response.AuthResponse;
 import com.qlc.modules.client.model.Client;
+import com.qlc.modules.client.model.ClientStatus;
 import com.qlc.modules.client.service.ClientDetailsService;
 import com.qlc.modules.packet.dto.request.*;
 import com.qlc.modules.packet.dto.response.PackageBillDTO;
@@ -16,6 +18,11 @@ import com.qlc.modules.packet.mapper.PackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
+import com.qlc.modules.shared.dto.request.ResendOtpRequest;
+import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
+import com.qlc.modules.shared.service.OtpService;
+import com.qlc.modules.shared.service.security.BlockService;
+import com.qlc.modules.shared.service.security.FailureContext;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +32,9 @@ import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+
+import java.time.Duration;
+
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Slf4j
@@ -40,6 +50,9 @@ public class PackageService {
     private final PackagePreparationService packagePreparationService;
     private final BarcodeGenerator barcodeGenerator;
     private final PackageFactory packageFactory;
+    private final OtpService otpService;
+    private final BlockService blockService;
+
     /// ////////////////////////////////////////////////////////////////////////
     public PackageBillDTO CheckPackageBill(CheckPackageBillRequest request, String token) throws BadRequestException {
         PackageContext context = packagePreparationService.prepareContext(request);
@@ -73,15 +86,17 @@ public class PackageService {
         PackageEntity pkg = packageFactory.createFromRequest(request, sender, receiver, trackingNumber, barcodePath, context);
         packageRepository.save(pkg);
 
+        otpService.sendOtp(request.getSenderMobile(),sender.getId(), UserType.CLIENT,sender.getDeviceFingerprint(), OtpType.PACKAGE_CONFIRMATION, pkg.getId(), "");
+
         return packageMapper.toDto(pkg);
     }
 
 
     @Transactional
     public PackageDTO updatePackageByClient(Long packageId, CreatePackageRequest request, String token) throws BadRequestException {
-        String senderMobileNumber = jwtService.extractPhoneNumber(token, UserType.CLIENT);
-        Client sender = clientService.findByPhoneNumberAcceptNull(senderMobileNumber);
+        Long senderID = jwtService.extractID(token, UserType.CLIENT);
 
+        Client sender = clientService.findByID(senderID);
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
@@ -105,8 +120,63 @@ public class PackageService {
 
 
         packageRepository.save(packageFactory.updateFromRequest(request, sender, receiver, context, pkg));
+
+        otpService.sendOtp(request.getSenderMobile(),sender.getId(), UserType.CLIENT,sender.getDeviceFingerprint(), OtpType.PACKAGE_CONFIRMATION, pkg.getId(), "");
+
         return packageMapper.toDto(pkg);
     }
+
+
+
+    public void verifyPackageOtp(VerifyOtpRequest request, String token, Long packageId) throws BadRequestException {
+        Long senderID = jwtService.extractID(token, UserType.CLIENT);
+
+        Client client = clientService.findByID(senderID);
+
+
+        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,client.getDeviceFingerprint());
+        blockService.checkBlocked(BlockedScope.NATIONAL_ID, client.getNationalId());
+
+
+        PackageEntity pkg = packageRepository.findById(packageId)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
+
+        // Ownership validation
+        if (!pkg.getSenderId().equals(client.getId())) {
+            throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
+        }
+        verifyOtpAndActivate(client, request.getCode(), client.getDeviceFingerprint(),pkg);
+
+    }
+
+    @Transactional
+    protected void verifyOtpAndActivate(Client client, String code, String fingerprint, PackageEntity pkg) throws BadRequestException {
+        otpService.verifyOtp(client.getPhoneNumber(), code, OTPRelatedType.PACKAGE, pkg.getId(), fingerprint);
+
+        pkg.setSenderVerified(true);
+        packageRepository.save(pkg);
+
+    }
+
+
+    public void resendPackageOtp(ResendOtpRequest request, String token, Long packageId) {
+        Long senderID = jwtService.extractID(token, UserType.CLIENT);
+
+        Client client = clientService.findByID(senderID);
+        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,client.getDeviceFingerprint());
+        blockService.checkBlocked(BlockedScope.NATIONAL_ID, client.getNationalId());
+
+
+        PackageEntity pkg = packageRepository.findById(packageId)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
+
+        // Ownership validation
+        if (!pkg.getSenderId().equals(client.getId())) {
+            throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
+        }
+        otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, client.getDeviceFingerprint(), OtpType.PACKAGE_CONFIRMATION, packageId, "");
+    }
+
 
 
     public Page<PackageSummaryRecord> getMySendingPackages(FilterPackagesList filters, String token, Pageable pageable) {

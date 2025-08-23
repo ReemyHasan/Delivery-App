@@ -37,6 +37,8 @@ public class PackageMapper {
                 .originGovernorate(GovernorateMapper.toDto(entity.getOriginGovernorate()))
                 .originCity(CityMapper.toDto(entity.getOriginCity()))
                 .destinationGovernorate(GovernorateMapper.toDto(entity.getDestinationGovernorate()))
+                .senderAddress(entity.getSenderAddress())
+                .receiverAddress(entity.getReceiverAddress())
                 .destinationCity(CityMapper.toDto(entity.getDestinationCity()))
                 .senderMobile(entity.getSenderMobile())
                 .senderNationalId(entity.getSenderNationalId())

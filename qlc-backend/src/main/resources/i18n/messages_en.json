@@ -92,5 +92,8 @@
   "your_package_has_rejected": "",
   "package_has_handled_successfully": "",
   "package_not_in_created_status": "Package does not in created status.",
-  "employee_not_allowed_wrong_warehouse": "Employee not allowed: Wrong warehouse"
+  "employee_not_allowed_wrong_warehouse": "Employee not allowed: Wrong warehouse",
+  "profile.already_completed_message": "",
+  "please_verify_your_order": "",
+  "order_placed_successfully": ""
 }

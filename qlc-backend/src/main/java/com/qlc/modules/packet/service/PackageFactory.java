@@ -74,6 +74,8 @@ public class PackageFactory {
                 .locationStatus(LocationStatus.AT_SOURCE_LOCATION)
                 .paymentStatus(PaymentStatus.UNPAID)
                 .senderVerified(false)
+                .senderAddress(request.getSenderAddress())
+                .receiverAddress(request.getReceiverAddress())
                 .build();
     }
 
@@ -121,6 +123,8 @@ public class PackageFactory {
         pkg.setDestinationWarehouse(referenceResolver.resolve(Warehouse.class, request.getDestinationWarehouseId()));
         pkg.setPaymentMethod(referenceResolver.resolve(PaymentMethod.class, request.getPaymentMethodId()));
         pkg.setReceiverId((receiver != null) ? receiver.getId() : null);
+        pkg.setSenderAddress(request.getSenderAddress());
+        pkg.setReceiverAddress(request.getReceiverAddress());
 
         return pkg;
 

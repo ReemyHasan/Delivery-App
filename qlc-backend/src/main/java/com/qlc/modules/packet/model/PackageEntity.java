@@ -85,6 +85,10 @@ public class PackageEntity {
     private String senderNationalId;
     private Boolean senderVerified;
 
+
+    private String senderAddress;
+    private String receiverAddress;
+
     private Long receiverId;
     private String receiverMobile;
     private String receiverNationalId;

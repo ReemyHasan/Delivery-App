@@ -47,4 +47,9 @@ public class CreatePackageRequest extends BasePackageRequest {
 
 
 
+    private String senderAddress;
+
+    private String receiverAddress;
+
+
 }

@@ -1,11 +1,8 @@
 package com.qlc.modules.shared.service;
 
+import com.qlc.general.enums.*;
 import com.qlc.infrastructure.service.SmsService;
 import com.qlc.general.constants.Constants;
-import com.qlc.general.enums.BlockedScope;
-import com.qlc.general.enums.NotificationChannel;
-import com.qlc.general.enums.OtpType;
-import com.qlc.general.enums.UserType;
 import com.qlc.modules.shared.model.Otp;
 import com.qlc.modules.shared.repository.OtpRepository;
 import com.qlc.modules.shared.service.security.BlockService;
@@ -65,8 +62,37 @@ public class OtpService {
 
     }
 
-    public void verifyOtp(String phone, String code, String fingerprint) throws BadRequestException {
+    public void sendOtp(String phone, Long userId, UserType userType, String fingerprint, OtpType otpType, Long relatedId, String message) {
         blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT, fingerprint);
+
+
+        LocalDateTime expiresAt = LocalDateTime.ofInstant(
+                Instant.now().plus(Duration.ofMinutes(otpExpiryMinutes)),
+                ZoneId.systemDefault()
+        );
+
+        String code = generateOtpCode();
+        Otp otp = Otp.builder()
+                .code(code)
+                .phone(phone)
+                .userId(userId)
+                .userType(userType)
+                .channel(NotificationChannel.SMS)
+                .type(otpType)
+                .expiresAt(expiresAt)
+                .relatedId(relatedId)
+                .relatedType(OTPRelatedType.PACKAGE)
+                .build();
+
+        otpRepository.save(otp);
+        smsService.sendOtp(phone, code); // your custom SMS sender
+
+        failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST);
+
+    }
+
+    public void verifyOtp(String phone, String code, String fingerprint) throws BadRequestException {
+//        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT, fingerprint);
 
         Optional<Otp> optionalOtp = otpRepository.findTopByPhoneAndIsUsedFalseOrderByCreatedAtDesc(phone);
         if (optionalOtp.isEmpty()) {
@@ -74,6 +100,35 @@ public class OtpService {
         }
 
         Otp otp = optionalOtp.get();
+
+        if (otp.getExpiresAt().isBefore(LocalDateTime.now())) {
+            failOtpAttempt(fingerprint , "otp_expired");
+
+        }
+
+        if (!otp.getCode().equals(code)) {
+            failOtpAttempt(fingerprint  , "invalid_otp" );
+        }
+
+        otp.setUsed(true);
+        otpRepository.save(otp);
+
+        // success → reset failure counter
+        failureHandlerService.resetFailures(fingerprint);
+    }
+
+
+    public void verifyOtp(String phone, String code, OTPRelatedType otpRelatedType, Long relatedId, String fingerprint) throws BadRequestException {
+
+        Optional<Otp> optionalOtp = otpRepository
+                .findTopByPhoneAndRelatedTypeAndRelatedIdAndIsUsedFalseOrderByCreatedAtDesc(phone, otpRelatedType, relatedId);
+
+        if (optionalOtp.isEmpty()) {
+            failOtpAttempt(fingerprint, "otp_not_found_or_expired");
+        }
+
+        Otp otp = optionalOtp.get();
+
 
         if (otp.getExpiresAt().isBefore(LocalDateTime.now())) {
             failOtpAttempt(fingerprint , "otp_expired");
