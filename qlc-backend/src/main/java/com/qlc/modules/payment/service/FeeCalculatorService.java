@@ -1,5 +1,6 @@
 package com.qlc.modules.payment.service;
 
+import com.qlc.general.exception.CustomException;
 import com.qlc.modules.packet.dto.response.FeeBreakdown;
 import com.qlc.modules.packet.dto.response.PackageBillDTO;
 import com.qlc.modules.payment.model.AdditionalDistanceFee;
@@ -95,17 +96,26 @@ public class FeeCalculatorService {
         if (fromGovernorateId.equals(toGovernorateId)) return 0;
 
         return governorateFeeRepo.findByFromGovernorateIdAndToGovernorateId(fromGovernorateId, toGovernorateId)
-                .orElseThrow(() -> new RuntimeException("No fee configured between governorates"))
+                .orElseThrow(() -> new CustomException(getMessage("our_company_does_not_provide_service_for_this_route")))
                 .getFee();
     }
 
     public double calculateExtraDistanceFee(double distance) {
-        AdditionalDistanceFee additionalDistanceFee = additionalDistanceFeeRepo
-                .findFirstByFromDistanceLessThanEqualAndToDistanceGreaterThanEqual(
-                        distance, distance
-                ).orElse(null);
+//        AdditionalDistanceFee additionalDistanceFee = additionalDistanceFeeRepo
+//                .findFirstByFromDistanceLessThanEqualAndToDistanceGreaterThanEqual(
+//                        distance, distance
+//                ).orElse(null);
+//
+//        return Objects.requireNonNull(additionalDistanceFee).getFee();
 
-        return Objects.requireNonNull(additionalDistanceFee).getFee();
+        return additionalDistanceFeeRepo
+                .findFirstByFromDistanceLessThanEqualAndToDistanceGreaterThanEqual(distance, distance)
+                .map(AdditionalDistanceFee::getFee)
+                .orElseGet(() ->
+                        additionalDistanceFeeRepo.findTopByOrderByToDistanceDesc()
+                                .map(AdditionalDistanceFee::getFee)
+                                .orElseThrow(() -> new CustomException(getMessage("our_company_does_not_provide_service_for_this_distance")))
+                );
     }
 
     /// ///// TO DO

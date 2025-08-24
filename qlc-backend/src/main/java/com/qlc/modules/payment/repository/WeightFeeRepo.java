@@ -12,4 +12,7 @@ public interface WeightFeeRepo extends JpaRepository<WeightFee, Long> {
 
     Optional<WeightFee> findFirstByFromWeightLessThanEqualAndToWeightGreaterThanEqual(
             Double from, Double to);
+
+    Optional<WeightFee> findTopByOrderByToWeightDesc();
+
 }

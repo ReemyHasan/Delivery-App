@@ -12,4 +12,7 @@ public interface AdditionalDistanceFeeRepo extends JpaRepository<AdditionalDista
 
     Optional<AdditionalDistanceFee> findFirstByFromDistanceLessThanEqualAndToDistanceGreaterThanEqual(
             Double from, Double to);
+
+    // Get the fee with the maximum 'toDistance'
+    Optional<AdditionalDistanceFee> findTopByOrderByToDistanceDesc();
 }

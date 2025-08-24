@@ -95,5 +95,8 @@
   "employee_not_allowed_wrong_warehouse": "Employee not allowed: Wrong warehouse.",
   "profile.already_completed_message": "Your profile is already completed.",
   "please_verify_your_order": "Please verify your order before proceeding.",
-  "order_placed_successfully": "Your order has been placed successfully."
+  "order_placed_successfully": "Your order has been placed successfully.",
+  "our_company_does_not_provide_service_for_this_route" : "Unfortunately, our company does not offer service for this route.",
+  "no_pricing_fee_configured" : "No pricing fee configured.",
+  "our_company_does_not_provide_service_for_this_distance": "Unfortunately, our company does not offer service for this distance."
 }
