@@ -5,9 +5,8 @@ import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.PackageHistory;
 import org.springframework.stereotype.Component;
 
+import java.util.HashMap;
 import java.util.Map;
-
-import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Component
 public class PackageApprovedEventHandler implements PackageEventHandler {
@@ -24,16 +23,19 @@ public class PackageApprovedEventHandler implements PackageEventHandler {
     }
 
     @Override
-    public PackageHistory handle(PackageEntity pkg, Long actorId, String actorType) {
-        Map<String, Object> metadata = Map.of(
-                "approval_status", pkg.getDeliveryStatus().name(),
-                "approved_by", actorId
-        );
+    public PackageHistory handle(PackageEntity pkg, Long actorId, String actorType, Map<String, Object> extraData) {
+
+        Map<String, Object> metadata = new HashMap<>();
+        metadata.put("approval_status", pkg.getDeliveryStatus().name());
+
+        if (extraData != null) {
+            metadata.putAll(extraData);
+        }
 
         return factory.createHistory(
                 pkg,
-                PackageEvent.APPROVED,
-                getMessage("package_verified_approved."),
+                getEventType(),
+                "package_verified_approved_description",
                 metadata,
                 actorId,
                 actorType,

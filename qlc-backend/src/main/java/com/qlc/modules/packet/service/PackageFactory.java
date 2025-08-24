@@ -4,6 +4,7 @@ import com.qlc.general.enums.*;
 import com.qlc.general.utils.ReferenceResolver;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.packet.dto.request.CreatePackageRequest;
+import com.qlc.modules.packet.dto.request.PackageDimensionAware;
 import com.qlc.modules.packet.dto.response.PackageBillDTO;
 import com.qlc.modules.packet.dto.response.PackageContext;
 import com.qlc.modules.packet.model.PackageEntity;
@@ -125,6 +126,34 @@ public class PackageFactory {
         pkg.setReceiverId((receiver != null) ? receiver.getId() : null);
         pkg.setSenderAddress(request.getSenderAddress());
         pkg.setReceiverAddress(request.getReceiverAddress());
+
+        return pkg;
+
+    }
+
+
+
+    public PackageEntity updateFromRequest(
+            PackageDimensionAware request,
+            PackageContext context,
+            PackageEntity pkg
+    ) {
+
+
+        pkg.setHeight(request.getHeight());
+        pkg.setWidth(request.getWidth());
+        pkg.setLength(request.getLength());
+        pkg.setRadius(request.getRadius());
+        pkg.setWeight(request.getWeight());
+        pkg.setSize(context.getSize());
+        pkg.setEstimatedFee(context.getBill().getTotal());
+        pkg.setBaseFee(context.getBill().getBaseFee());
+        pkg.setExtraDistanceFee(context.getBill().getExtraDistanceFee());
+        pkg.setExtraDistance(context.getDistance());
+        pkg.setBillableFee(context.getBill().getBillableFee());
+        pkg.setDiscount(context.getBill().getDiscount());
+        pkg.setFeeCalcStrategyUsedId(context.getBill().getStrategyId());
+        pkg.setPackageShape(PackageShape.valueOf(request.getPackageShape()));
 
         return pkg;
 

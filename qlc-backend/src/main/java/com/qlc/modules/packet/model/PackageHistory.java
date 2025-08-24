@@ -46,10 +46,10 @@ public class PackageHistory {
 
 
     @Column(nullable = true)
-    private double latitude;
+    private Double latitude;
 
     @Column(nullable = true)
-    private double longitude;
+    private Double longitude;
 
     @Column(nullable = true)
     private Long actorId;

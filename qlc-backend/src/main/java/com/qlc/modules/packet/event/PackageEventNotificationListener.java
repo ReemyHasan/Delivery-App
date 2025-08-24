@@ -11,6 +11,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
+import static com.qlc.general.utils.PublicFunctions.getMessage;
+
 @Slf4j
 @Component
 public class PackageEventNotificationListener {
@@ -35,6 +37,10 @@ public class PackageEventNotificationListener {
                 "metadata", history.getMetadata()
         );
 
-        notificationService.sendEventNotification(payload, event.getMessage());
+        String message = PackageEventMessage.fromEvent(eventType)
+                .map(PackageEventMessage::resolveMessage)
+                .orElse(getMessage("package_status_updated"));
+
+        notificationService.sendEventNotification(payload, message);
     }
 }

@@ -5,7 +5,6 @@ import com.qlc.general.enums.PackageEvent;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.PackageHistory;
 import jakarta.annotation.Nullable;
-import jakarta.validation.constraints.Null;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

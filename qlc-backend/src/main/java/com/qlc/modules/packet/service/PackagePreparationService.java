@@ -4,12 +4,10 @@ import com.qlc.general.enums.DeliveryType;
 import com.qlc.general.enums.PackageShape;
 import com.qlc.general.records.ShapeParams;
 import com.qlc.general.utils.GeoUtils;
-import com.qlc.modules.packet.dto.request.BasePackageRequest;
-import com.qlc.modules.packet.dto.request.CheckPackageBillRequest;
-import com.qlc.modules.packet.dto.request.CreatePackageRequest;
-import com.qlc.modules.packet.dto.request.SimulateCreatePackage;
+import com.qlc.modules.packet.dto.request.*;
 import com.qlc.modules.packet.dto.response.PackageBillDTO;
 import com.qlc.modules.packet.dto.response.PackageContext;
+import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.payment.service.FeeCalculatorService;
 import com.qlc.modules.payment.service.PaymentService;
 import com.qlc.modules.shared.service.ResourcesService;
@@ -72,6 +70,12 @@ public class PackagePreparationService {
 
     }
 
+    public PackageContext prepareContext(PackageDimensionAware request, PackageEntity packageEntity) throws BadRequestException {
+
+        return buildContext(request, packageEntity);
+
+    }
+
     private PackageContext buildContext(BasePackageRequest request,
                                         Warehouse origin,
                                         Warehouse destination) throws BadRequestException {
@@ -123,7 +127,40 @@ public class PackagePreparationService {
     }
 
 
-    private double calculatePackageSize(BasePackageRequest request) {
+    private PackageContext buildContext(PackageDimensionAware request,
+                                        PackageEntity packageEntity) throws BadRequestException {
+
+
+        double distance = packageEntity.getExtraDistance();
+
+
+        double size = calculatePackageSize(request);
+
+        PackageBillDTO bill = feeCalculatorService.calculateTotalBill(
+                packageEntity.getOriginGovernorate().getId(),
+                packageEntity.getDestinationGovernorate().getId(),
+                size,
+                request.getWeight(),
+                distance,
+                packageEntity.getTransportMode().name(),
+                packageEntity.getDeliveryType().name()
+        );
+
+        return PackageContext.builder()
+                .originWarehouse(packageEntity.getOriginWarehouse())
+                .destinationWarehouse(packageEntity.getDestinationWarehouse())
+                .pickupLat(packageEntity.getPickupLatitude())
+                .pickupLon(packageEntity.getPickupLongitude())
+                .destLat(packageEntity.getLastDestinationLatitude())
+                .destLon(packageEntity.getLastDestinationLatitude())
+                .distance(distance)
+                .size(size)
+                .bill(bill)
+                .build();
+    }
+
+
+    private double calculatePackageSize(PackageDimensionAware request) {
         Map<String, Double> params = new HashMap<>();
         params.put("height", Double.valueOf(request.getHeight()));
         params.put("width", Double.valueOf(request.getWidth()));

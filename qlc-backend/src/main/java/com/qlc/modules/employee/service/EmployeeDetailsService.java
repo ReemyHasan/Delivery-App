@@ -87,7 +87,7 @@ public class EmployeeDetailsService implements UserDetailsService {
     public void validatePermission(Employee employee, String permissionName) {
         if (!hasPermission(employee, permissionName)) {
             throw new AccessDeniedException(
-                    String.format("Employee %d does not have permission: %s", employee.getId(), permissionName)
+                    getMessage("you_do_not_have_permissions_to_do_this_action")
             );
         }
     }

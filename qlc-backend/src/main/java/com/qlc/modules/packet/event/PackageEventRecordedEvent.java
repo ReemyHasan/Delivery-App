@@ -13,14 +13,12 @@ public class PackageEventRecordedEvent extends ApplicationEvent {
     private final PackageHistory history;
 
 
-    private final String message;
 
-    public PackageEventRecordedEvent(Object source, PackageEntity pkg, PackageEvent eventType, PackageHistory history, String message) {
+    public PackageEventRecordedEvent(Object source, PackageEntity pkg, PackageEvent eventType, PackageHistory history) {
         super(source);
         this.pkg = pkg;
         this.eventType = eventType;
         this.history = history;
-        this.message = message;
 
     }
 
@@ -36,8 +34,4 @@ public class PackageEventRecordedEvent extends ApplicationEvent {
         return history;
     }
 
-
-    public String getMessage() {
-        return message;
-    }
 }

@@ -5,9 +5,7 @@ import com.qlc.general.enums.*;
 import com.qlc.general.utils.GenericSpecification;
 import com.qlc.infrastructure.service.BarcodeGenerator;
 import com.qlc.infrastructure.service.JwtService;
-import com.qlc.modules.client.dto.response.AuthResponse;
 import com.qlc.modules.client.model.Client;
-import com.qlc.modules.client.model.ClientStatus;
 import com.qlc.modules.client.service.ClientDetailsService;
 import com.qlc.modules.packet.dto.request.*;
 import com.qlc.modules.packet.dto.response.PackageBillDTO;
@@ -22,7 +20,6 @@ import com.qlc.modules.shared.dto.request.ResendOtpRequest;
 import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
 import com.qlc.modules.shared.service.OtpService;
 import com.qlc.modules.shared.service.security.BlockService;
-import com.qlc.modules.shared.service.security.FailureContext;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -32,8 +29,6 @@ import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
-
-import java.time.Duration;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 

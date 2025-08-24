@@ -31,17 +31,20 @@ public class PackageHistoryService {
     }
 
     public void recordEvent(PackageEntity pkg, PackageEvent eventType,
-                            Long actorId, String actorType, String message) {
+                            Long actorId, String actorType, Map<String, Object> extraData, boolean publishMessage) {
         PackageEventHandler handler = handlers.get(eventType);
         if (handler == null) {
             throw new IllegalArgumentException("No handler for event " + eventType);
         }
 
-        PackageHistory history = handler.handle(pkg, actorId, actorType);
+        PackageHistory history = handler.handle(pkg, actorId, actorType, extraData);
         historyRepository.save(history);
 
 
-        eventPublisher.publishEvent(new PackageEventRecordedEvent(this, pkg, eventType, history, message));
+        if (publishMessage){
+            eventPublisher.publishEvent(new PackageEventRecordedEvent(this, pkg, eventType, history));
+
+        }
 
     }
 

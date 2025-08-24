@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class BasePackageRequest {
+public class BasePackageRequest implements PackageDimensionAware{
 
     @NotNull(message = "{field.not_blank}")
     @EnumValue(enumClass = TransportMode.class)

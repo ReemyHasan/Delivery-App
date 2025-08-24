@@ -3,6 +3,7 @@ package com.qlc.modules.packet.dto.request;
 
 import com.qlc.modules.packet.dto.request.PackageValidationRules.CoordinatesRequired;
 import com.qlc.modules.packet.dto.request.PackageValidationRules.ValidPackageDetails;
+import com.qlc.modules.packet.dto.request.PackageValidationRules.ValidPackageDimensions;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -15,6 +16,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @ValidPackageDetails
 @CoordinatesRequired
+@ValidPackageDimensions
 public class CreatePackageRequest extends BasePackageRequest {
 
     @NotNull(message = "{field.not_blank}")
