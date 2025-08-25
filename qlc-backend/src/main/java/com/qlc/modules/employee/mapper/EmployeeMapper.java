@@ -53,7 +53,7 @@ public class EmployeeMapper {
                 employee.getHomeAddress(),
                 employee.getCreatedAt(),
                 mediaService.getPublicUrl(employee.getProfileImage()),
-                warehouseMapper.toEmployeeDTO(employee.getWarehouse()),
+                WarehouseMapper.toEmployeeDTO(employee.getWarehouse()),
                 employee.getRole() == null ? null : toRoleDTO(employee.getRole()),
 
                 mapRolePermissions(employee)

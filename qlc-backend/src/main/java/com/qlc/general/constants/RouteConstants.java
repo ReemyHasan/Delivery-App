@@ -73,6 +73,8 @@ public class RouteConstants {
         public static final String UPDATE = ROOT + "/{packageId}/update";
         public static final String SENT_PACKAGES = ROOT + "/sent-packages";
         public static final String RECEIVED_PACKAGES = ROOT + "/received-packages";
+        public static final String ALL_PACKAGES = ROOT + "/all";
+
 
     }
 

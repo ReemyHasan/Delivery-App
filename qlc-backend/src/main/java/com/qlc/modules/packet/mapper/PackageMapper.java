@@ -1,6 +1,7 @@
 package com.qlc.modules.packet.mapper;
 
 
+import com.qlc.general.enums.DeliveryStatus;
 import com.qlc.infrastructure.service.MediaService;
 import com.qlc.modules.packet.dto.response.PackageDTO;
 import com.qlc.modules.packet.model.PackageEntity;
@@ -17,6 +18,11 @@ public class PackageMapper {
 
     public PackageDTO toDto(PackageEntity entity) {
         if (entity == null) return null;
+
+        Integer progress = null;
+        if (entity.getDeliveryStatus() == DeliveryStatus.IN_TRANSIT && entity.getLocationStatus() != null) {
+            progress = entity.getLocationStatus().getProgress();
+        }
 
         return PackageDTO.builder()
                 .id(entity.getId())
@@ -58,6 +64,7 @@ public class PackageMapper {
                 .senderVerified(entity.getSenderVerified())
                 .createdAt(entity.getCreatedAt())
                 .deliveredAt(entity.getDeliveredAt())
+                .progressPercentage(progress)
 //                .strategyId(entity.getFeeCalcStrategyUsedId())
                 .build();
     }

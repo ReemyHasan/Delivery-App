@@ -1,6 +1,7 @@
 package com.qlc.modules.packet.dto.response;
 
 import com.qlc.general.enums.DeliveryStatus;
+import com.qlc.general.enums.LocationStatus;
 import com.qlc.general.enums.PaymentStatus;
 
 import java.time.LocalDateTime;
@@ -12,6 +13,8 @@ public record PackageSummaryRecord(
         String receiverMobile,
         DeliveryStatus deliveryStatus,
         PaymentStatus paymentStatus,
+        LocationStatus locationStatus,
         LocalDateTime createdAt,
-        LocalDateTime deliveredAt
+        LocalDateTime deliveredAt,
+        Integer progress
 ){}

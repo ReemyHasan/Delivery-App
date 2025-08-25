@@ -1,10 +1,10 @@
 package com.qlc.general.enums;
 
 public enum DeliveryStatus {
-    CREATED,
+    PENDING,
     VERIFIED_AND_APPROVED,
     AWAITING_PICKUP,
-    OUT_FOR_DELIVERY,
+    IN_TRANSIT,
     DELIVERED,
     RETURNED,
     REJECTED,

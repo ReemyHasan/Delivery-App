@@ -156,6 +156,34 @@ public class PackageController {
 
 
 
+    @GetMapping(RouteConstants.ClientPackage.ALL_PACKAGES)
+    public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> myPackages(
+            @RequestBody(required = false) FilterPackagesList request,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestHeader("Authorization") String authHeader) {
+
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE);
+
+
+            Page<PackageSummaryRecord> responsePage = packageService.getMyPackages(request, token, pageable);
+
+            PaginatedResponse<PackageSummaryRecord> paginatedResponse = new PaginatedResponse<>(
+                    responsePage.getContent(),
+                    responsePage.getNumber(),
+                    responsePage.getSize(),
+                    responsePage.getTotalElements(),
+                    responsePage.getTotalPages()
+            );
+
+            return ResponseEntity.ok( new ApiResponse<>(true, "", paginatedResponse));
+
+
+        }
+
+        return ResponseEntity.ok(new ApiResponse<>(false, getMessage("error_try_later"), null));
+    }
 
     @PostMapping(RouteConstants.ClientPackage.VERIFY)
     public ResponseEntity<ApiResponse<Void>> verifyOtp(@PathVariable Long packageId,

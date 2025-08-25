@@ -99,26 +99,28 @@
   "you_do_not_have_permissions_to_do_this_action": "You do not have permissions to do this action.",
   "package_status_updated" : "Package status has been updated.",
 
+  "package_already_verified" : "Package is already verified.",
 
   "your_package_has_approved": "Your package has been approved.",
   "your_package_has_rejected": "Your package has been rejected.",
-  "package_verified_approved_description": "Package was verified and approved.",
-  "package_rejected_description" : "",
-  "package_location_changed_description" : "",
-  "package_location_change" : "",
-  "package_delivered" : "",
-  "package_cancelled" : "",
-  "package_lost" : "",
-  "package_lost_description" : "",
-  "group_assignment_change" : "",
-  "group_assignment_change_description" : "",
 
-  "driver_assignment" : "",
-  "driver_assignment_description" : "",
+  "package_verified_approved_description": "The package was verified and approved.",
+  "package_rejected_description" : "The package was rejected.",
+  "package_location_changed_description" : "The package location has changed.",
+  "package_location_change" : "Package location change.",
+  "package_delivered" : "The package has been delivered.",
+  "package_cancelled" : "The package has been cancelled.",
+  "package_lost" : "The package has been lost.",
+  "package_lost_description" : "The package was marked as lost.",
+  "group_assignment_change" : "Group assignment change.",
+  "group_assignment_change_description" : "The package group assignment has been updated.",
 
-  "update_package_by_employee" : "",
-  "update_package_by_employee_description" : "",
+  "driver_assignment" : "Driver assignment.",
+  "driver_assignment_description" : "A driver has been assigned to the package.",
 
-  "package_returned" : "",
-  "package_returned_description" : ""
+  "update_package_by_employee" : "Package updated by employee.",
+  "update_package_by_employee_description" : "An employee updated the package details.",
+
+  "package_returned" : "The package has been returned.",
+  "package_returned_description" : "The package was returned to the sender."
 }

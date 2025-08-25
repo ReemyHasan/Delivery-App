@@ -71,7 +71,7 @@ public class PackageFactory {
                 .feeCalcStrategyUsedId(context.getBill().getStrategyId())
 
                 .senderId(sender.getId())
-                .deliveryStatus(DeliveryStatus.CREATED)
+                .deliveryStatus(DeliveryStatus.PENDING)
                 .locationStatus(LocationStatus.AT_SOURCE_LOCATION)
                 .paymentStatus(PaymentStatus.UNPAID)
                 .senderVerified(false)

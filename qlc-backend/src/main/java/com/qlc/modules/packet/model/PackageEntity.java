@@ -38,7 +38,7 @@ public class PackageEntity {
     private String barcodeImagePath;
 
     @Enumerated(EnumType.STRING)
-    private DeliveryStatus deliveryStatus = DeliveryStatus.CREATED;
+    private DeliveryStatus deliveryStatus = DeliveryStatus.PENDING;
 
     @Enumerated(EnumType.STRING)
     private PaymentStatus paymentStatus = PaymentStatus.UNPAID;

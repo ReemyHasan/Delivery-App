@@ -1,6 +1,7 @@
 package com.qlc.modules.shared.service;
 
 import com.qlc.general.enums.*;
+import com.qlc.general.exception.CustomException;
 import com.qlc.infrastructure.service.SmsService;
 import com.qlc.general.constants.Constants;
 import com.qlc.modules.shared.model.Otp;
@@ -127,7 +128,7 @@ public class OtpService {
             failOtpAttempt(fingerprint, "otp_not_found_or_expired");
         }
 
-        Otp otp = optionalOtp.get();
+        Otp otp = optionalOtp.orElseThrow(() -> new CustomException("otp_not_found_or_expired"));
 
 
         if (otp.getExpiresAt().isBefore(LocalDateTime.now())) {

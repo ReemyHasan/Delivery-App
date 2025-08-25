@@ -50,7 +50,7 @@ public class EmployeePackageService {
         employeeDetailsService.validatePermission(employee, "package.update_package_dimension");
 
         // Status validation
-        if (pkg.getDeliveryStatus() != DeliveryStatus.CREATED) {
+        if (pkg.getDeliveryStatus() != DeliveryStatus.PENDING) {
             throw new CustomException(getMessage("package_not_editable"));
         }
 
@@ -86,7 +86,7 @@ public class EmployeePackageService {
         }
 
 
-        if (pkg.getDeliveryStatus() != DeliveryStatus.CREATED) {
+        if (pkg.getDeliveryStatus() != DeliveryStatus.PENDING) {
             throw new CustomException(getMessage("package_not_in_created_status"));
         }
 

@@ -107,7 +107,7 @@ public class PackageService {
         }
 
         // Status validation
-        if (pkg.getDeliveryStatus() != DeliveryStatus.CREATED) {
+        if (pkg.getDeliveryStatus() != DeliveryStatus.PENDING) {
             throw new IllegalStateException(getMessage("package_not_editable"));
         }
 
@@ -140,6 +140,10 @@ public class PackageService {
         if (!pkg.getSenderId().equals(client.getId())) {
             throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
         }
+
+        if (pkg.getSenderVerified()) {
+            throw new AccessDeniedException(getMessage("package_already_verified"));
+        }
         verifyOtpAndActivate(client, request.getCode(), client.getDeviceFingerprint(),pkg);
 
     }
@@ -169,10 +173,31 @@ public class PackageService {
         if (!pkg.getSenderId().equals(client.getId())) {
             throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
         }
+        if (pkg.getSenderVerified()) {
+            throw new AccessDeniedException(getMessage("package_already_verified"));
+        }
         otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, client.getDeviceFingerprint(), OtpType.PACKAGE_CONFIRMATION, packageId, "");
     }
 
 
+    public Page<PackageSummaryRecord> getMyPackages(FilterPackagesList filters, String token, Pageable pageable) {
+
+        String mobile = jwtService.extractPhoneNumber(token, UserType.CLIENT);
+
+        Specification<PackageEntity> sendingSpec = GenericSpecification.equalsIgnoreNull("senderMobile", mobile);
+        Specification<PackageEntity> receivingSpec = GenericSpecification.equalsIgnoreNull("receiverMobile", mobile);
+        Specification<PackageEntity> base = sendingSpec.or(receivingSpec);
+
+        Specification<PackageEntity> extra = null;
+        if (filters != null) {
+            extra = filters.toSpecification();
+        }
+
+        Specification<PackageEntity> spec = (extra != null) ? base.and(extra) : base;
+
+        return customPackageRepository.findSummaries(spec, pageable);
+
+    }
 
     public Page<PackageSummaryRecord> getMySendingPackages(FilterPackagesList filters, String token, Pageable pageable) {
 

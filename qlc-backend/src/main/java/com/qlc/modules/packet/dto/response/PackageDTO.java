@@ -76,5 +76,6 @@ public class PackageDTO {
     private LocalDateTime createdAt;
     private LocalDateTime deliveredAt;
 
+    private Integer progressPercentage;
 //    private Long strategyId;
 }
