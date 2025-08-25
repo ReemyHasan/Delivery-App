@@ -8,6 +8,7 @@ public class RouteConstants {
         public static final String ROOT = API + "/client/auth";
         public static final String LOGIN = ROOT + "/login";
         public static final String LOGOUT = ROOT + "/logout";
+        public static final String UPDATE_FCM_TOKEN = ROOT + "/update-fcm-token";
 
         public static final String REGISTER = ROOT + "/register";
         public static final String VERIFY_OTP = ROOT + "/verify-otp";
@@ -32,6 +33,7 @@ public class RouteConstants {
         public static final String ROOT = API + "/employee/auth";
         public static final String LOGIN = ROOT + "/login";
         public static final String LOGOUT = ROOT + "/logout";
+        public static final String UPDATE_FCM_TOKEN = ROOT + "/update-fcm-token";
 
         public static final String VERIFY_OTP = ROOT + "/verify-otp";
         public static final String RESEND_VERIFY_OTP = ROOT + "/resend-verification-otp";

@@ -31,7 +31,7 @@ public class PackageHistoryService {
     }
 
     public void recordEvent(PackageEntity pkg, PackageEvent eventType,
-                            Long actorId, String actorType, Map<String, Object> extraData, boolean publishMessage) {
+                            Long actorId, String actorType, Map<String, Object> extraData, boolean publishMessage, String fcmToken) {
         PackageEventHandler handler = handlers.get(eventType);
         if (handler == null) {
             throw new IllegalArgumentException("No handler for event " + eventType);
@@ -42,7 +42,7 @@ public class PackageHistoryService {
 
 
         if (publishMessage){
-            eventPublisher.publishEvent(new PackageEventRecordedEvent(this, pkg, eventType, history));
+            eventPublisher.publishEvent(new PackageEventRecordedEvent(this, pkg, eventType, history,fcmToken ));
 
         }
 

@@ -8,6 +8,7 @@ import com.qlc.general.enums.UserType;
 import com.qlc.infrastructure.service.JwtService;
 import com.qlc.infrastructure.service.RedisCacheService;
 import com.qlc.infrastructure.service.TokenBlacklistService;
+import com.qlc.modules.client.model.Client;
 import com.qlc.modules.employee.dto.request.EmployeeLoginRequest;
 import com.qlc.modules.employee.dto.response.EmployeeAuthResponse;
 import com.qlc.modules.employee.dto.response.EmployeeDTO;
@@ -190,4 +191,15 @@ public class EmployeeAuthService {
     }
 
 
+    public void updateFcmToken(String fcmToken, String token) {
+        String username = jwtService.extractUsername(token, UserType.EMPLOYEE);
+
+
+        Employee employee = employeeRepository.findByPhoneNumberAndDeletedAtIsNull(username)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("employee.not_found")));
+
+        employee.setFcmToken(fcmToken);
+        employeeRepository.save(employee);
+
+    }
 }

@@ -40,6 +40,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.Date;
+import java.util.Map;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
@@ -230,5 +231,16 @@ public class AuthService {
         return jwtService.extractUsername(token, type);
     }
 
+
+    public void updateFcmToken(String fcmToken, String token) {
+        String username = jwtService.extractUsername(token, UserType.CLIENT);
+
+        Client client = clientRepository.findByPhoneNumberAndDeletedAtIsNull(username)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("client.not_found")));
+
+        client.setFcmToken(fcmToken);
+        clientRepository.save(client);
+
+    }
 
 }

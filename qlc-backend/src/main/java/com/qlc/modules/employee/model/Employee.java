@@ -95,6 +95,11 @@ public class Employee implements AuthUser {
     @Enumerated(EnumType.STRING)
     private Language preferredLanguage;
 
+
+    @Column(columnDefinition = "TEXT")
+    private String fcmToken;
+
+
     private LocalDateTime deletedAt;
 
     @CreationTimestamp

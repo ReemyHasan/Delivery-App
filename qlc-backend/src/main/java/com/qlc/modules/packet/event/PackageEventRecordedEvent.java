@@ -11,14 +11,17 @@ public class PackageEventRecordedEvent extends ApplicationEvent {
     private final PackageEntity pkg;
     private final PackageEvent eventType;
     private final PackageHistory history;
+    private final String fcmToken;
 
 
 
-    public PackageEventRecordedEvent(Object source, PackageEntity pkg, PackageEvent eventType, PackageHistory history) {
+    public PackageEventRecordedEvent(Object source, PackageEntity pkg, PackageEvent eventType, PackageHistory history, String fcmToken) {
         super(source);
         this.pkg = pkg;
         this.eventType = eventType;
         this.history = history;
+        this.fcmToken = fcmToken;
+
 
     }
 
@@ -33,5 +36,7 @@ public class PackageEventRecordedEvent extends ApplicationEvent {
     public PackageHistory getHistory() {
         return history;
     }
-
+    public String getFcmToken() {
+        return fcmToken;
+    }
 }

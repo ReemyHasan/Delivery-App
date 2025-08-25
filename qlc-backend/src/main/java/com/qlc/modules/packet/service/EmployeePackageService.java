@@ -62,7 +62,7 @@ public class EmployeePackageService {
 
 
         packageRepository.save(packageFactory.updateFromRequest(request, context, pkg));
-        historyService.recordEvent(pkg, PackageEvent.UPDATE_PACKAGE_BY_EMPLOYEE, employee.getId(), ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()), false);
+        historyService.recordEvent(pkg, PackageEvent.UPDATE_PACKAGE_BY_EMPLOYEE, employee.getId(), ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()), false,pkg.getSender().getFcmToken() );
 
 
         return packageMapper.toDto(pkg);
@@ -95,7 +95,7 @@ public class EmployeePackageService {
             pkg.setDeliveryStatus(DeliveryStatus.REJECTED);
             pkg.setRejectionReason(request.getReason());
             packageRepository.save(pkg);
-            historyService.recordEvent(pkg, PackageEvent.REJECTED, employee.getId(), ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()), true);
+            historyService.recordEvent(pkg, PackageEvent.REJECTED, employee.getId(), ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()), true,pkg.getSender().getFcmToken());
 
             log.info("Package {} rejected by employee {}", pkg.getTrackingNumber(), employee.getId());
 
@@ -103,7 +103,7 @@ public class EmployeePackageService {
             pkg.setDeliveryStatus(DeliveryStatus.VERIFIED_AND_APPROVED);
 
             packageRepository.save(pkg);
-            historyService.recordEvent(pkg, PackageEvent.APPROVED, employee.getId(), ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()), true);
+            historyService.recordEvent(pkg, PackageEvent.APPROVED, employee.getId(), ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()), true,pkg.getSender().getFcmToken());
 
             log.info("Package {} verified by employee {}", pkg.getTrackingNumber(), employee.getId());
 

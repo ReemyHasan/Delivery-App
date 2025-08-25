@@ -46,6 +46,11 @@ spring:
       resolve-lazily: false
       max-file-size: 10MB
       max-request-size: 10MB
+
+
+  firebase:
+    file: firebase/quantrex-logistics-firebase-adminsdk-fbsvc-f5da782257.json
+
 server:
   port: 8080
 
@@ -71,6 +76,8 @@ media:
     type: local
     local-path: "uploads"
     baseUrl: localhost:8080
+
+
 
 jwt:
   client_secret: ${CLIENT_SECRET}

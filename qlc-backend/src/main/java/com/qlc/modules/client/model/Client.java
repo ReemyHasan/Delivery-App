@@ -79,6 +79,9 @@ public class Client implements AuthUser {
     private ProfileReviewStatus profileReviewStatus = ProfileReviewStatus.PENDING;
 
 
+    @Column(columnDefinition = "TEXT")
+    private String fcmToken;
+
     @CreationTimestamp
     @Column(updatable = false)
     protected LocalDateTime createdAt;

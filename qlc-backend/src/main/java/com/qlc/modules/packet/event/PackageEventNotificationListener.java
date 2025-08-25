@@ -30,7 +30,7 @@ public class PackageEventNotificationListener {
         PackageEvent eventType = event.getEventType();
         PackageHistory history = event.getHistory();
 
-        Map<String, Object> payload = Map.of(
+        Map<String, String> payload = Map.of(
                 "trackingNumber", pkg.getTrackingNumber(),
                 "event", eventType.name(),
                 "description", history.getDescription(),
@@ -41,6 +41,6 @@ public class PackageEventNotificationListener {
                 .map(PackageEventMessage::resolveMessage)
                 .orElse(getMessage("package_status_updated"));
 
-        notificationService.sendEventNotification(payload, message);
+        notificationService.sendEventNotification(payload, eventType.name(), message, event.getFcmToken());
     }
 }

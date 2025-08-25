@@ -1,6 +1,7 @@
 package com.qlc.modules.packet.model;
 
 import com.qlc.general.enums.*;
+import com.qlc.modules.client.model.Client;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.payment.model.PaymentMethod;
 import com.qlc.modules.shared.model.City;
@@ -80,7 +81,10 @@ public class PackageEntity {
 
     private Long feeCalcStrategyUsedId;
 
-    private Long senderId;
+    @ManyToOne
+    @JoinColumn(name = "sender_id")
+    private Client sender;
+
     private String senderMobile;
     private String senderNationalId;
     private Boolean senderVerified;

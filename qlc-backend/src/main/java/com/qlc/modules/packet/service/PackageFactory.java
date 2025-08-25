@@ -5,7 +5,6 @@ import com.qlc.general.utils.ReferenceResolver;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.packet.dto.request.CreatePackageRequest;
 import com.qlc.modules.packet.dto.request.PackageDimensionAware;
-import com.qlc.modules.packet.dto.response.PackageBillDTO;
 import com.qlc.modules.packet.dto.response.PackageContext;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.payment.model.PaymentMethod;
@@ -70,7 +69,7 @@ public class PackageFactory {
                 .discount(context.getBill().getDiscount())
                 .feeCalcStrategyUsedId(context.getBill().getStrategyId())
 
-                .senderId(sender.getId())
+                .sender(sender)
                 .deliveryStatus(DeliveryStatus.PENDING)
                 .locationStatus(LocationStatus.AT_SOURCE_LOCATION)
                 .paymentStatus(PaymentStatus.UNPAID)

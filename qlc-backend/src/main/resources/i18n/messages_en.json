@@ -109,7 +109,11 @@
   "package_location_changed_description" : "The package location has changed.",
   "package_location_change" : "Package location change.",
   "package_delivered" : "The package has been delivered.",
+  "package_delivered_description" : "The package has been delivered to its final destination.",
+
   "package_cancelled" : "The package has been cancelled.",
+  "package_cancelled_description" : "The package has been cancelled.",
+
   "package_lost" : "The package has been lost.",
   "package_lost_description" : "The package was marked as lost.",
   "group_assignment_change" : "Group assignment change.",
@@ -122,5 +126,7 @@
   "update_package_by_employee_description" : "An employee updated the package details.",
 
   "package_returned" : "The package has been returned.",
-  "package_returned_description" : "The package was returned to the sender."
+  "package_returned_description" : "The package was returned to the sender.",
+
+  "success_operation": "Success Operation"
 }

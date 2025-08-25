@@ -96,7 +96,7 @@ public class PackageService {
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
         // Ownership validation
-        if (!pkg.getSenderId().equals(sender.getId())) {
+        if (!pkg.getSender().getId().equals(sender.getId())) {
             throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
         }
 
@@ -137,7 +137,7 @@ public class PackageService {
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
         // Ownership validation
-        if (!pkg.getSenderId().equals(client.getId())) {
+        if (!pkg.getSender().getId().equals(client.getId())) {
             throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
         }
 
@@ -170,7 +170,7 @@ public class PackageService {
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
         // Ownership validation
-        if (!pkg.getSenderId().equals(client.getId())) {
+        if (!pkg.getSender().getId().equals(client.getId())) {
             throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
         }
         if (pkg.getSenderVerified()) {

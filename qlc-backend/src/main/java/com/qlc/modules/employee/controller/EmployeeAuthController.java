@@ -23,6 +23,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 import static com.qlc.general.utils.PublicFunctions.generateFingerprint;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 import static com.qlc.general.utils.PublicFunctions.validateHeaders;
@@ -112,5 +114,17 @@ public class EmployeeAuthController {
         );
     }
 
+
+    @PostMapping(RouteConstants.EmployeeAuth.UPDATE_FCM_TOKEN)
+    public ResponseEntity<ApiResponse<Void>> updateFcmToken(@RequestBody Map<String, String> request,
+                                                            @RequestHeader("Authorization") String authHeader) {
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            authService.updateFcmToken(request.get("fcm_token") , token);
+
+        }
+
+        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("success_operation"), null));
+    }
 
 }
