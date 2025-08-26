@@ -1,6 +1,8 @@
 package com.qlc.modules.client.service;
 
 import com.qlc.infrastructure.service.MediaService;
+import com.qlc.modules.client.event.CompleteProfileEvent;
+import com.qlc.modules.packet.event.PackageEventRecordedEvent;
 import com.qlc.modules.shared.dto.request.ChangeLanguageRequest;
 import com.qlc.modules.client.dto.request.CompleteProfileRequest;
 import com.qlc.modules.shared.dto.request.ProfileImageRequest;
@@ -19,6 +21,7 @@ import com.qlc.general.utils.ReferenceResolver;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -38,6 +41,7 @@ public class ClientDetailsService implements UserDetailsService {
     private final ReferenceResolver referenceResolver;
     private final MediaService mediaService;
     private final ResourcesService resourcesService;
+    private final ApplicationEventPublisher eventPublisher;
 
 
     @Override
@@ -185,6 +189,9 @@ public class ClientDetailsService implements UserDetailsService {
         }
 
         clientRepository.save(client);
+
+        eventPublisher.publishEvent(new CompleteProfileEvent(this, client,client.getFcmToken() ));
+
         return clientMapper.toDto(client);
     }
 

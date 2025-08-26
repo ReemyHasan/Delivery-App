@@ -128,5 +128,7 @@
   "package_returned" : "The package has been returned.",
   "package_returned_description" : "The package was returned to the sender.",
 
-  "success_operation": "Success Operation"
+  "success_operation": "Success Operation",
+  "account_setup_successful_title" : "Account Setup successful!",
+  "account_setup_successful_message" : "Your account has been created! ✅"
 }

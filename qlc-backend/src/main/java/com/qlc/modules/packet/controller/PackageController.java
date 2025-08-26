@@ -24,6 +24,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 import static com.qlc.general.constants.Constants.DEFAULT_PAGE_SIZE;
 import static com.qlc.general.utils.PublicFunctions.*;
 
@@ -35,13 +37,13 @@ public class PackageController {
     private final PackageService packageService;
 
     @PostMapping(RouteConstants.ClientPackage.CREATE)
-    public ResponseEntity<ApiResponse<PackageDTO>> createPackage(
+    public ResponseEntity<ApiResponse<Map<String, Long>>> createPackage(
             @Valid @RequestBody CreatePackageRequest request,
             @RequestHeader("Authorization") String authHeader) throws BadRequestException {
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
-            PackageDTO response = packageService.createPackage(request, token);
+            Map<String, Long> response = packageService.createPackage(request, token);
             return ResponseEntity.ok(new ApiResponse<>(true, getMessage("please_verify_your_order"), response));
 
         }
@@ -191,13 +193,25 @@ public class PackageController {
                                                        @RequestHeader("Authorization") String authHeader)  throws BadRequestException {
 
 
-
         String token = authHeader.substring(7);
 
         packageService.verifyPackageOtp(request,token, packageId);
 
         String message = getMessage("order_placed_successfully");
         return ResponseEntity.ok(new ApiResponse<>(true, message, null));
+    }
+
+    @GetMapping(RouteConstants.ClientPackage.VIEW_PACKAGE)
+    public ResponseEntity<ApiResponse<PackageDTO>> viewPackage(@PathVariable Long packageId,
+                                                       @RequestHeader("Authorization") String authHeader)  throws BadRequestException {
+
+
+        String token = authHeader.substring(7);
+
+        PackageDTO packageDTO = packageService.viewPackage(token, packageId);
+
+        String message = getMessage("order_placed_successfully");
+        return ResponseEntity.ok(new ApiResponse<>(true, message, packageDTO));
     }
 
 

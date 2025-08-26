@@ -1,5 +1,7 @@
 package com.qlc.modules.packet.event;
 
+import com.qlc.general.enums.NotificationFlag;
+import com.qlc.general.enums.NotificationType;
 import com.qlc.general.enums.PackageEvent;
 import com.qlc.infrastructure.service.FirebaseNotificationService;
 import com.qlc.modules.packet.model.PackageEntity;
@@ -34,13 +36,16 @@ public class PackageEventNotificationListener {
                 "trackingNumber", pkg.getTrackingNumber(),
                 "event", eventType.name(),
                 "description", history.getDescription(),
-                "metadata", history.getMetadata()
+                "metadata", history.getMetadata(),
+                "flag", NotificationFlag.PACKAGE_HISTORY.name(),
+                "notification_type", NotificationType.PACKAGE_HISTORY.name()
+
         );
 
         String message = PackageEventMessage.fromEvent(eventType)
                 .map(PackageEventMessage::resolveMessage)
                 .orElse(getMessage("package_status_updated"));
 
-        notificationService.sendEventNotification(payload, eventType.name(), message, event.getFcmToken());
+        notificationService.sendNotification(payload, eventType.name(), message, event.getFcmToken());
     }
 }

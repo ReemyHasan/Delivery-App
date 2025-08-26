@@ -12,12 +12,12 @@ import com.google.firebase.messaging.Notification;
 @Service
 public class FirebaseNotificationService {
 
-    public void sendEventNotification(Map<String, String> payload,String title, String message, String fcmToken) {
+    public void sendNotification(Map<String, String> payload,String title, String message, String fcmToken) {
 
         try {
             Message msg = Message.builder()
                     .putAllData(payload)
-                    .setToken(fcmToken) // device FCM token
+                    .setToken(fcmToken)
                     .setNotification(Notification.builder()
                             .setTitle(title)
                             .setBody(message)

@@ -30,6 +30,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
+import java.util.Map;
+
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Slf4j
@@ -62,7 +64,7 @@ public class PackageService {
 
 
     @Transactional
-    public PackageDTO createPackage(CreatePackageRequest request, String token) throws BadRequestException {
+    public Map<String, Long> createPackage(CreatePackageRequest request, String token) throws BadRequestException {
         // 1- validate sender and receiver
         String senderMobileNumber = jwtService.extractPhoneNumber(token, UserType.CLIENT);
         Long senderID = jwtService.extractID(token, UserType.CLIENT);
@@ -83,7 +85,7 @@ public class PackageService {
 
         otpService.sendOtp(request.getSenderMobile(),sender.getId(), UserType.CLIENT,sender.getDeviceFingerprint(), OtpType.PACKAGE_CONFIRMATION, pkg.getId(), "");
 
-        return packageMapper.toDto(pkg);
+        return Map.of("id", pkg.getId());
     }
 
 
@@ -146,6 +148,20 @@ public class PackageService {
         }
         verifyOtpAndActivate(client, request.getCode(), client.getDeviceFingerprint(),pkg);
 
+    }
+
+    public PackageDTO viewPackage(String token, Long packageId) throws BadRequestException {
+        Long clientId = jwtService.extractID(token, UserType.CLIENT);
+
+        PackageEntity pkg = packageRepository.findById(packageId)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
+
+        // Ownership validation
+        if (!pkg.getSender().getId().equals(clientId) && !pkg.getReceiverId().equals(clientId) ) {
+            throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
+        }
+
+        return packageMapper.toDto(pkg);
     }
 
     @Transactional

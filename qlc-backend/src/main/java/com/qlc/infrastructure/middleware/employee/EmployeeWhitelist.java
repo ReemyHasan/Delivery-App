@@ -13,7 +13,7 @@ public class EmployeeWhitelist {
             RouteConstants.CLientAuth.VERIFY_OTP,
             RouteConstants.EmployeeAuth.RESEND_VERIFY_OTP,
             RouteConstants.StaticData.ROOT,
-
+            RouteConstants.Payment.ROOT,
             "/media"
     );
 

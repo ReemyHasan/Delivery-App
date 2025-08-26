@@ -14,6 +14,7 @@ public class AuthWhitelist {
             RouteConstants.CLientAuth.RESEND_VERIFY_OTP,
             RouteConstants.StaticData.ROOT,
             RouteConstants.StaticData.ONBOARDING,
+            RouteConstants.Payment.ROOT,
 
             "/media"
     );
