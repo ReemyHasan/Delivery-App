@@ -22,6 +22,8 @@ public class RouteConstants {
 
         public static final String UPDATE_PROFILE = ROOT + "/update-profile";
         public static final String GET_PROFILE = ROOT + "/my-profile";
+        public static final String NOTIFICATION_PAGE = ROOT + "/my-notification-summary";
+        public static final String NOTIFICATION_DETAILS = ROOT + "/my-notification/{group}";
 
         public static final String DELETE_ACCOUNT = ROOT + "/delete-account";
         public static final String UPDATE_PROFILE_IMAGE = ROOT + "/update-profile-image";

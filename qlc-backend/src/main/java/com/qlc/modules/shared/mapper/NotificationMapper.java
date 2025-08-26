@@ -10,7 +10,7 @@ public class NotificationMapper {
                 entity.getTitle(),
                 entity.getMessage(),
                 entity.getNotificationType(),
-                entity.isRead(),
+//                entity.isRead(),
                 entity.getCreatedAt()
         );
     }

@@ -1,5 +1,6 @@
 package com.qlc.modules.client.service;
 
+import com.qlc.general.enums.UserType;
 import com.qlc.infrastructure.service.MediaService;
 import com.qlc.modules.client.event.CompleteProfileEvent;
 import com.qlc.modules.packet.event.PackageEventRecordedEvent;
@@ -14,14 +15,19 @@ import com.qlc.modules.client.repository.ClientRepository;
 import com.qlc.general.enums.Gender;
 import com.qlc.general.enums.Language;
 import com.qlc.modules.client.model.ProfileReviewStatus;
+import com.qlc.modules.shared.dto.response.GroupedNotificationsDto;
+import com.qlc.modules.shared.dto.response.NotificationDto;
 import com.qlc.modules.shared.model.City;
 import com.qlc.modules.shared.model.Governorate;
+import com.qlc.modules.shared.service.NotificationService;
 import com.qlc.modules.shared.service.ResourcesService;
 import com.qlc.general.utils.ReferenceResolver;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -42,6 +48,7 @@ public class ClientDetailsService implements UserDetailsService {
     private final MediaService mediaService;
     private final ResourcesService resourcesService;
     private final ApplicationEventPublisher eventPublisher;
+    private final NotificationService notificationService;
 
 
     @Override
@@ -115,7 +122,13 @@ public class ClientDetailsService implements UserDetailsService {
     public ClientDTO getMyProfile(Client client){
         return clientMapper.toDto(client);
     }
+    public GroupedNotificationsDto getMyNotificationSummary(Client client){
+        return notificationService.getGroupedNotifications(client.getId(), UserType.CLIENT.name());
+    }
 
+    public Page<NotificationDto> getNotificationGroup(Client client, String group, Pageable pageable){
+        return notificationService.getNotificationsByGroup(client.getId(), UserType.CLIENT.name(), group, pageable);
+    }
 
     public void setPreferredLanguage(ChangeLanguageRequest request, Client client) {
 

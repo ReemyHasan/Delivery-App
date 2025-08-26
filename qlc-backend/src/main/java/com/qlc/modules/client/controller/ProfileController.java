@@ -1,5 +1,6 @@
 package com.qlc.modules.client.controller;
 
+import com.qlc.general.utils.PaginatedResponse;
 import com.qlc.modules.shared.dto.request.ChangeLanguageRequest;
 import com.qlc.modules.client.dto.request.CompleteProfileRequest;
 import com.qlc.modules.shared.dto.request.ProfileImageRequest;
@@ -8,6 +9,8 @@ import com.qlc.modules.client.dto.response.ClientDTO;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.client.service.ClientDetailsService;
 import com.qlc.general.constants.RouteConstants;
+import com.qlc.modules.shared.dto.response.GroupedNotificationsDto;
+import com.qlc.modules.shared.dto.response.NotificationDto;
 import com.qlc.modules.shared.dto.response.ProfileImageDTO;
 import com.qlc.general.response.ApiResponse;
 import jakarta.validation.ConstraintViolation;
@@ -18,6 +21,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -27,6 +33,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Set;
 
+import static com.qlc.general.constants.Constants.DEFAULT_PAGE_SIZE;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Slf4j
@@ -46,6 +53,32 @@ public class ProfileController {
 
         ClientDTO clientDTO = clientDetailsService.getMyProfile(client);
         return ResponseEntity.ok(new ApiResponse<>(true, "", clientDTO));
+    }
+
+    @GetMapping(value = RouteConstants.CLientAuth.NOTIFICATION_PAGE)
+    public ResponseEntity<ApiResponse<GroupedNotificationsDto>> getMyNotificationSummary(
+            @AuthenticationPrincipal Client client){
+
+        GroupedNotificationsDto groupedNotificationsDto = clientDetailsService.getMyNotificationSummary(client);
+        return ResponseEntity.ok(new ApiResponse<>(true, "", groupedNotificationsDto));
+    }
+
+    @GetMapping(value = RouteConstants.CLientAuth.NOTIFICATION_DETAILS)
+    public ResponseEntity<ApiResponse<PaginatedResponse<NotificationDto>>> getNotificationGroup(
+            @AuthenticationPrincipal Client client,
+            @RequestParam(defaultValue = "0") int page,
+            @PathVariable String group){
+        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE);
+        Page<NotificationDto> responsePage = clientDetailsService.getNotificationGroup(client, group, pageable);
+
+        PaginatedResponse<NotificationDto> paginatedResponse = new PaginatedResponse<>(
+                responsePage.getContent(),
+                responsePage.getNumber(),
+                responsePage.getSize(),
+                responsePage.getTotalElements(),
+                responsePage.getTotalPages()
+        );
+        return ResponseEntity.ok(new ApiResponse<>(true, "", paginatedResponse));
     }
 
     @PostMapping(value = RouteConstants.CLientAuth.UPDATE_PROFILE)
