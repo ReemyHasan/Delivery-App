@@ -48,6 +48,9 @@ public class CreatePackageRequest extends BasePackageRequest {
     private Long destinationWarehouseId;
 
 
+    @NotNull(message = "{field.not_blank}")
+    @NotBlank(message = "{field.not_blank}")
+    private String receiverFullName;
 
     private String senderAddress;
 

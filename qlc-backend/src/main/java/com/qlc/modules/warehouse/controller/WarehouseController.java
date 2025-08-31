@@ -23,7 +23,7 @@ public class WarehouseController {
 
     private final WarehouseService warehouseService;
 
-    @GetMapping(RouteConstants.ClientWarehouse.WAREHOUSES)
+    @PostMapping(RouteConstants.ClientWarehouse.WAREHOUSES)
     public ResponseEntity<ApiResponse<List<WarehouseClientDTO>>> clientWarehouses(
             @Valid @RequestBody(required = true) FilterWarehousesList request,
             @RequestHeader("Authorization") String authHeader){
@@ -39,7 +39,7 @@ public class WarehouseController {
 
 
 
-    @GetMapping(RouteConstants.EmployeeWarehouse.WAREHOUSES)
+    @PostMapping(RouteConstants.EmployeeWarehouse.WAREHOUSES)
     public ResponseEntity<ApiResponse<List<WarehouseEmployeeDTO>>> employeeWarehouses(
             @Valid @RequestBody(required = true) FilterWarehousesList request,
             @RequestHeader("Authorization") String authHeader){

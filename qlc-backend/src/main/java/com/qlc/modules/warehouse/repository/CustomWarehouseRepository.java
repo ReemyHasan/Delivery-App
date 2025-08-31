@@ -42,6 +42,8 @@ public class CustomWarehouseRepository {
                 root.get("code"),
                 root.get("latitude"),
                 root.get("longitude"),
+                root.get("address"),
+
                 cb.construct(GovernorateDTO.class,
                         governorate.get("id"),
 

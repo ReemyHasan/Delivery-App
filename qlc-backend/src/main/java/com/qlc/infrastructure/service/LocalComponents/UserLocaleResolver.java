@@ -22,40 +22,70 @@ import java.util.Locale;
 public class UserLocaleResolver extends AcceptHeaderLocaleResolver {
 
     private static final Locale DEFAULT_LOCALE = Locale.ENGLISH;
-    private static final Duration saved_duration = Duration.ofDays(30);
+    private static final Duration CACHE_TTL = Duration.ofDays(30);
 
     @Autowired
     private RedisCacheService redisCacheService;
 
-    @Override
-    public Locale resolveLocale(@Nullable HttpServletRequest request) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+    private Locale resolveUserLocale(AuthUser user) {
+        String cacheKey = "user_lang:" + user.getId();
 
-        if (auth != null && auth.getPrincipal() instanceof AuthUser user) {
-            // You can cache this per user ID or token
-            String cacheKey = "user_lang:" + user.getId();
+        Language effectiveLang = redisCacheService.get(cacheKey, new TypeReference<Language>() {});
 
-            Language lang = redisCacheService.get(cacheKey,  new TypeReference<Language>() {});
-            if (lang == null && user instanceof Client client) {
-                lang = client.getPreferredLanguage(); // use DB-stored language
-                if (lang != null) redisCacheService.put(cacheKey, lang, saved_duration); // cache it
-            }
-
-            if (lang != null) {
-                return Locale.forLanguageTag(lang.name().toLowerCase());
+        // if no cache and user is Client → take from user profile
+        if (effectiveLang == null && user instanceof Client client) {
+            effectiveLang = client.getPreferredLanguage();
+            if (effectiveLang != null) {
+                redisCacheService.put(cacheKey, effectiveLang, CACHE_TTL);
             }
         }
 
-        // fallback to Accept-Language header
+        if (user instanceof Client client && effectiveLang != null) {
+            Language preferred = client.getPreferredLanguage();
+            if (preferred != null && !preferred.equals(effectiveLang)) {
+                redisCacheService.put(cacheKey, preferred, CACHE_TTL);
+                effectiveLang = preferred;
+            }
+        }
+
+        return effectiveLang != null
+                ? Locale.forLanguageTag(effectiveLang.name().toLowerCase())
+                : DEFAULT_LOCALE;
+    }
+
+    private Locale resolveFromHeader(@Nullable HttpServletRequest request) {
+        if (request == null) {
+            return null;
+        }
+
+        String headerLang = request.getHeader(HttpHeaders.ACCEPT_LANGUAGE);
+        if (headerLang == null || headerLang.isBlank()) {
+            return null;
+        }
         List<Locale> supportedLocales = List.of(
                 Locale.ENGLISH,
                 Locale.forLanguageTag(Language.AR.name()),
                 Locale.forLanguageTag(Language.DE.name())
         );
 
-        String headerLang = request != null ? request.getHeader(HttpHeaders.ACCEPT_LANGUAGE) : null;
-        return (headerLang == null || headerLang.isBlank())
-                ? DEFAULT_LOCALE
-                : Locale.lookup(Locale.LanguageRange.parse(headerLang), supportedLocales);
+        return Locale.lookup(Locale.LanguageRange.parse(headerLang), supportedLocales);
+
+    }
+
+    @Override
+    public Locale resolveLocale(@Nullable HttpServletRequest request) {
+
+        Locale headerLocale = resolveFromHeader(request);
+        if (headerLocale != null) {
+            return headerLocale;
+        }
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.getPrincipal() instanceof AuthUser user) {
+            return resolveUserLocale(user);
+        }
+
+        return DEFAULT_LOCALE;
+
+
     }
 }

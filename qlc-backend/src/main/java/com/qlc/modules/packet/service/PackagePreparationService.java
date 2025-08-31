@@ -20,6 +20,8 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.qlc.general.utils.PublicFunctions.toDouble;
+
 @Service
 @RequiredArgsConstructor
 public class PackagePreparationService {
@@ -162,15 +164,16 @@ public class PackagePreparationService {
 
     private double calculatePackageSize(PackageDimensionAware request) {
         Map<String, Double> params = new HashMap<>();
-        params.put("height", Double.valueOf(request.getHeight()));
-        params.put("width", Double.valueOf(request.getWidth()));
-        params.put("length", Double.valueOf(request.getLength()));
-        params.put("radius", Double.valueOf(request.getRadius()));
+        params.put("height", toDouble(request.getHeight()));
+        params.put("width", toDouble(request.getWidth()));
+        params.put("length", toDouble(request.getLength()));
+        params.put("radius", toDouble(request.getRadius()));
 
         ShapeParams shapeParams = new ShapeParams(params);
         PackageShape shape = PackageShape.valueOf(request.getPackageShape());
         return shape.calculateSize(shapeParams);
     }
+
 
     private double calculateDistance(String deliveryType, double pickupLat, double pickupLon, Warehouse originWarehouse,
                                      Warehouse destinationWarehouse,double destLat,double destLon) {

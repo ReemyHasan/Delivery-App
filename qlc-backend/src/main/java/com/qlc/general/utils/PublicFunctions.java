@@ -52,4 +52,12 @@ public class PublicFunctions {
             throw new BadRequestException(getMessage("missing_or_empty_required_headers"));
         }
     }
+
+    public static Double toDouble(Float value) {
+        return value == null ? 0.0 : value.doubleValue(); // or throw exception if required
+    }
+
+    public static Float safeFloat(Float value) {
+        return value == null ? 0.0f : value;
+    }
 }

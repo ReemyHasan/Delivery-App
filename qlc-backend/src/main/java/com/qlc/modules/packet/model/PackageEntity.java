@@ -86,6 +86,8 @@ public class PackageEntity {
     private Client sender;
 
     private String senderMobile;
+    private String senderFullName;
+
     private String senderNationalId;
     private Boolean senderVerified;
 
@@ -95,6 +97,8 @@ public class PackageEntity {
 
     private Long receiverId;
     private String receiverMobile;
+    private String receiverFullName;
+
     private String receiverNationalId;
 
     @ManyToOne

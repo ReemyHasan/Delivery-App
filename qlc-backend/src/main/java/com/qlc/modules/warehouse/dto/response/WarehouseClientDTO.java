@@ -18,8 +18,9 @@ public class WarehouseClientDTO {
     private final String code;
     private final double latitude;
     private final double longitude;
-    private final GovernorateDTO governorate;
     private String address;
+
+    private final GovernorateDTO governorate;
     private final CityDTO city;
 
 

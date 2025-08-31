@@ -14,6 +14,8 @@ import com.qlc.modules.warehouse.model.Warehouse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import static com.qlc.general.utils.PublicFunctions.safeFloat;
+
 @Component
 @RequiredArgsConstructor
 public class PackageFactory {
@@ -35,11 +37,11 @@ public class PackageFactory {
                 .deliveryType(DeliveryType.valueOf(request.getDeliveryType()))
                 .transportMode(TransportMode.valueOf(request.getTransportMode()))
                 .packageShape(PackageShape.valueOf(request.getPackageShape()))
-                .height(request.getHeight())
-                .width(request.getWidth())
-                .length(request.getLength())
-                .radius(request.getRadius())
-                .weight(request.getWeight())
+                .height(safeFloat(request.getHeight()))
+                .width(safeFloat(request.getWidth()))
+                .length(safeFloat(request.getLength()))
+                .radius(safeFloat(request.getRadius()))
+                .weight(safeFloat(request.getWeight()))
                 .size(context.getSize())
                 .extraDistance(context.getDistance())
 
@@ -52,8 +54,10 @@ public class PackageFactory {
                 .destinationWarehouse(referenceResolver.resolve(Warehouse.class, request.getDestinationWarehouseId()))
 
                 .senderMobile(request.getSenderMobile())
+                .senderFullName(sender.getFullName())
                 .senderNationalId(sender.getNationalId())
                 .receiverMobile(request.getReceiverMobile())
+                .receiverFullName(request.getReceiverFullName())
                 .lastDestinationLatitude(context.getDestLat())
                 .lastDestinationLongitude(context.getDestLon())
                 .pickupLatitude(context.getPickupLat())
@@ -95,11 +99,11 @@ public class PackageFactory {
         pkg.setPickupLongitude(context.getPickupLon());
         pkg.setLastDestinationLatitude(context.getDestLat());
         pkg.setLastDestinationLongitude(context.getDestLon());
-        pkg.setHeight(request.getHeight());
-        pkg.setWidth(request.getWidth());
-        pkg.setLength(request.getLength());
-        pkg.setRadius(request.getRadius());
-        pkg.setWeight(request.getWeight());
+        pkg.setHeight(safeFloat(request.getHeight()));
+        pkg.setWidth(safeFloat(request.getWidth()));
+        pkg.setLength(safeFloat(request.getLength()));
+        pkg.setRadius(safeFloat(request.getRadius()));
+        pkg.setWeight(safeFloat(request.getWeight()));
         pkg.setSize(context.getSize());
         pkg.setEstimatedFee(context.getBill().getTotal());
         pkg.setBaseFee(context.getBill().getBaseFee());
@@ -123,6 +127,7 @@ public class PackageFactory {
         pkg.setDestinationWarehouse(referenceResolver.resolve(Warehouse.class, request.getDestinationWarehouseId()));
         pkg.setPaymentMethod(referenceResolver.resolve(PaymentMethod.class, request.getPaymentMethodId()));
         pkg.setReceiverId((receiver != null) ? receiver.getId() : null);
+        pkg.setReceiverFullName(request.getReceiverFullName());
         pkg.setSenderAddress(request.getSenderAddress());
         pkg.setReceiverAddress(request.getReceiverAddress());
 
@@ -139,11 +144,11 @@ public class PackageFactory {
     ) {
 
 
-        pkg.setHeight(request.getHeight());
-        pkg.setWidth(request.getWidth());
-        pkg.setLength(request.getLength());
-        pkg.setRadius(request.getRadius());
-        pkg.setWeight(request.getWeight());
+        pkg.setHeight(safeFloat(request.getHeight()));
+        pkg.setWidth(safeFloat(request.getWidth()));
+        pkg.setLength(safeFloat(request.getLength()));
+        pkg.setRadius(safeFloat(request.getRadius()));
+        pkg.setWeight(safeFloat(request.getWeight()));
         pkg.setSize(context.getSize());
         pkg.setEstimatedFee(context.getBill().getTotal());
         pkg.setBaseFee(context.getBill().getBaseFee());

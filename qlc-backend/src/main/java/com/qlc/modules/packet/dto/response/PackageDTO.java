@@ -50,9 +50,12 @@ public class PackageDTO {
     private String receiverAddress;
 
     private String senderMobile;
+    private String senderFullName;
+
     private String senderNationalId;
     private String receiverMobile;
 //    private Long receiverId;
+    private String receiverFullName;
 
     private double lastDestinationLatitude;
     private double lastDestinationLongitude;

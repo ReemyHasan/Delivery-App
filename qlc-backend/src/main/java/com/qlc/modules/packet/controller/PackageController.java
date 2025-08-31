@@ -97,7 +97,7 @@ public class PackageController {
         return ResponseEntity.ok(new ApiResponse<>(false, getMessage("error_try_later"), null));
     }
 
-    @GetMapping(RouteConstants.ClientPackage.SENT_PACKAGES)
+    @PostMapping(RouteConstants.ClientPackage.SENT_PACKAGES)
     public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> sentPackages(
             @RequestBody(required = false) FilterPackagesList request,
             @RequestParam(defaultValue = "0") int page,
@@ -127,7 +127,7 @@ public class PackageController {
     }
 
 
-    @GetMapping(RouteConstants.ClientPackage.RECEIVED_PACKAGES)
+    @PostMapping(RouteConstants.ClientPackage.RECEIVED_PACKAGES)
     public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> receivePackages(
             @RequestBody(required = false) FilterPackagesList request,
             @RequestParam(defaultValue = "0") int page,
@@ -158,7 +158,7 @@ public class PackageController {
 
 
 
-    @GetMapping(RouteConstants.ClientPackage.ALL_PACKAGES)
+    @PostMapping(RouteConstants.ClientPackage.ALL_PACKAGES)
     public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> myPackages(
             @RequestBody(required = false) FilterPackagesList request,
             @RequestParam(defaultValue = "0") int page,

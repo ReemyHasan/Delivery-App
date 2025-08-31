@@ -32,6 +32,8 @@ public class PackageMapper {
                 .paymentStatus(entity.getPaymentStatus().name())
                 .locationStatus(entity.getLocationStatus().name())
                 .transportMode(entity.getTransportMode().name())
+                .receiverFullName(entity.getReceiverFullName())
+                .senderFullName(entity.getSenderFullName())
                 .deliveryType(entity.getDeliveryType().name())
                 .packageShape(entity.getPackageShape().name())
                 .height(entity.getHeight())
