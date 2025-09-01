@@ -97,6 +97,7 @@ public class RouteConstants {
     public static class EmployeePackage {
         public static final String ROOT = API + "/employee/packages";
         public static final String APPROVE_PACKAGE = ROOT + "/{packageId}/approve";
+        public static final String UPDATE_PACKAGE = ROOT + "/{packageId}/update";
 
     }
 }

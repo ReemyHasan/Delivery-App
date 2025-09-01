@@ -108,7 +108,7 @@ public class AuthService {
 
 //        String token = jwtService.generateToken(client, false);
 
-        otpService.sendOtp(request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.REGISTRATION, "");
+        otpService.sendOtp(request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.REGISTRATION, getMessage("otp.sent"));
         ClientDTO clientDTO = clientMapper.toDto(client);
 
         return new AuthResponse(null, clientDTO);
@@ -225,7 +225,7 @@ public class AuthService {
             failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"));
 
         }
-        otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, otpType, "");
+        otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, otpType, getMessage("otp.sent"));
     }
 
     public String extractUsername(String token, UserType type) {

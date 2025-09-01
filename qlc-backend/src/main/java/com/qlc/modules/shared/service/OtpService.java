@@ -88,7 +88,7 @@ public class OtpService {
         otpRepository.save(otp);
         smsService.sendOtp(phone, code); // your custom SMS sender
 
-        failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST);
+        failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("otp.sent"));
 
     }
 
@@ -126,6 +126,7 @@ public class OtpService {
 
         if (optionalOtp.isEmpty()) {
             failOtpAttempt(fingerprint, "otp_not_found_or_expired");
+            return;
         }
 
         Otp otp = optionalOtp.orElseThrow(() -> new CustomException("otp_not_found_or_expired"));
@@ -133,11 +134,12 @@ public class OtpService {
 
         if (otp.getExpiresAt().isBefore(LocalDateTime.now())) {
             failOtpAttempt(fingerprint , "otp_expired");
-
+            return;
         }
 
         if (!otp.getCode().equals(code)) {
             failOtpAttempt(fingerprint  , "invalid_otp" );
+            return;
         }
 
         otp.setUsed(true);

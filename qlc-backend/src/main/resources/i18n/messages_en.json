@@ -5,6 +5,7 @@
   "user.not_verified": "Your account is not verified.",
   "forbidden": "Forbidden",
   "register.success": "You're almost there! We’ve sent an OTP to your phone to verify your account.",
+  "otp.sent": "We’ve sent an OTP to your phone.",
   "otp.verified_success": "OTP verified successfully.",
   "login.success": "Login successful.",
   "logout.success": "Logout successful.",

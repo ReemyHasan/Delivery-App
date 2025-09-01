@@ -184,7 +184,7 @@ public class EmployeeAuthService {
             failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"));
 
         }
-        otpService.sendOtp(employee.getPhoneNumber(), employee.getId(), UserType.EMPLOYEE, fingerprint, otpType, "");
+        otpService.sendOtp(employee.getPhoneNumber(), employee.getId(), UserType.EMPLOYEE, fingerprint, otpType, getMessage("otp.sent"));
     }
 
     public String extractUsername(String token, UserType type) {

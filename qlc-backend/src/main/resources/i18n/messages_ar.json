@@ -4,6 +4,8 @@
   "unauthorized": "دخول غير مصرح به.",
   "user.not_verified": "حسابك غير مُفعل.",
   "register.success": "أنت على وشك الانتهاء! لقد أرسلنا رمز التحقق (OTP) إلى هاتفك لتأكيد حسابك.",
+  "otp.sent": "You're almost there! We’ve sent an OTP to your phone to verify your account.",
+
   "otp.verified_success": "تم التحقق من رمز OTP بنجاح.",
   "login.success": "تم تسجيل الدخول بنجاح.",
   "logout.success": "تم تسجيل الخروج بنجاح.",

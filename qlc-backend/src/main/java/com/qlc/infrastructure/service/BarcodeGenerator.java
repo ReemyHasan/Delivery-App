@@ -47,7 +47,7 @@ public class BarcodeGenerator {
         } else {
             // ✅ Default: generate PNG (bitmap)
 
-            Color barcodeColor = new Color(63, 81, 121);
+            Color barcodeColor = new Color(42, 92, 170);
             Color backgroundColor = Color.WHITE;
 
             BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
