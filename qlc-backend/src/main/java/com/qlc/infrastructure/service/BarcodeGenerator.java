@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.ImageIO;
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -26,7 +27,7 @@ public class BarcodeGenerator {
 
 
 
-    private static final String DEFAULT_IMAGE_FORMAT = ".svg";
+    private static final String DEFAULT_IMAGE_FORMAT = ".png";
     private final MediaService mediaService;
 
     public static byte[] generateBarcode(String text) throws IOException, WriterException {
@@ -45,10 +46,14 @@ public class BarcodeGenerator {
             return svg.getBytes(StandardCharsets.UTF_8);
         } else {
             // ✅ Default: generate PNG (bitmap)
+
+            Color barcodeColor = new Color(63, 81, 121);
+            Color backgroundColor = Color.WHITE;
+
             BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
             for (int x = 0; x < width; x++) {
                 for (int y = 0; y < height; y++) {
-                    image.setRGB(x, y, bitMatrix.get(x, y) ? 0 : 0xFFFFFF);
+                    image.setRGB(x, y, bitMatrix.get(x, y) ? barcodeColor.getRGB() : backgroundColor.getRGB());
                 }
             }
             ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
