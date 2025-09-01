@@ -114,28 +114,29 @@ public class EmployeeAuthService {
 
     public EmployeeAuthResponse login(EmployeeLoginRequest request, String fingerprint) throws BadRequestException {
 
+        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT, fingerprint);
+
+
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(request.getPhoneNumber(), request.getPassword())
+            );
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            failureHandlerService.resetFailures(fingerprint);
+        } catch (Exception ex) {
+            failureHandlerService.handleFailure(fingerprint, FailureContext.LOGIN, false);
+            throw ex;
+        }
+
+        // Fetch client once authentication succeeded
         Employee employee = employeeRepository.findByPhoneNumberAndDeletedAtIsNull(request.getPhoneNumber())
                 .orElseThrow(() -> new UsernameNotFoundException(getMessage("employee.not_found")));
 
-
-        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,fingerprint);
         blockService.checkBlocked(BlockedScope.NATIONAL_ID, employee.getNationalId());
-        try {
-            Authentication authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(employee.getUsername(), request.getPassword())
-            );
-
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-
-        } catch (BadCredentialsException ex) {
-            failureHandlerService.handleFailure(fingerprint, FailureContext.LOGIN, "");
-        }
-
-        failureHandlerService.resetFailures(fingerprint);
 
         // check if device has changed
         String cachedDeviceId = redisCacheService.get("employee:currentDevice:" + employee.getId(), new TypeReference<String>() {});
-        if (cachedDeviceId == null || !cachedDeviceId.equals(fingerprint)) {
+        if (cachedDeviceId != null && !cachedDeviceId.equals(fingerprint)) {
             employee.setTempDeviceFingerprint(fingerprint);
             employeeRepository.save(employee);
 

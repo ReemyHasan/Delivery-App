@@ -155,24 +155,25 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest request, String fingerprint) throws BadRequestException {
 
+        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT, fingerprint);
+
+
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(request.getPhoneNumber(), request.getPassword())
+            );
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            failureHandlerService.resetFailures(fingerprint);
+        } catch (Exception ex) {
+            failureHandlerService.handleFailure(fingerprint, FailureContext.LOGIN, false);
+            throw ex;
+        }
+
+        // Fetch client once authentication succeeded
         Client client = clientRepository.findByPhoneNumberAndDeletedAtIsNull(request.getPhoneNumber())
                 .orElseThrow(() -> new UsernameNotFoundException(getMessage("client.not_found")));
 
-
-        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,fingerprint);
         blockService.checkBlocked(BlockedScope.NATIONAL_ID, client.getNationalId());
-        try {
-            Authentication authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(client.getUsername(), request.getPassword())
-            );
-
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-
-        } catch (BadCredentialsException ex) {
-            failureHandlerService.handleFailure(fingerprint, FailureContext.LOGIN, "");
-        }
-
-        failureHandlerService.resetFailures(fingerprint);
 
         // check if device has changed
         String cachedDeviceId = redisCacheService.get("client:currentDevice:" + client.getId(), new TypeReference<String>() {});
