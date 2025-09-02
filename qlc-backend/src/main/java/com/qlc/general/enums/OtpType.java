@@ -1,7 +1,9 @@
 package com.qlc.general.enums;
 
 public enum  OtpType {
-    REGISTRATION, LOGIN,
+    REGISTRATION,
+    PHONE_NUMBER_UPDATE,
+    LOGIN,
     PASSWORD_RESET,
     PACKAGE_CONFIRMATION,
 }

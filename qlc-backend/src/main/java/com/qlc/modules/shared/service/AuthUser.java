@@ -11,6 +11,7 @@ public interface AuthUser extends UserDetails {
     String getCurrentStatus();
     LocalDateTime getDeletedStatus();
     Boolean getCompleteProfile();
+    Boolean getPhoneVerified();
 
     String getUserDeviceFingerPrint();
 }

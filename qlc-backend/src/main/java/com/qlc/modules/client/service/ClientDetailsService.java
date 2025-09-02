@@ -3,7 +3,6 @@ package com.qlc.modules.client.service;
 import com.qlc.general.enums.UserType;
 import com.qlc.infrastructure.service.MediaService;
 import com.qlc.modules.client.event.CompleteProfileEvent;
-import com.qlc.modules.packet.event.PackageEventRecordedEvent;
 import com.qlc.modules.shared.dto.request.ChangeLanguageRequest;
 import com.qlc.modules.client.dto.request.CompleteProfileRequest;
 import com.qlc.modules.shared.dto.request.ProfileImageRequest;
@@ -80,14 +79,25 @@ public class ClientDetailsService implements UserDetailsService {
     }
 
     @Transactional
-    public ClientDTO updateProfile(UpdateProfileRequest request, Client client) throws BadRequestException {
+    public ClientDTO updateProfile(UpdateProfileRequest request, Client client) {
 
-        if (request.getPhoneNumber() != null) {
-            client.setPhoneNumber(request.getPhoneNumber());
+
+        if (request.getFull_name() != null) {
+            client.setFullName(request.getFull_name());
+        }
+
+        if (request.getGender() != null) {
+            client.setGender(Gender.valueOf(request.getGender()));
+        }
+
+
+        if (request.getBirth_date() != null) {
+            client.setBirthDate(request.getBirth_date());
         }
 
         if (request.getEmail() != null) {
             client.setEmail(request.getEmail());
+
         }
 
         if (request.getGovernorateId() != null) {

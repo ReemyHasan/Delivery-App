@@ -77,6 +77,7 @@ public class Client implements AuthUser {
 
 
     private Boolean isComplete = false;
+    private Boolean isPhoneNumberVerified = false;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "profile_review_status")
@@ -138,5 +139,10 @@ public class Client implements AuthUser {
 
     @Override
     public Boolean getCompleteProfile() { return this.getIsComplete(); }
+
+    @Override
+    public Boolean getPhoneVerified() {
+        return this.getIsPhoneNumberVerified();
+    }
 
 }

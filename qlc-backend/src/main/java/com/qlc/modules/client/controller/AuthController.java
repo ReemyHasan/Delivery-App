@@ -67,8 +67,6 @@ public class AuthController {
 
         Client user = authService.getUserByUsername(username);
 
-        System.out.println("user "+ user.getAuthorities());
-
         String fingerprint = generateFingerprint(deviceId, osVersion, screenSize, user.getPhoneNumber());
 
         AuthResponse response = authService.verifyOtp(user, request.getCode(), OtpType.valueOf(request.getType()),fingerprint);

@@ -5,10 +5,12 @@ import com.qlc.general.constants.Constants;
 import com.qlc.general.enums.BlockedScope;
 import com.qlc.general.enums.OtpType;
 import com.qlc.general.enums.UserType;
+import com.qlc.general.exception.DeviceChangedException;
 import com.qlc.infrastructure.service.JwtService;
 import com.qlc.infrastructure.service.RedisCacheService;
 import com.qlc.infrastructure.service.TokenBlacklistService;
 import com.qlc.modules.client.model.Client;
+import com.qlc.modules.client.model.ClientStatus;
 import com.qlc.modules.employee.dto.request.EmployeeLoginRequest;
 import com.qlc.modules.employee.dto.response.EmployeeAuthResponse;
 import com.qlc.modules.employee.dto.response.EmployeeDTO;
@@ -85,11 +87,11 @@ public class EmployeeAuthService {
 
         if (employee.getStatus().equals(EmployeeStatus.ACTIVE) && otpType.equals(OtpType.REGISTRATION)){
 
-            failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"));
+            failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"), true);
 
         }
 
-        verifyOtpAndActivate(employee, code, fingerprint);
+        verifyOtpAndActivate(employee, code, fingerprint,otpType);
 
         String token = jwtService.generateToken(employee, false);
 
@@ -98,13 +100,15 @@ public class EmployeeAuthService {
     }
 
     @Transactional
-    protected void verifyOtpAndActivate(Employee employee, String code, String fingerprint) throws BadRequestException {
-        otpService.verifyOtp(employee.getPhoneNumber(), code, fingerprint);
+    protected void verifyOtpAndActivate(Employee employee, String code, String fingerprint, OtpType otpType) throws BadRequestException {
+        otpService.verifyOtp(employee.getPhoneNumber(), code, fingerprint, otpType);
 
         if(employee.getStatus().equals(EmployeeStatus.PENDING)) {
             employee.setStatus(EmployeeStatus.ACTIVE);
         }
         employee.setDeviceFingerprint(fingerprint);
+        employee.setIsPhoneNumberVerified(true);
+
         employee.setTempDeviceFingerprint(null);
         employeeRepository.save(employee);
         redisCacheService.put("employee:currentDevice:" + employee.getId(), fingerprint, Duration.ofDays(SAVED_DAYS_DEVICE_FINGERPRINT));
@@ -122,9 +126,8 @@ public class EmployeeAuthService {
                     new UsernamePasswordAuthenticationToken(request.getPhoneNumber(), request.getPassword())
             );
             SecurityContextHolder.getContext().setAuthentication(authentication);
-            failureHandlerService.resetFailures(fingerprint);
         } catch (Exception ex) {
-            failureHandlerService.handleFailure(fingerprint, FailureContext.LOGIN, false);
+            failureHandlerService.handleFailure(fingerprint, FailureContext.LOGIN,"", false);
             throw ex;
         }
 
@@ -140,13 +143,21 @@ public class EmployeeAuthService {
             employee.setTempDeviceFingerprint(fingerprint);
             employeeRepository.save(employee);
 
-            otpService.sendOtp(employee.getPhoneNumber(), employee.getId(), UserType.EMPLOYEE, fingerprint, OtpType.LOGIN, getMessage("new_device.otp_verification_required"));
-            throw new BadRequestException(getMessage("new_device.otp_verification_required"));
+            otpService.sendOtp(employee.getPhoneNumber(), employee.getId(), UserType.EMPLOYEE, fingerprint, OtpType.LOGIN, getMessage("new_device.otp_verification_required"), false);
+            throw new DeviceChangedException(getMessage("new_device.otp_verification_required"));
+
+        }
+
+        if (employee.getStatus().equals(EmployeeStatus.PENDING)){
+            otpService.sendOtp(request.getPhoneNumber(),employee.getId(), UserType.EMPLOYEE,fingerprint, OtpType.LOGIN, getMessage("otp.sent"), true);
+            return loginResponse(employee, null);
+
         }
 
         // save new device as current
         redisCacheService.put("employee:currentDevice:" + employee.getId(), fingerprint, Duration.ofDays(SAVED_DAYS_DEVICE_FINGERPRINT));
 
+        failureHandlerService.resetFailures(fingerprint);
 
         String token = jwtService.generateToken(employee, false);
 
@@ -181,10 +192,10 @@ public class EmployeeAuthService {
 
         if (employee.getStatus().equals(EmployeeStatus.ACTIVE) && otpType.equals(OtpType.REGISTRATION)){
 
-            failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"));
+            failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"), true);
 
         }
-        otpService.sendOtp(employee.getPhoneNumber(), employee.getId(), UserType.EMPLOYEE, fingerprint, otpType, getMessage("otp.sent"));
+        otpService.sendOtp(employee.getPhoneNumber(), employee.getId(), UserType.EMPLOYEE, fingerprint, otpType, getMessage("otp.sent"), false);
     }
 
     public String extractUsername(String token, UserType type) {

@@ -49,6 +49,14 @@ public class GlobalExceptionHandler {
     }
 
 
+    @ExceptionHandler(DeviceChangedException.class)
+    public ResponseEntity<ApiResponse<?>> handleDeviceChanged(DeviceChangedException ex) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("deviceChanged", true);
+
+        return ResponseEntity.status(HttpStatus.TEMPORARY_REDIRECT).body(new ApiResponse<>(false, ex.getMessage(), data));
+    }
+
 
 
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
@@ -183,7 +191,7 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ResponseEntity<ApiResponse<?>> handleUserBlockedException(Exception ex) {
 
-        return ResponseEntity.ok()
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiResponse.error(ex.getMessage()));
 
     }

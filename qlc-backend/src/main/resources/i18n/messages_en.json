@@ -132,5 +132,7 @@
 
   "success_operation": "Success Operation",
   "account_setup_successful_title" : "Account Setup successful!",
-  "account_setup_successful_message" : "Your account has been created! ✅"
+  "account_setup_successful_message" : "Your account has been created! ✅",
+
+  "verify_your_phone_number": "Please, verify your phone number!"
 }
