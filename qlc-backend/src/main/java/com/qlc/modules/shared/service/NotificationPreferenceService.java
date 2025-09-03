@@ -1,7 +1,9 @@
 package com.qlc.modules.shared.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.qlc.general.enums.NotificationType;
 import com.qlc.general.exception.CustomException;
+import com.qlc.infrastructure.service.RedisCacheService;
 import com.qlc.modules.client.dto.request.ToggleNotificationRequest;
 import com.qlc.modules.client.dto.response.NotificationPreferenceDTO;
 import com.qlc.modules.client.mapper.NotificationPreferenceMapper;
@@ -12,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +35,11 @@ public class NotificationPreferenceService {
             );
 
     @Autowired
+    private final RedisCacheService redisCacheService;
+    @Autowired
     private NotificationPreferenceRepository notificationPreferenceRepository;
+    private static final String Preferences_KEY_PREFIX = "notifications:preferences:";
+    private static final int SAVED_DATA_IN_MINUTES = 60;
 
     public void initializePreferences(Client client) {
         PREFERENCES_TYPES.forEach(notificationType -> {
@@ -43,7 +50,6 @@ public class NotificationPreferenceService {
                     .build();
             notificationPreferenceRepository.save(Preference);
         });
-
     }
 
     public boolean checkPreferences(Long clientId, NotificationType notificationType){
@@ -67,16 +73,24 @@ public class NotificationPreferenceService {
     }
 
     // to get all preferences for one user
-    public List<NotificationPreferenceDTO> getPreferences(Long ClientId) {
-        List<NotificationPreference> preferences = notificationPreferenceRepository.findByUserId(ClientId);
+    public List<NotificationPreferenceDTO> getPreferences(Long clientId) {
+        List<NotificationPreferenceDTO> preferencesDTO = redisCacheService.get(Preferences_KEY_PREFIX+clientId,new TypeReference<>() {
+        });
+        if (preferencesDTO != null) return preferencesDTO;
 
-        return preferences.stream()
+        List<NotificationPreference> preferences = notificationPreferenceRepository.findByUserId(clientId);
+
+        preferencesDTO = preferences.stream()
                     .map(NotificationPreferenceMapper::toDto)
                     .collect(Collectors.toList());
+
+        redisCacheService.put(Preferences_KEY_PREFIX+clientId, preferencesDTO, Duration.ofMinutes(SAVED_DATA_IN_MINUTES));
+        return preferencesDTO;
 
     }
 
     public NotificationPreferenceDTO togglePreference(ToggleNotificationRequest request) {
+        redisCacheService.evict(Preferences_KEY_PREFIX+request.getClientId());
         NotificationPreferenceDTO dto = NotificationPreferenceMapper.toDto(request);
         NotificationPreference preference = NotificationPreferenceMapper.toEntity(dto,request.getClientId());
         return  NotificationPreferenceMapper.toDto(notificationPreferenceRepository.save(preference));
