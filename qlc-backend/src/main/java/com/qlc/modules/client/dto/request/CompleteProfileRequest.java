@@ -13,6 +13,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 
+import static com.qlc.general.constants.Constants.MAX_NATIONAL_ID_FILE_SIZE_BYTES;
+
 
 @Data
 @NoArgsConstructor
@@ -41,11 +43,11 @@ public class CompleteProfileRequest {
     private LocalDate birth_date;
 
     @NotNull(message = "{field.not_blank}")
-    @FileConstraint
+    @FileConstraint(maxSize = MAX_NATIONAL_ID_FILE_SIZE_BYTES)
     private MultipartFile front_view_national_id_image;
 
     @NotNull(message = "{field.not_blank}")
-    @FileConstraint
+    @FileConstraint(maxSize = MAX_NATIONAL_ID_FILE_SIZE_BYTES)
     private MultipartFile back_view_national_id_image;
 
     @NotNull(message = "{field.not_blank}")
