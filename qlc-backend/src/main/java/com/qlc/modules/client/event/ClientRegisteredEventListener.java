@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class ClientRegisteredEventListener {
 
-    private NotificationPreferenceService notificationTypeService;
+    private final NotificationPreferenceService notificationTypeService;
 
     public ClientRegisteredEventListener(NotificationPreferenceService notificationTypeService){
         this.notificationTypeService = notificationTypeService;

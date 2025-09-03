@@ -89,7 +89,7 @@ public class ProfileController {
 
     @PostMapping(value = RouteConstants.CLientAuth.UPDATE_PROFILE)
     public ResponseEntity<ApiResponse<ClientDTO>> updateProfile(
-            @RequestBody UpdateProfileRequest request,
+            @Valid @RequestBody UpdateProfileRequest request,
             @AuthenticationPrincipal UserDetails userDetails) throws BadRequestException {
 
         Client client = clientDetailsService.findByPhoneNumber(userDetails.getUsername());
@@ -170,21 +170,19 @@ public class ProfileController {
     @GetMapping(value = RouteConstants.CLientAuth.GET_NOTIFICATION_PREFERENCES)
     public ResponseEntity<ApiResponse<List<NotificationPreferenceDTO>>> getNotificationPreferences
             (@AuthenticationPrincipal Client client){
-        List<NotificationPreferenceDTO> preferencesDTO = notificationPreferenceService.getPreferences(client.getId());
+        List<NotificationPreferenceDTO> preferencesDTO = notificationPreferenceService.getPreferences(client);
 
         return ResponseEntity.ok(new ApiResponse<>(true, "", preferencesDTO));
     }
 
     @PostMapping(value = RouteConstants.CLientAuth.TOGGLE_NOTIFICATION_PREFERENCE)
     public ResponseEntity<ApiResponse<NotificationPreferenceDTO>> toggleNotificationPreference(
-            @RequestBody ToggleNotificationRequest request,
-            @AuthenticationPrincipal UserDetails userDetails) throws BadRequestException {
+            @Valid @RequestBody ToggleNotificationRequest request,
+            @AuthenticationPrincipal Client client) throws BadRequestException {
 
-        Client client = clientDetailsService.findByPhoneNumber(userDetails.getUsername());
 
-        request.setClientId(client.getId());
 
-        NotificationPreferenceDTO preferencesDTO = notificationPreferenceService.togglePreference(request);
+        NotificationPreferenceDTO preferencesDTO = notificationPreferenceService.togglePreference(request, client);
 
         String message = getMessage("profile.updated");
         return ResponseEntity.ok(new ApiResponse<>(true, message, preferencesDTO));

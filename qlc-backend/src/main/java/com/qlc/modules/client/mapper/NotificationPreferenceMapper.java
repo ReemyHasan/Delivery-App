@@ -1,8 +1,10 @@
 package com.qlc.modules.client.mapper;
 
+import com.qlc.general.enums.NotificationType;
 import com.qlc.modules.client.dto.request.ToggleNotificationRequest;
 import com.qlc.modules.client.dto.response.NotificationPreferenceDTO;
 import com.qlc.modules.shared.model.NotificationPreference;
+import com.qlc.modules.shared.service.AuthUser;
 import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -21,15 +23,16 @@ public class NotificationPreferenceMapper {
     public static NotificationPreferenceDTO toDto(ToggleNotificationRequest request) {
         return new NotificationPreferenceDTO(
                 request.getId(),
-                request.getType(),
+                NotificationType.valueOf(request.getType()),
                 request.isEnabled()
         );
     }
 
-    public static NotificationPreference toEntity(NotificationPreferenceDTO dto,Long clientId) {
+    public static NotificationPreference toEntity(NotificationPreferenceDTO dto, AuthUser user) {
         return new NotificationPreference(
                 dto.getId(),
-                clientId,
+                user.getId(),
+                user.getType(),
                 dto.getType(),
                 dto.isEnabled()
 

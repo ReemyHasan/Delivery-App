@@ -132,5 +132,7 @@
 
   "success_operation": "Success Operation",
   "account_setup_successful_title" : "Account Setup successful!",
-  "account_setup_successful_message" : "Your account has been created! ✅"
+  "account_setup_successful_message" : "Your account has been created! ✅",
+
+  "notification_type_not_in_preferences": "Notification type is not in preferences."
 }
