@@ -1,6 +1,7 @@
 package com.qlc.general.exception;
 
 import com.qlc.general.response.ApiResponse;
+import com.qlc.general.response.ValidationErrorResponse;
 import io.jsonwebtoken.ClaimJwtException;
 import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.persistence.EntityNotFoundException;
@@ -61,18 +62,20 @@ public class GlobalExceptionHandler {
 
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
     @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<ApiResponse<List<String>>> handleConstraintValidationExceptions(ConstraintViolationException ex) {
-        List<String> errors = new ArrayList<>();
+    public ResponseEntity<ValidationErrorResponse> handleConstraintValidationExceptions(ConstraintViolationException ex) {
+        Map<String, String> errors = new HashMap<>();
+
         for (ConstraintViolation<?> violation : ex.getConstraintViolations()) {
-            errors.add(violation.getMessage());
+            String fieldPath = violation.getPropertyPath().toString();
+            String snakeCaseField = camelToSnake(fieldPath);
+            errors.put(snakeCaseField, violation.getMessage());
         }
 
-        return ResponseEntity.unprocessableEntity().body(new ApiResponse<>(false, getMessage("validation_error"), errors));
-
+        return ResponseEntity.unprocessableEntity().body(ValidationErrorResponse.of(getMessage("validation_error"), errors));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiResponse<Map<String, String>>> handleValidationExceptions(MethodArgumentNotValidException ex) {
+    public ResponseEntity<ValidationErrorResponse> handleValidationExceptions(MethodArgumentNotValidException ex) {
 
         Map<String, String> errors = new HashMap<>();
 
@@ -83,8 +86,8 @@ public class GlobalExceptionHandler {
             errors.put(snakeCaseField, errorMessage);
         });
 
-        return ResponseEntity.unprocessableEntity()
-                .body(new ApiResponse<>(false, getMessage("validation_error"), errors));
+        return ResponseEntity.unprocessableEntity().body(ValidationErrorResponse.of(getMessage("validation_error"), errors));
+
     }
 
 
