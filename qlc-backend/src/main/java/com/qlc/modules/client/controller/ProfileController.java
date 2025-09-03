@@ -1,6 +1,8 @@
 package com.qlc.modules.client.controller;
 
 import com.qlc.general.utils.PaginatedResponse;
+import com.qlc.modules.client.dto.request.ToggleNotificationRequest;
+import com.qlc.modules.client.dto.response.NotificationPreferenceDTO;
 import com.qlc.modules.shared.dto.request.ChangeLanguageRequest;
 import com.qlc.modules.client.dto.request.CompleteProfileRequest;
 import com.qlc.modules.shared.dto.request.ProfileImageRequest;
@@ -13,6 +15,7 @@ import com.qlc.modules.shared.dto.response.GroupedNotificationsDto;
 import com.qlc.modules.shared.dto.response.NotificationDto;
 import com.qlc.modules.shared.dto.response.ProfileImageDTO;
 import com.qlc.general.response.ApiResponse;
+import com.qlc.modules.shared.service.NotificationPreferenceService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
@@ -31,6 +34,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Set;
 
 import static com.qlc.general.constants.Constants.DEFAULT_PAGE_SIZE;
@@ -43,6 +47,8 @@ import static com.qlc.general.utils.PublicFunctions.getMessage;
 public class ProfileController {
 
     private final ClientDetailsService clientDetailsService;
+    private final NotificationPreferenceService notificationPreferenceService;
+
     @Autowired
     private Validator validator;
 
@@ -160,4 +166,29 @@ public class ProfileController {
         return ResponseEntity.ok()
                 .body(new ApiResponse<>(true, message, new ProfileImageDTO(path)));
     }
+
+    @GetMapping(value = RouteConstants.CLientAuth.GET_NOTIFICATION_PREFERENCES)
+    public ResponseEntity<ApiResponse<List<NotificationPreferenceDTO>>> getNotificationPreferences
+            (@AuthenticationPrincipal Client client){
+        List<NotificationPreferenceDTO> preferencesDTO = notificationPreferenceService.getPreferences(client.getId());
+
+        return ResponseEntity.ok(new ApiResponse<>(true, "", preferencesDTO));
+    }
+
+    @PostMapping(value = RouteConstants.CLientAuth.TOGGLE_NOTIFICATION_PREFERENCE)
+    public ResponseEntity<ApiResponse<NotificationPreferenceDTO>> toggleNotificationPreference(
+            @RequestBody ToggleNotificationRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) throws BadRequestException {
+
+        Client client = clientDetailsService.findByPhoneNumber(userDetails.getUsername());
+
+        request.setClientId(client.getId());
+
+        NotificationPreferenceDTO preferencesDTO = notificationPreferenceService.togglePreference(request);
+
+        String message = getMessage("profile.updated");
+        return ResponseEntity.ok(new ApiResponse<>(true, message, preferencesDTO));
+    }
+
+
 }
