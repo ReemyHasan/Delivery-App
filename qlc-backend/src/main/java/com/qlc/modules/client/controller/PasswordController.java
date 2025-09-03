@@ -30,8 +30,6 @@ public class PasswordController {
     public ResponseEntity<ApiResponse<Void>> changePassword(
             @Valid @RequestBody ChangePasswordRequest request,
             @AuthenticationPrincipal Client client) {
-//        String token = authHeader.replace("Bearer ", "");
-
         passwordService.changePassword(request, client);
 
         String message = getMessage("password.changed");
@@ -39,10 +37,9 @@ public class PasswordController {
     }
 
     @PostMapping(RouteConstants.CLientAuth.RESET_PASSWORD)
-    public ResponseEntity<ApiResponse<Void>> resetPassword(@RequestHeader("Authorization") String authHeader,
+    public ResponseEntity<ApiResponse<Void>> resetPassword(@AuthenticationPrincipal Client client,
                                                            @Valid @RequestBody ResetPasswordRequest request) {
-        String token = authHeader.replace("Bearer ", "");
-        passwordService.resetPassword(token, request.getNewPassword(), request.getNewPasswordConfirmation());
+        passwordService.resetPassword(client, request.getNewPassword());
 
 
         String message = getMessage("password.changed");

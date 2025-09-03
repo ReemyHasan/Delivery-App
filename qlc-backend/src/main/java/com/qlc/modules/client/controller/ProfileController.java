@@ -27,7 +27,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -84,9 +83,8 @@ public class ProfileController {
     @PostMapping(value = RouteConstants.CLientAuth.UPDATE_PROFILE)
     public ResponseEntity<ApiResponse<ClientDTO>> updateProfile(
             @RequestBody UpdateProfileRequest request,
-            @AuthenticationPrincipal UserDetails userDetails) throws BadRequestException {
+            @AuthenticationPrincipal Client client) throws BadRequestException {
 
-        Client client = clientDetailsService.findByPhoneNumber(userDetails.getUsername());
 
         request.setClientId(client.getId());
 
@@ -106,9 +104,7 @@ public class ProfileController {
     @PostMapping(value = RouteConstants.CLientAuth.COMPLETE_PROFILE)
     public ResponseEntity<ApiResponse<ClientDTO>> completeProfile(
             @Valid @ModelAttribute CompleteProfileRequest request,
-            @AuthenticationPrincipal UserDetails userDetails) throws BadRequestException {
-
-        Client client = clientDetailsService.findByPhoneNumber(userDetails.getUsername());
+            @AuthenticationPrincipal Client client) throws BadRequestException {
 
         ClientDTO clientDTO = clientDetailsService.completeProfile(request, client);
 
@@ -119,9 +115,7 @@ public class ProfileController {
     @PostMapping(RouteConstants.CLientAuth.SET_PREFERRED_LANGUAGE)
     public ResponseEntity<ApiResponse<ClientDTO>> setPreferredLanguage(
             @Valid @RequestBody ChangeLanguageRequest request,
-            @AuthenticationPrincipal UserDetails userDetails) {
-
-        Client client = clientDetailsService.findByPhoneNumber(userDetails.getUsername());
+            @AuthenticationPrincipal Client client) {
 
         clientDetailsService.setPreferredLanguage(request, client);
 
@@ -130,11 +124,10 @@ public class ProfileController {
     }
 
     @PostMapping(RouteConstants.CLientAuth.DELETE_ACCOUNT)
-    public ResponseEntity<ApiResponse<Void>> deleteAccount(@AuthenticationPrincipal UserDetails userDetails
+    public ResponseEntity<ApiResponse<Void>> deleteAccount(@AuthenticationPrincipal Client client
     ) {
 
-        Client user = clientDetailsService.findByPhoneNumber(userDetails.getUsername());
-        clientDetailsService.deleteAccount(user);
+        clientDetailsService.deleteAccount(client);
 
 
         String message = getMessage("delete_account_success");
@@ -147,13 +140,12 @@ public class ProfileController {
             value = RouteConstants.CLientAuth.UPDATE_PROFILE_IMAGE,
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<ProfileImageDTO>> updateProfileImage(
-            @AuthenticationPrincipal UserDetails userDetails,
+            @AuthenticationPrincipal Client client,
             @Valid @ModelAttribute ProfileImageRequest request
     ) {
 
-        Client user = clientDetailsService.findByPhoneNumber(userDetails.getUsername());
 
-        String path = clientDetailsService.updateProfileImage(user, request);
+        String path = clientDetailsService.updateProfileImage(client, request);
 
         String message = getMessage("user.update_image_successfully");
 

@@ -25,32 +25,22 @@ public class WarehouseController {
 
     @PostMapping(RouteConstants.ClientWarehouse.WAREHOUSES)
     public ResponseEntity<ApiResponse<List<WarehouseClientDTO>>> clientWarehouses(
-            @Valid @RequestBody(required = true) FilterWarehousesList request,
-            @RequestHeader("Authorization") String authHeader){
+            @Valid @RequestBody(required = true) FilterWarehousesList request){
 
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            List<WarehouseClientDTO> response = warehouseService.getSuggestedWarehouses(request);
-            return ResponseEntity.ok( new ApiResponse<>(true, "", response));
+        List<WarehouseClientDTO> response = warehouseService.getSuggestedWarehouses(request);
+        return ResponseEntity.ok( new ApiResponse<>(true, "", response));
 
-        }
-
-        return ResponseEntity.ok(new ApiResponse<>(false, getMessage("error_try_later"), null));
     }
 
 
 
     @PostMapping(RouteConstants.EmployeeWarehouse.WAREHOUSES)
     public ResponseEntity<ApiResponse<List<WarehouseEmployeeDTO>>> employeeWarehouses(
-            @Valid @RequestBody(required = true) FilterWarehousesList request,
-            @RequestHeader("Authorization") String authHeader){
+            @Valid @RequestBody(required = true) FilterWarehousesList request){
 
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            List<WarehouseEmployeeDTO> response = warehouseService.getEmployeeSuggestedWarehouses(request);
-            return ResponseEntity.ok( new ApiResponse<>(true, "", response));
+        List<WarehouseEmployeeDTO> response = warehouseService.getEmployeeSuggestedWarehouses(request);
+        return ResponseEntity.ok( new ApiResponse<>(true, "", response));
 
-        }
-
-        return ResponseEntity.ok(new ApiResponse<>(false, getMessage("error_try_later"), null));
     }
 
 

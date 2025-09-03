@@ -34,9 +34,7 @@ public class EmployeeProfileController {
     @PostMapping(RouteConstants.EmployeeAuth.SET_PREFERRED_LANGUAGE)
     public ResponseEntity<ApiResponse<EmployeeDTO>> setPreferredLanguage(
             @Valid @RequestBody ChangeLanguageRequest request,
-            @AuthenticationPrincipal UserDetails userDetails) {
-
-        Employee employee = employeeDetailsService.findByPhoneNumber(userDetails.getUsername());
+            @AuthenticationPrincipal Employee employee) {
 
         employeeDetailsService.setPreferredLanguage(request, employee);
 
@@ -49,13 +47,12 @@ public class EmployeeProfileController {
             value = RouteConstants.EmployeeAuth.UPDATE_PROFILE_IMAGE,
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<ProfileImageDTO>> updateProfileImage(
-            @AuthenticationPrincipal UserDetails userDetails,
+            @AuthenticationPrincipal Employee employee,
             @Valid @ModelAttribute ProfileImageRequest request
     ) {
 
-        Employee user = employeeDetailsService.findByPhoneNumber(userDetails.getUsername());
 
-        String path = employeeDetailsService.updateProfileImage(user, request);
+        String path = employeeDetailsService.updateProfileImage(employee, request);
 
         String message = getMessage("user.update_image_successfully");
 

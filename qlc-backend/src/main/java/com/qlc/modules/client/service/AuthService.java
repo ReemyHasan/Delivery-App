@@ -231,11 +231,7 @@ public class AuthService {
     }
 
 
-    public void updateFcmToken(String fcmToken, String token) {
-        String username = jwtService.extractUsername(token, UserType.CLIENT);
-
-        Client client = clientRepository.findByPhoneNumberAndDeletedAtIsNull(username)
-                .orElseThrow(() -> new EntityNotFoundException(getMessage("client.not_found")));
+    public void updateFcmToken(String fcmToken, Client client) {
 
         client.setFcmToken(fcmToken);
         clientRepository.save(client);

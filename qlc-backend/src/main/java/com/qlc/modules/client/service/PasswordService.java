@@ -37,12 +37,10 @@ public class PasswordService {
     }
 
 
-    public void resetPassword(String token, String newPassword, String confirmPassword) {
-        String phoneNumber = jwtService.extractPhoneNumber(token, UserType.CLIENT);
-        Client user = clientDetailsService.findByPhoneNumber(phoneNumber);
+    public void resetPassword(Client client, String newPassword) {
 
 
-        user.setPassword(passwordEncoder.encode(newPassword));
-        clientDetailsService.save(user);
+        client.setPassword(passwordEncoder.encode(newPassword));
+        clientDetailsService.save(client);
     }
 }

@@ -2,8 +2,8 @@ package com.qlc.modules.employee.service;
 
 import com.qlc.general.enums.OtpType;
 import com.qlc.general.enums.UserType;
+import com.qlc.general.exception.CustomException;
 import com.qlc.infrastructure.service.JwtService;
-import com.qlc.infrastructure.service.SmsService;
 import com.qlc.modules.employee.dto.request.ChangePasswordRequest;
 import com.qlc.modules.employee.dto.response.EmployeeAuthResponse;
 import com.qlc.modules.employee.model.Employee;
@@ -12,24 +12,28 @@ import org.apache.coyote.BadRequestException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import static com.qlc.general.utils.PublicFunctions.getMessage;
+
 @Service
 @RequiredArgsConstructor
 public class EmployeePasswordService {
 
     private final EmployeeDetailsService employeeDetailsService;
     private final PasswordEncoder passwordEncoder;
-    private final SmsService smsJobService;
     private final EmployeeAuthService authService;
     private final JwtService jwtService; // Service that generates token
 
-    public void changePassword(ChangePasswordRequest request, String token) {
-        String phoneNumber = jwtService.extractPhoneNumber(token, UserType.EMPLOYEE);
-        Employee employee = employeeDetailsService.findByPhoneNumber(phoneNumber);
 
+    public void changePassword(ChangePasswordRequest request, Employee employee) {
+
+        if (!passwordEncoder.matches(request.getOldPassword(), employee.getPassword())) {
+            throw new CustomException(getMessage("old_password_incorrect"));
+        }
 
         employee.setPassword(passwordEncoder.encode(request.getNewPassword()));
         employeeDetailsService.save(employee);
     }
+
 
 
     public void requestPasswordReset(String phoneNumber) {
@@ -49,12 +53,9 @@ public class EmployeePasswordService {
         return authService.loginResponse(user, token);
     }
 
-    public void resetPassword(String token, String newPassword, String confirmPassword) {
-        String phoneNumber = jwtService.extractPhoneNumber(token, UserType.EMPLOYEE);
-        Employee user = employeeDetailsService.findByPhoneNumber(phoneNumber);
+    public void resetPassword(Employee employee, String newPassword) {
 
-
-        user.setPassword(passwordEncoder.encode(newPassword));
-        employeeDetailsService.save(user);
+        employee.setPassword(passwordEncoder.encode(newPassword));
+        employeeDetailsService.save(employee);
     }
 }

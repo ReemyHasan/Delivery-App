@@ -106,15 +106,16 @@ public class OtpService {
         Otp otp = optionalOtp.orElseThrow(() -> new CustomException("otp_not_found_or_expired"));
 
 
-        if (otp.getExpiresAt().isBefore(LocalDateTime.now())) {
-            failOtpAttempt(fingerprint , "otp_expired");
-            return;
-        }
-
         if (!otp.getCode().equals(code)) {
             failOtpAttempt(fingerprint  , "invalid_otp" );
-            return;
+            throw new CustomException(getMessage("invalid_otp"));
         }
+
+        if (otp.getExpiresAt().isBefore(LocalDateTime.now())) {
+            failOtpAttempt(fingerprint , "otp_expired");
+            throw new CustomException(getMessage("otp_expired"));
+        }
+
 
         otp.setUsed(true);
         otpRepository.save(otp);
@@ -137,15 +138,16 @@ public class OtpService {
         Otp otp = optionalOtp.orElseThrow(() -> new CustomException("otp_not_found_or_expired"));
 
 
+        if (!otp.getCode().equals(code)) {
+            failOtpAttempt(fingerprint  , "invalid_otp" );
+            return;
+        }
+
         if (otp.getExpiresAt().isBefore(LocalDateTime.now())) {
             failOtpAttempt(fingerprint , "otp_expired");
             return;
         }
 
-        if (!otp.getCode().equals(code)) {
-            failOtpAttempt(fingerprint  , "invalid_otp" );
-            return;
-        }
 
         otp.setUsed(true);
         otpRepository.save(otp);

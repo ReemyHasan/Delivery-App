@@ -203,12 +203,7 @@ public class EmployeeAuthService {
     }
 
 
-    public void updateFcmToken(String fcmToken, String token) {
-        String username = jwtService.extractUsername(token, UserType.EMPLOYEE);
-
-
-        Employee employee = employeeRepository.findByPhoneNumberAndDeletedAtIsNull(username)
-                .orElseThrow(() -> new EntityNotFoundException(getMessage("employee.not_found")));
+    public void updateFcmToken(String fcmToken, Employee employee) {
 
         employee.setFcmToken(fcmToken);
         employeeRepository.save(employee);
