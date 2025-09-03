@@ -134,7 +134,7 @@
   "account_setup_successful_title" : "Account Setup successful!",
   "account_setup_successful_message" : "Your account has been created! ✅",
 
-  "notification_type_not_in_preferences": "Notification type is not in preferences."
+  "notification_type_not_in_preferences": "Notification type is not in preferences.",
 
   "verify_your_phone_number": "Please, verify your phone number!",
   "old_password_incorrect": "Old Password is Incorrect."

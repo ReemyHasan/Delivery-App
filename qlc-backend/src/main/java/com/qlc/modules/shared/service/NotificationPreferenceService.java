@@ -104,7 +104,7 @@ public class NotificationPreferenceService {
         List<NotificationPreference> preferences = notificationPreferenceRepository.findByActorIdAndActorType(user.getId(), user.getType());
 
         preferences.forEach(preference -> {
-            preference.setEnabled(!request.isToggleOff());
+            preference.setEnabled(!request.getToggleOff());
             notificationPreferenceRepository.save(preference);
         });
         redisCacheService.evict(Preferences_KEY_PREFIX+user.getType()+":"+user.getId());
