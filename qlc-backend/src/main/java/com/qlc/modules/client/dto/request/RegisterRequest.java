@@ -11,7 +11,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@MatchFields(first = "password", second = "passwordConfirmation", message = "{PasswordConfirmation.mismatch}")
+@MatchFields(first = "password", second = "passwordConfirmation", message = "{password_confirmation.mismatch}")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

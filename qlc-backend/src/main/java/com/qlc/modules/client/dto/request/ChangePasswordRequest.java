@@ -1,6 +1,5 @@
 package com.qlc.modules.client.dto.request;
 
-import com.qlc.general.utils.validation.MatchCurrentPassword;
 import com.qlc.general.utils.validation.MatchFields;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -10,16 +9,14 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@MatchFields(first = "newPassword", second = "newPasswordConfirmation", message = "{PasswordConfirmation.mismatch}")
-@MatchCurrentPassword( table = "clients",
-        passwordField = "password",
-        field = "oldPassword", message = "{password.incorrect}")
+@MatchFields(first = "newPassword", second = "newPasswordConfirmation", message = "{password_confirmation.mismatch}")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class ChangePasswordRequest {
 
     @NotBlank(message = "{field.not_blank}")
+    @NotNull(message = "{field.not_blank}")
     private String oldPassword;
 
     @NotBlank(message = "{field.not_blank}")

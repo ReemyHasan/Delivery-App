@@ -36,7 +36,7 @@ public class OtpService {
     private int otpExpiryMinutes;
 
 
-    public void sendOtp(String phone, Long userId, UserType userType, String fingerprint, OtpType otpType, String message) {
+    public void sendOtp(String phone, Long userId, UserType userType, String fingerprint, OtpType otpType, String message, boolean throwError) {
         blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT, fingerprint);
 
 
@@ -59,7 +59,7 @@ public class OtpService {
         otpRepository.save(otp);
         smsService.sendOtp(phone, code); // your custom SMS sender
 
-        failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, message);
+        failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, message,throwError);
 
     }
 
@@ -88,28 +88,34 @@ public class OtpService {
         otpRepository.save(otp);
         smsService.sendOtp(phone, code); // your custom SMS sender
 
-        failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("otp.sent"));
+        failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("otp.sent"), true);
 
     }
 
-    public void verifyOtp(String phone, String code, String fingerprint) throws BadRequestException {
+    public void verifyOtp(String phone, String code, String fingerprint, OtpType otpType) throws BadRequestException {
 //        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT, fingerprint);
 
-        Optional<Otp> optionalOtp = otpRepository.findTopByPhoneAndIsUsedFalseOrderByCreatedAtDesc(phone);
+        Optional<Otp> optionalOtp = otpRepository
+                .findTopByPhoneAndTypeAndIsUsedFalseOrderByCreatedAtDesc(phone, otpType);
+
         if (optionalOtp.isEmpty()) {
-            failOtpAttempt(fingerprint , "otp_not_found_or_expired");
+            failOtpAttempt(fingerprint, "otp_not_found_or_expired");
+            throw new CustomException(getMessage("otp_not_found_or_expired"));
         }
 
-        Otp otp = optionalOtp.get();
+        Otp otp = optionalOtp.orElseThrow(() -> new CustomException("otp_not_found_or_expired"));
 
-        if (otp.getExpiresAt().isBefore(LocalDateTime.now())) {
-            failOtpAttempt(fingerprint , "otp_expired");
-
-        }
 
         if (!otp.getCode().equals(code)) {
             failOtpAttempt(fingerprint  , "invalid_otp" );
+            throw new CustomException(getMessage("invalid_otp"));
         }
+
+        if (otp.getExpiresAt().isBefore(LocalDateTime.now())) {
+            failOtpAttempt(fingerprint , "otp_expired");
+            throw new CustomException(getMessage("otp_expired"));
+        }
+
 
         otp.setUsed(true);
         otpRepository.save(otp);
@@ -132,15 +138,16 @@ public class OtpService {
         Otp otp = optionalOtp.orElseThrow(() -> new CustomException("otp_not_found_or_expired"));
 
 
+        if (!otp.getCode().equals(code)) {
+            failOtpAttempt(fingerprint  , "invalid_otp" );
+            return;
+        }
+
         if (otp.getExpiresAt().isBefore(LocalDateTime.now())) {
             failOtpAttempt(fingerprint , "otp_expired");
             return;
         }
 
-        if (!otp.getCode().equals(code)) {
-            failOtpAttempt(fingerprint  , "invalid_otp" );
-            return;
-        }
 
         otp.setUsed(true);
         otpRepository.save(otp);
@@ -151,7 +158,7 @@ public class OtpService {
 
 
     private void failOtpAttempt(String fingerprint, String message) throws BadRequestException {
-        failureHandlerService.handleFailure(fingerprint, FailureContext.OTP, getMessage(message));
+        failureHandlerService.handleFailure(fingerprint, FailureContext.OTP, getMessage(message), true);
     }
 
 //    private String buildOtpRequestKey(String fingerprint) {

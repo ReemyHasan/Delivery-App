@@ -1,6 +1,7 @@
 package com.qlc.modules.client.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.qlc.general.exception.DeviceChangedException;
 import com.qlc.infrastructure.service.JwtService;
 import com.qlc.infrastructure.service.RedisCacheService;
 import com.qlc.infrastructure.service.TokenBlacklistService;
@@ -32,7 +33,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -42,7 +42,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.Date;
-import java.util.Map;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
@@ -86,11 +85,9 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request, String fingerprint) throws BadRequestException {
-//        String nationalId = request.getNationalId();
 
         blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,fingerprint);
 
-        // only one account per device
         if (clientRepository.existsByDeviceFingerprintAndDeletedAtIsNull(fingerprint)) {
             throw new BadRequestException(getMessage("account_already_existed"));
         }
@@ -98,21 +95,18 @@ public class AuthService {
         String encodedPassword = passwordEncoder.encode(request.getPassword());
 
         Client client = Client.builder()
-//                .fullName(request.getFullName())
                 .password(encodedPassword)
-//                .nationalId(request.getNationalId())
                 .phoneNumber(request.getPhoneNumber())
                 .status(ClientStatus.PENDING)
                 .deviceFingerprint(fingerprint)
                 .isComplete(false)
+                .isPhoneNumberVerified(false)
                 .profileReviewStatus(ProfileReviewStatus.PENDING)
                 .build();
 
         client = clientRepository.save(client);
 
-//        String token = jwtService.generateToken(client, false);
-
-        otpService.sendOtp(request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.REGISTRATION, getMessage("otp.sent"));
+        otpService.sendOtp(request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.REGISTRATION, getMessage("otp.sent"), false);
         ClientDTO clientDTO = clientMapper.toDto(client);
 
         eventPublisher.publishEvent(new ClientRegisteredEvent(this, client ));
@@ -132,11 +126,10 @@ public class AuthService {
 
         if (client.getStatus().equals(ClientStatus.ACTIVE_NO_PACKAGE_SENT) && otpType.equals(OtpType.REGISTRATION)){
 
-            failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"));
+            failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"), true);
 
         }
-
-        verifyOtpAndActivate(client, code, fingerprint);
+        verifyOtpAndActivate(client, code, fingerprint,otpType);
 
         String token = jwtService.generateToken(client, false);
 
@@ -145,14 +138,16 @@ public class AuthService {
     }
 
     @Transactional
-    protected void verifyOtpAndActivate(Client client, String code, String fingerprint) throws BadRequestException {
-        otpService.verifyOtp(client.getPhoneNumber(), code, fingerprint);
+    protected void verifyOtpAndActivate(Client client, String code, String fingerprint, OtpType otpType) throws BadRequestException {
+        otpService.verifyOtp(client.getPhoneNumber(), code, fingerprint, otpType);
 
         if(client.getStatus().equals(ClientStatus.PENDING)) {
             client.setStatus(ClientStatus.ACTIVE_NO_PACKAGE_SENT);
         }
         client.setDeviceFingerprint(fingerprint);
         client.setTempDeviceFingerprint(null);
+        client.setIsPhoneNumberVerified(true);
+
         clientRepository.save(client);
         redisCacheService.put("client:currentDevice:" + client.getId(), fingerprint, Duration.ofDays(SAVED_DAYS_DEVICE_FINGERPRINT));
 
@@ -169,31 +164,34 @@ public class AuthService {
                     new UsernamePasswordAuthenticationToken(request.getPhoneNumber(), request.getPassword())
             );
             SecurityContextHolder.getContext().setAuthentication(authentication);
-            failureHandlerService.resetFailures(fingerprint);
         } catch (Exception ex) {
-            failureHandlerService.handleFailure(fingerprint, FailureContext.LOGIN, false);
+            failureHandlerService.handleFailure(fingerprint, FailureContext.LOGIN,"", false);
             throw ex;
         }
 
-        // Fetch client once authentication succeeded
         Client client = clientRepository.findByPhoneNumberAndDeletedAtIsNull(request.getPhoneNumber())
                 .orElseThrow(() -> new UsernameNotFoundException(getMessage("client.not_found")));
 
         blockService.checkBlocked(BlockedScope.NATIONAL_ID, client.getNationalId());
 
-        // check if device has changed
         String cachedDeviceId = redisCacheService.get("client:currentDevice:" + client.getId(), new TypeReference<String>() {});
         if (cachedDeviceId != null && !cachedDeviceId.equals(fingerprint)) {
             client.setTempDeviceFingerprint(fingerprint);
             clientRepository.save(client);
 
-            otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, OtpType.LOGIN, getMessage("new_device.otp_verification_required"));
-            throw new BadRequestException(getMessage("new_device.otp_verification_required"));
+            otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, OtpType.LOGIN, getMessage("new_device.otp_verification_required"), false);
+            throw new DeviceChangedException(getMessage("new_device.otp_verification_required"));
+
+        }
+        if (client.getStatus().equals(ClientStatus.PENDING)){
+            otpService.sendOtp(request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.LOGIN, getMessage("otp.sent"), true);
+            return loginResponse(client, null);
+
         }
 
-        // save new device as current
         redisCacheService.put("client:currentDevice:" + client.getId(), fingerprint, Duration.ofDays(SAVED_DAYS_DEVICE_FINGERPRINT));
 
+        failureHandlerService.resetFailures(fingerprint);
 
         String token = jwtService.generateToken(client, false);
 
@@ -228,10 +226,10 @@ public class AuthService {
 
         if (client.getStatus().equals(ClientStatus.ACTIVE) && otpType.equals(OtpType.REGISTRATION)){
 
-            failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"));
+            failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"), true);
 
         }
-        otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, otpType, getMessage("otp.sent"));
+        otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, otpType, getMessage("otp.sent"), true);
     }
 
     public String extractUsername(String token, UserType type) {
@@ -239,11 +237,7 @@ public class AuthService {
     }
 
 
-    public void updateFcmToken(String fcmToken, String token) {
-        String username = jwtService.extractUsername(token, UserType.CLIENT);
-
-        Client client = clientRepository.findByPhoneNumberAndDeletedAtIsNull(username)
-                .orElseThrow(() -> new EntityNotFoundException(getMessage("client.not_found")));
+    public void updateFcmToken(String fcmToken, Client client) {
 
         client.setFcmToken(fcmToken);
         clientRepository.save(client);

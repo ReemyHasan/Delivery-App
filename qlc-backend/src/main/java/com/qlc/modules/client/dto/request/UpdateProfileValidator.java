@@ -1,5 +1,6 @@
 package com.qlc.modules.client.dto.request;
 
+import com.qlc.general.enums.Gender;
 import com.qlc.modules.client.repository.ClientRepository;
 import com.qlc.modules.shared.service.ResourcesService;
 import jakarta.validation.ConstraintValidator;
@@ -22,22 +23,22 @@ public class UpdateProfileValidator implements ConstraintValidator<ValidateUpdat
         ctx.disableDefaultConstraintViolation();
 
 
-        if (req.getPhoneNumber() != null) {
-            boolean phoneExists = clientRepository.existsByPhoneNumberAndDeletedAtIsNullAndIdNot(
-                    req.getPhoneNumber(), req.getClientId()
-            );
-
-            if (phoneExists) {
-                ctx.buildConstraintViolationWithTemplate("{unique.phone_number}")
-                        .addPropertyNode("phoneNumber").addConstraintViolation();
-                valid = false;
-            }
-            if (!req.getPhoneNumber().matches("^\\+963[936485][0-9]{8}$")) {
-                ctx.buildConstraintViolationWithTemplate("{pattern.phone_number}")
-                        .addPropertyNode("phoneNumber").addConstraintViolation();
-                valid = false;
-            }
-        }
+//        if (req.getPhoneNumber() != null) {
+//            boolean phoneExists = clientRepository.existsByPhoneNumberAndDeletedAtIsNullAndIdNot(
+//                    req.getPhoneNumber(), req.getClientId()
+//            );
+//
+//            if (phoneExists) {
+//                ctx.buildConstraintViolationWithTemplate("{unique.phone_number}")
+//                        .addPropertyNode("phoneNumber").addConstraintViolation();
+//                valid = false;
+//            }
+//            if (!req.getPhoneNumber().matches("^\\+963[936485][0-9]{8}$")) {
+//                ctx.buildConstraintViolationWithTemplate("{pattern.phone_number}")
+//                        .addPropertyNode("phoneNumber").addConstraintViolation();
+//                valid = false;
+//            }
+//        }
 
 
         // email format
@@ -64,6 +65,17 @@ public class UpdateProfileValidator implements ConstraintValidator<ValidateUpdat
             if (!cityExists) {
                 ctx.buildConstraintViolationWithTemplate("{city.not_exists}")
                         .addPropertyNode("cityId").addConstraintViolation();
+                valid = false;
+            }
+        }
+
+        if (req.getGender() != null) {
+            try {
+                Gender.valueOf(req.getGender().toUpperCase()); // validate against enum
+            } catch (IllegalArgumentException ex) {
+                ctx.buildConstraintViolationWithTemplate("{enum.invalid}")
+                        .addPropertyNode("gender")
+                        .addConstraintViolation();
                 valid = false;
             }
         }

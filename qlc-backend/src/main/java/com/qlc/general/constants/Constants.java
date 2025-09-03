@@ -31,6 +31,7 @@ public class Constants {
     public static final long MAX_FILE_SIZE_MB = 5;
     public static final long MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
+    public static final long MAX_NATIONAL_ID_FILE_SIZE_BYTES = 2 * 1024 * 1024;
 
 
 

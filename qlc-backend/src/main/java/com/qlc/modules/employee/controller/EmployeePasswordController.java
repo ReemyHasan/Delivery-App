@@ -3,11 +3,13 @@ package com.qlc.modules.employee.controller;
 import com.qlc.general.constants.RouteConstants;
 import com.qlc.general.response.ApiResponse;
 import com.qlc.modules.employee.dto.request.ChangePasswordRequest;
+import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.employee.service.EmployeePasswordService;
 import com.qlc.modules.shared.dto.request.ResetPasswordRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,20 +29,18 @@ public class EmployeePasswordController {
     @PostMapping(RouteConstants.EmployeeAuth.CHANGE_PASSWORD)
     public ResponseEntity<ApiResponse<Void>> changePassword(
             @Valid @RequestBody ChangePasswordRequest request,
-            @RequestHeader("Authorization") String authHeader) {
-        String token = authHeader.replace("Bearer ", "");
+            @AuthenticationPrincipal Employee employee) {
 
-        passwordService.changePassword(request, token);
+        passwordService.changePassword(request, employee);
 
         String message = getMessage("password.changed");
         return ResponseEntity.ok(new ApiResponse<>(true, message, null));
     }
 
     @PostMapping(RouteConstants.EmployeeAuth.RESET_PASSWORD)
-    public ResponseEntity<ApiResponse<Void>> resetPassword(@RequestHeader("Authorization") String authHeader,
+    public ResponseEntity<ApiResponse<Void>> resetPassword(@AuthenticationPrincipal Employee employee,
                                                            @Valid @RequestBody ResetPasswordRequest request) {
-        String token = authHeader.replace("Bearer ", "");
-        passwordService.resetPassword(token, request.getNewPassword(), request.getNewPasswordConfirmation());
+        passwordService.resetPassword(employee, request.getNewPassword());
 
 
         String message = getMessage("password.changed");

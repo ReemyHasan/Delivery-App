@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -117,12 +118,9 @@ public class EmployeeAuthController {
 
     @PostMapping(RouteConstants.EmployeeAuth.UPDATE_FCM_TOKEN)
     public ResponseEntity<ApiResponse<Void>> updateFcmToken(@RequestBody Map<String, String> request,
-                                                            @RequestHeader("Authorization") String authHeader) {
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            String token = authHeader.substring(7);
-            authService.updateFcmToken(request.get("fcm_token") , token);
+                                                            @AuthenticationPrincipal Employee employee) {
+        authService.updateFcmToken(request.get("fcm_token") , employee);
 
-        }
 
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("success_operation"), null));
     }

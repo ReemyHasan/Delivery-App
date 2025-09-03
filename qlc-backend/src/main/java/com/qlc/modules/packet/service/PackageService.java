@@ -51,25 +51,21 @@ public class PackageService {
     private final BlockService blockService;
 
     /// ////////////////////////////////////////////////////////////////////////
-    public PackageBillDTO CheckPackageBill(CheckPackageBillRequest request, String token) throws BadRequestException {
+    public PackageBillDTO CheckPackageBill(CheckPackageBillRequest request, Client client) throws BadRequestException {
         PackageContext context = packagePreparationService.prepareContext(request);
         return context.getBill();
     }
 
 
-    public PackageBillDTO simulate(SimulateCreatePackage request, String token) throws BadRequestException {
+    public PackageBillDTO simulate(SimulateCreatePackage request, Client client) throws BadRequestException {
         PackageContext context = packagePreparationService.prepareContext(request);
         return context.getBill();
     }
 
 
     @Transactional
-    public Map<String, Long> createPackage(CreatePackageRequest request, String token) throws BadRequestException {
-        // 1- validate sender and receiver
-        String senderMobileNumber = jwtService.extractPhoneNumber(token, UserType.CLIENT);
-        Long senderID = jwtService.extractID(token, UserType.CLIENT);
+    public Map<String, Long> createPackage(CreatePackageRequest request, Client sender) throws BadRequestException {
 
-        Client sender = clientService.findByID(senderID);
         Client receiver = clientService.findByPhoneNumberAcceptNull(request.getReceiverMobile());
         if (request.getSenderMobile().equals(request.getReceiverMobile())) {
             throw new BadRequestException(getMessage("cannot_send_package_to_your_mobile"));
@@ -90,14 +86,11 @@ public class PackageService {
 
 
     @Transactional
-    public PackageDTO updatePackageByClient(Long packageId, CreatePackageRequest request, String token) throws BadRequestException {
-        Long senderID = jwtService.extractID(token, UserType.CLIENT);
+    public PackageDTO updatePackageByClient(Long packageId, CreatePackageRequest request, Client sender) throws BadRequestException {
 
-        Client sender = clientService.findByID(senderID);
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
-        // Ownership validation
         if (!pkg.getSender().getId().equals(sender.getId())) {
             throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
         }
@@ -125,11 +118,7 @@ public class PackageService {
 
 
 
-    public void verifyPackageOtp(VerifyOtpRequest request, String token, Long packageId) throws BadRequestException {
-        Long senderID = jwtService.extractID(token, UserType.CLIENT);
-
-        Client client = clientService.findByID(senderID);
-
+    public void verifyPackageOtp(VerifyOtpRequest request, Client client, Long packageId) throws BadRequestException {
 
         blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,client.getDeviceFingerprint());
         blockService.checkBlocked(BlockedScope.NATIONAL_ID, client.getNationalId());
@@ -150,14 +139,13 @@ public class PackageService {
 
     }
 
-    public PackageDTO viewPackage(String token, Long packageId) throws BadRequestException {
-        Long clientId = jwtService.extractID(token, UserType.CLIENT);
+    public PackageDTO viewPackage(Client client, Long packageId) throws BadRequestException {
 
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
         // Ownership validation
-        if (!pkg.getSender().getId().equals(clientId) && !pkg.getReceiverId().equals(clientId) ) {
+        if (!pkg.getSender().getId().equals(client.getId()) && !pkg.getReceiverId().equals(client.getId()) ) {
             throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
         }
 
@@ -174,10 +162,8 @@ public class PackageService {
     }
 
 
-    public void resendPackageOtp(ResendOtpRequest request, String token, Long packageId) {
-        Long senderID = jwtService.extractID(token, UserType.CLIENT);
+    public void resendPackageOtp(ResendOtpRequest request, Client client, Long packageId) {
 
-        Client client = clientService.findByID(senderID);
         blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,client.getDeviceFingerprint());
         blockService.checkBlocked(BlockedScope.NATIONAL_ID, client.getNationalId());
 
@@ -196,9 +182,9 @@ public class PackageService {
     }
 
 
-    public Page<PackageSummaryRecord> getMyPackages(FilterPackagesList filters, String token, Pageable pageable) {
+    public Page<PackageSummaryRecord> getMyPackages(FilterPackagesList filters, Client client, Pageable pageable) {
 
-        String mobile = jwtService.extractPhoneNumber(token, UserType.CLIENT);
+        String mobile = client.getPhoneNumber();
 
         Specification<PackageEntity> sendingSpec = GenericSpecification.equalsIgnoreNull("senderMobile", mobile);
         Specification<PackageEntity> receivingSpec = GenericSpecification.equalsIgnoreNull("receiverMobile", mobile);
@@ -215,9 +201,9 @@ public class PackageService {
 
     }
 
-    public Page<PackageSummaryRecord> getMySendingPackages(FilterPackagesList filters, String token, Pageable pageable) {
+    public Page<PackageSummaryRecord> getMySendingPackages(FilterPackagesList filters, Client client, Pageable pageable) {
 
-        String mobile = jwtService.extractPhoneNumber(token, UserType.CLIENT);
+        String mobile = client.getPhoneNumber();
 
         Specification<PackageEntity> base = GenericSpecification.equalsIgnoreNull("senderMobile",mobile);
         Specification<PackageEntity> extra = null;
@@ -232,9 +218,9 @@ public class PackageService {
     }
 
 
-    public Page<PackageSummaryRecord> getMyReceivedPackages(FilterPackagesList filters, String token, Pageable pageable) {
+    public Page<PackageSummaryRecord> getMyReceivedPackages(FilterPackagesList filters, Client client, Pageable pageable) {
 
-        String mobile = jwtService.extractPhoneNumber(token, UserType.CLIENT);
+        String mobile = client.getPhoneNumber();
 
         Specification<PackageEntity> base = GenericSpecification.equalsIgnoreNull("receiverMobile",mobile);
         Specification<PackageEntity> extra = null;

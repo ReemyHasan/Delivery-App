@@ -107,6 +107,7 @@ public class Employee implements AuthUser {
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+    private Boolean isPhoneNumberVerified = false;
 
 
     @Override
@@ -144,5 +145,8 @@ public class Employee implements AuthUser {
     public Boolean getCompleteProfile() {
         return true;
     }
-
+    @Override
+    public Boolean getPhoneVerified() {
+        return this.getIsPhoneNumberVerified();
+    }
 }
