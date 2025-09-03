@@ -9,6 +9,7 @@ import com.qlc.modules.client.dto.request.LoginRequest;
 import com.qlc.modules.client.dto.request.RegisterRequest;
 import com.qlc.modules.client.dto.response.AuthResponse;
 import com.qlc.modules.client.dto.response.ClientDTO;
+import com.qlc.modules.client.event.ClientRegisteredEvent;
 import com.qlc.modules.client.mapper.ClientMapper;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.client.model.ClientStatus;
@@ -30,6 +31,7 @@ import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -58,6 +60,7 @@ public class AuthService {
     private final RedisCacheService redisCacheService;
     private final BlockService blockService;
     private final FailureHandlerService failureHandlerService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Autowired
     @Qualifier("clientAuthenticationManager")
@@ -66,7 +69,7 @@ public class AuthService {
     @Value(Constants.SAVED_DAYS_DEVICE_FINGERPRINT)
     private int SAVED_DAYS_DEVICE_FINGERPRINT;
 
-    public AuthService(ClientRepository clientRepository, OtpService otpService, PasswordEncoder passwordEncoder, JwtService jwtService, ClientMapper clientMapper, TokenBlacklistService tokenBlacklistService, RedisCacheService redisCacheService, BlockService blockService, FailureHandlerService failureHandlerService) {
+    public AuthService(ClientRepository clientRepository, OtpService otpService, PasswordEncoder passwordEncoder, JwtService jwtService, ClientMapper clientMapper, TokenBlacklistService tokenBlacklistService, RedisCacheService redisCacheService, BlockService blockService, FailureHandlerService failureHandlerService, ApplicationEventPublisher eventPublisher) {
         this.clientRepository = clientRepository;
         this.otpService = otpService;
         this.passwordEncoder = passwordEncoder;
@@ -76,6 +79,7 @@ public class AuthService {
         this.redisCacheService = redisCacheService;
         this.blockService = blockService;
         this.failureHandlerService = failureHandlerService;
+        this.eventPublisher = eventPublisher;
     }
 
 
@@ -104,6 +108,8 @@ public class AuthService {
 
         otpService.sendOtp(request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.REGISTRATION, getMessage("otp.sent"), false);
         ClientDTO clientDTO = clientMapper.toDto(client);
+
+        eventPublisher.publishEvent(new ClientRegisteredEvent(this, client ));
 
         return new AuthResponse(null, clientDTO);
     }

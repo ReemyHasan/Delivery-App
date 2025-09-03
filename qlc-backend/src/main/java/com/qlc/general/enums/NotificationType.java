@@ -5,5 +5,10 @@ public enum NotificationType {
     OFFER,
     WELCOME,
     LOCATION,
-    PACKAGE_HISTORY
+    PACKAGE_HISTORY,
+    PROMO_AND_DISCOUNT,
+    CASHBACK,
+    APP_UPDATES,
+    NEW_SERVICE,
+    NEW_TIP,
 }
