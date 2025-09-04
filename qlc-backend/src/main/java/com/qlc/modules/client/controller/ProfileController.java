@@ -28,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -62,22 +63,38 @@ public class ProfileController {
         return ResponseEntity.ok(new ApiResponse<>(true, "", clientDTO));
     }
 
+//    @GetMapping(value = RouteConstants.CLientAuth.NOTIFICATION_PAGE)
+//    public ResponseEntity<ApiResponse<GroupedNotificationsDto>> getMyNotificationSummary(
+//            @AuthenticationPrincipal Client client){
+//
+//        GroupedNotificationsDto groupedNotificationsDto = clientDetailsService.getMyNotificationSummary(client);
+//        return ResponseEntity.ok(new ApiResponse<>(true, "", groupedNotificationsDto));
+//    }
+
+//    @GetMapping(value = RouteConstants.CLientAuth.NOTIFICATION_DETAILS)
+//    public ResponseEntity<ApiResponse<PaginatedResponse<NotificationDto>>> getNotificationGroup(
+//            @AuthenticationPrincipal Client client,
+//            @RequestParam(defaultValue = "0") int page,
+//            @PathVariable String group){
+//        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE);
+//        Page<NotificationDto> responsePage = clientDetailsService.getNotificationGroup(client, group, pageable);
+//
+//        PaginatedResponse<NotificationDto> paginatedResponse = new PaginatedResponse<>(
+//                responsePage.getContent(),
+//                responsePage.getNumber(),
+//                responsePage.getSize(),
+//                responsePage.getTotalElements(),
+//                responsePage.getTotalPages()
+//        );
+//        return ResponseEntity.ok(new ApiResponse<>(true, "", paginatedResponse));
+//    }
+
     @GetMapping(value = RouteConstants.CLientAuth.NOTIFICATION_PAGE)
-    public ResponseEntity<ApiResponse<GroupedNotificationsDto>> getMyNotificationSummary(
-            @AuthenticationPrincipal Client client){
-
-        GroupedNotificationsDto groupedNotificationsDto = clientDetailsService.getMyNotificationSummary(client);
-        return ResponseEntity.ok(new ApiResponse<>(true, "", groupedNotificationsDto));
-    }
-
-    @GetMapping(value = RouteConstants.CLientAuth.NOTIFICATION_DETAILS)
-    public ResponseEntity<ApiResponse<PaginatedResponse<NotificationDto>>> getNotificationGroup(
+    public ResponseEntity<ApiResponse<PaginatedResponse<NotificationDto>>>  getNotification(
             @AuthenticationPrincipal Client client,
-            @RequestParam(defaultValue = "0") int page,
-            @PathVariable String group){
-        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE);
-        Page<NotificationDto> responsePage = clientDetailsService.getNotificationGroup(client, group, pageable);
+            @PageableDefault(size = DEFAULT_PAGE_SIZE) final Pageable pageable){
 
+        Page<NotificationDto> responsePage = clientDetailsService.getNotifications(client, pageable);
         PaginatedResponse<NotificationDto> paginatedResponse = new PaginatedResponse<>(
                 responsePage.getContent(),
                 responsePage.getNumber(),
@@ -86,6 +103,22 @@ public class ProfileController {
                 responsePage.getTotalPages()
         );
         return ResponseEntity.ok(new ApiResponse<>(true, "", paginatedResponse));
+    }
+
+    @PatchMapping(value = RouteConstants.CLientAuth.MARK_NOTIFICATIONS_READ)
+    public ResponseEntity<ApiResponse<Void>>  markNotificationsRead(
+            @AuthenticationPrincipal Client client){
+        clientDetailsService.markNotificationsRead(client);
+
+        return ResponseEntity.ok(new ApiResponse<>(true, "", null));// TO Do :add translation with message
+    }
+
+    @PatchMapping(value = RouteConstants.CLientAuth.CLEAR_NOTIFICATIONS)
+    public ResponseEntity<ApiResponse<Void>>  clearNotifications(
+            @AuthenticationPrincipal Client client){
+        clientDetailsService.clearNotifications(client);
+
+        return ResponseEntity.ok(new ApiResponse<>(true, "", null));// TO Do :add translation with message
     }
 
     @PostMapping(value = RouteConstants.CLientAuth.UPDATE_PROFILE)
@@ -172,7 +205,7 @@ public class ProfileController {
     @PostMapping(value = RouteConstants.CLientAuth.TOGGLE_NOTIFICATION_PREFERENCE)
     public ResponseEntity<ApiResponse<NotificationPreferenceDTO>> toggleNotificationPreference(
             @Valid @RequestBody ToggleNotificationRequest request,
-            @AuthenticationPrincipal Client client) throws BadRequestException {
+            @AuthenticationPrincipal Client client) {
 
 
 
@@ -185,7 +218,7 @@ public class ProfileController {
     @PostMapping(value = RouteConstants.CLientAuth.TOGGLE_ALL_NOTIFICATION_PREFERENCE)
     public ResponseEntity<ApiResponse<List<NotificationPreferenceDTO>>> toggleAllNotificationPreference(
             @Valid @RequestBody ToggleAllNotificationRequest request,
-            @AuthenticationPrincipal Client client) throws BadRequestException {
+            @AuthenticationPrincipal Client client)  {
         List<NotificationPreferenceDTO> preferencesDTO = notificationPreferenceService.toggleAllNotifications(request, client);
 
         String message = getMessage("profile.updated");

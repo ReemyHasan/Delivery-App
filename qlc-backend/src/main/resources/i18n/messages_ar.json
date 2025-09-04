@@ -130,6 +130,8 @@
   "package_returned" : "تم إرجاع الطرد.",
   "package_returned_description" : "تم إرجاع الطرد إلى المرسل.",
 
-  "success_operation": "عملية ناجحة"
+  "success_operation": "عملية ناجحة",
+
+  "notification_not_found": "الاشعار غير موجود."
 
 }

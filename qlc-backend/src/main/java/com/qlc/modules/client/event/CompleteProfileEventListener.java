@@ -1,6 +1,7 @@
 package com.qlc.modules.client.event;
 
 
+import com.qlc.general.enums.ActorType;
 import com.qlc.general.enums.NotificationFlag;
 import com.qlc.general.enums.NotificationType;
 import com.qlc.general.enums.UserType;
@@ -40,7 +41,7 @@ public class CompleteProfileEventListener {
                 "notification_type", NotificationType.WELCOME.name()
         );
 
-        NotificationDto notificationDto = notificationService.createNotification(event.getClient().getId(), UserType.CLIENT.name(),
+        NotificationDto notificationDto = notificationService.createNotification(event.getClient().getId(), ActorType.CLIENT,
                 getMessage("account_setup_successful_title"),getMessage("account_setup_successful_message"), NotificationType.WELCOME);
         firebaseNotificationService.sendNotification(payload, notificationDto.title(), notificationDto.message(), event.getFcmToken());
     }
