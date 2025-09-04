@@ -93,7 +93,13 @@ public class EmployeeAuthService {
 
         verifyOtpAndActivate(employee, code, fingerprint,otpType);
 
-        String token = jwtService.generateToken(employee, false);
+        String token;
+
+        if (otpType == OtpType.PASSWORD_RESET) {
+            token = jwtService.generateResetToken(employee);
+        } else {
+            token = jwtService.generateToken(employee, false);
+        }
 
         return loginResponse(employee, token);
 

@@ -33,7 +33,7 @@ public class JwtService {
     private Long jwtExpiresMinutes;
 
     @Value("${jwt.token.reset-expiry}")
-    private Long resetTokenExpiryMillis;
+    private Long resetTokenExpiryMinutes;
 
     @Value("${jwt.token.refresh-token-days}")
     private Long refreshTokenExpiryDays;
@@ -114,5 +114,28 @@ public class JwtService {
         return Boolean.TRUE.equals(extractAllClaims(token, type).get("refresh", Boolean.class));
     }
 
+
+    public String generateResetToken(AuthUser user) {
+        Date issuedAtDate = new Date(System.currentTimeMillis());
+        long expiresToken = resetTokenExpiryMinutes * 60 * 1000;
+
+        Date expirationDate = new Date(System.currentTimeMillis() + expiresToken);
+
+        return Jwts.builder()
+                .subject(user.getUsername())
+                .claim("id", user.getId())
+                .claim("type", user.getType())
+                .claim("phone_number", user.getUsername())
+                .claim("resetPassword", true)
+                .issuedAt(issuedAtDate)
+                .expiration(expirationDate)
+                .signWith(getSignInKey(user.getType()))
+                .compact();
+    }
+
+    public boolean hasResetPasswordFlag(String token, UserType type) {
+        Claims claims = extractAllClaims(token, type);
+        return Boolean.TRUE.equals(claims.get("resetPassword"));
+    }
 
 }

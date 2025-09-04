@@ -137,5 +137,6 @@
   "notification_type_not_in_preferences": "Notification type is not in preferences.",
 
   "verify_your_phone_number": "Please, verify your phone number!",
-  "old_password_incorrect": "Old Password is Incorrect."
+  "old_password_incorrect": "Old Password is Incorrect.",
+  "reset.not.allowed" : "Reset Not allowed!"
 }

@@ -4,6 +4,7 @@ import com.qlc.general.enums.OtpType;
 import com.qlc.general.enums.UserType;
 import com.qlc.general.exception.CustomException;
 import com.qlc.infrastructure.service.JwtService;
+import com.qlc.modules.client.model.Client;
 import com.qlc.modules.employee.dto.request.ChangePasswordRequest;
 import com.qlc.modules.employee.dto.response.EmployeeAuthResponse;
 import com.qlc.modules.employee.model.Employee;
@@ -34,27 +35,12 @@ public class EmployeePasswordService {
         employeeDetailsService.save(employee);
     }
 
-
-
-    public void requestPasswordReset(String phoneNumber) {
-        Employee user = employeeDetailsService.findByPhoneNumber(phoneNumber);
-
-//        smsJobService.sendSmsVerificationCode(user.getPhoneNumber(), user.getId());
-
-    }
-
-    public EmployeeAuthResponse verifyOtpAndGenerateResetToken(String phoneNumber, String code, String fingerprint) throws BadRequestException {
-
-        Employee user = employeeDetailsService.findByPhoneNumber(phoneNumber);
-
-        authService.verifyOtp(user,code, OtpType.PASSWORD_RESET, fingerprint);
-        String token =  jwtService.generateToken(user, false);
-
-        return authService.loginResponse(user, token);
-    }
-
-    public void resetPassword(Employee employee, String newPassword) {
-
+    public void resetPassword(String token, String newPassword) {
+        if (!jwtService.hasResetPasswordFlag(token, UserType.EMPLOYEE)) {
+            throw new CustomException(getMessage("reset.not.allowed"));
+        }
+        String phoneNumber = jwtService.extractPhoneNumber(token, UserType.EMPLOYEE);
+        Employee employee = employeeDetailsService.findByPhoneNumber(phoneNumber);
         employee.setPassword(passwordEncoder.encode(newPassword));
         employeeDetailsService.save(employee);
     }

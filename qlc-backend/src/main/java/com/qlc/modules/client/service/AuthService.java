@@ -131,8 +131,12 @@ public class AuthService {
         }
         verifyOtpAndActivate(client, code, fingerprint,otpType);
 
-        String token = jwtService.generateToken(client, false);
-
+        String token;
+        if (otpType == OtpType.PASSWORD_RESET) {
+            token = jwtService.generateResetToken(client);
+        } else {
+            token = jwtService.generateToken(client, false);
+        }
         return loginResponse(client, token);
 
     }
