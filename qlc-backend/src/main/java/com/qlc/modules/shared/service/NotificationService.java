@@ -53,15 +53,10 @@ public class NotificationService {
         notificationRepository.save(notification);
     }
 
+    @Transactional
     public void markNotificationsRead(Long actorId, ActorType actorType) {
-        List<Notification> notifications = notificationRepository.findByActorIdAndActorTypeAndIsReadFalse(
-                actorId,
-                actorType);
-        notifications.forEach(notification ->
-        {
-            notification.setRead(true);
-            notificationRepository.save(notification);
-        });
+        notificationRepository.markNotificationsRead(actorId, actorType);
+
     }
 
     @Transactional

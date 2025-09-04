@@ -8,8 +8,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -21,6 +23,12 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     Page<Notification> findByActorIdAndActorTypeOrderByCreatedAtDesc(Long actorId, ActorType actorType, Pageable pageable);
 
     List<Notification>  findByActorIdAndActorTypeAndIsReadFalse(Long actorId, ActorType actorType);
+
+
+    @Transactional
+    @Modifying
+    @Query("UPDATE Notification n SET n.isRead = true WHERE n.actorId = :actorId AND n.actorType = :actorType AND n.isRead = false")
+    void markNotificationsRead(@Param("actorId") Long actorId, @Param("actorType") ActorType actorType);
 
     void deleteByActorIdAndActorType(Long actorId, ActorType actorType);
 
