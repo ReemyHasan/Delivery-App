@@ -110,7 +110,7 @@ public class ProfileController {
             @AuthenticationPrincipal Client client){
         clientDetailsService.markNotificationsRead(client);
         String message = getMessage("notifications.marked_as_read");
-        return ResponseEntity.ok(new ApiResponse<>(true, message, null));// TO Do :add translation with message
+        return ResponseEntity.ok(new ApiResponse<>(true, message, null));
     }
 
     @PatchMapping(value = RouteConstants.CLientAuth.CLEAR_NOTIFICATIONS)
@@ -118,7 +118,7 @@ public class ProfileController {
             @AuthenticationPrincipal Client client){
         clientDetailsService.clearNotifications(client);
         String message = getMessage("notifications.cleared");
-        return ResponseEntity.ok(new ApiResponse<>(true, message, null));// TO Do :add translation with message
+        return ResponseEntity.ok(new ApiResponse<>(true, message, null));
     }
 
     @PostMapping(value = RouteConstants.CLientAuth.UPDATE_PROFILE)
