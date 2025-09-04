@@ -38,10 +38,14 @@ public class EmployeePasswordController {
     }
 
     @PostMapping(RouteConstants.EmployeeAuth.RESET_PASSWORD)
-    public ResponseEntity<ApiResponse<Void>> resetPassword(@AuthenticationPrincipal Employee employee,
+    public ResponseEntity<ApiResponse<Void>> resetPassword(@RequestHeader("Authorization") String authHeader,
                                                            @Valid @RequestBody ResetPasswordRequest request) {
-        passwordService.resetPassword(employee, request.getNewPassword());
 
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            passwordService.resetPassword(token, request.getNewPassword());
+
+        }
 
         String message = getMessage("password.changed");
         return ResponseEntity.ok(new ApiResponse<>(true, message, null));

@@ -139,5 +139,6 @@
   "verify_your_phone_number": "Please, verify your phone number!",
   "old_password_incorrect": "Old Password is Incorrect.",
 
-  "notification_not_found": "NO such notification."
+  "notification_not_found": "NO such notification.",
+  "reset.not.allowed" : "Reset Not allowed!"
 }

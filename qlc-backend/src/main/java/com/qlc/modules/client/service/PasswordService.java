@@ -37,9 +37,12 @@ public class PasswordService {
     }
 
 
-    public void resetPassword(Client client, String newPassword) {
-
-
+    public void resetPassword(String token, String newPassword) {
+        if (!jwtService.hasResetPasswordFlag(token, UserType.CLIENT)) {
+            throw new CustomException(getMessage("reset.not.allowed"));
+        }
+        String phoneNumber = jwtService.extractPhoneNumber(token, UserType.CLIENT);
+        Client client = clientDetailsService.findByPhoneNumber(phoneNumber);
         client.setPassword(passwordEncoder.encode(newPassword));
         clientDetailsService.save(client);
     }

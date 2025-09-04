@@ -37,9 +37,16 @@ public class PasswordController {
     }
 
     @PostMapping(RouteConstants.CLientAuth.RESET_PASSWORD)
-    public ResponseEntity<ApiResponse<Void>> resetPassword(@AuthenticationPrincipal Client client,
+    public ResponseEntity<ApiResponse<Void>> resetPassword(@RequestHeader("Authorization") String authHeader,
                                                            @Valid @RequestBody ResetPasswordRequest request) {
-        passwordService.resetPassword(client, request.getNewPassword());
+
+
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            passwordService.resetPassword(token, request.getNewPassword());
+
+        }
+
 
 
         String message = getMessage("password.changed");
