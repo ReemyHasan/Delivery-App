@@ -1,6 +1,8 @@
 package com.qlc.modules.shared.model;
 
 
+import com.qlc.general.enums.ActorType;
+import com.qlc.general.enums.NotificationType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -25,11 +27,13 @@ public class Notification {
 
     private String title;
     private String message;
-    private String notificationType;  // general.enums.NotificationType
+    @Enumerated(EnumType.STRING)
+    private NotificationType notificationType;  // general.enums.NotificationType
     private boolean isRead = false;
 
     private Long actorId;
-    private String actorType; // CLIENT, EMPLOYEE
+    @Enumerated(EnumType.STRING)
+    private ActorType actorType; // CLIENT, EMPLOYEE
 
     @CreationTimestamp
     private LocalDateTime createdAt;

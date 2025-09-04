@@ -1,6 +1,6 @@
 package com.qlc.modules.client.service;
 
-import com.qlc.general.enums.UserType;
+import com.qlc.general.enums.ActorType;
 import com.qlc.infrastructure.service.MediaService;
 import com.qlc.modules.client.event.CompleteProfileEvent;
 import com.qlc.modules.shared.dto.request.ChangeLanguageRequest;
@@ -14,7 +14,6 @@ import com.qlc.modules.client.repository.ClientRepository;
 import com.qlc.general.enums.Gender;
 import com.qlc.general.enums.Language;
 import com.qlc.modules.client.model.ProfileReviewStatus;
-import com.qlc.modules.shared.dto.response.GroupedNotificationsDto;
 import com.qlc.modules.shared.dto.response.NotificationDto;
 import com.qlc.modules.shared.model.City;
 import com.qlc.modules.shared.model.Governorate;
@@ -132,12 +131,17 @@ public class ClientDetailsService implements UserDetailsService {
     public ClientDTO getMyProfile(Client client){
         return clientMapper.toDto(client);
     }
-    public GroupedNotificationsDto getMyNotificationSummary(Client client){
-        return notificationService.getGroupedNotifications(client.getId(), UserType.CLIENT.name());
-    }
 
-    public Page<NotificationDto> getNotificationGroup(Client client, String group, Pageable pageable){
-        return notificationService.getNotificationsByGroup(client.getId(), UserType.CLIENT.name(), group, pageable);
+//    public GroupedNotificationsDto getMyNotificationSummary(Client client){
+//        return notificationService.getGroupedNotifications(client.getId(), UserType.CLIENT.name());
+//    }
+//
+//    public Page<NotificationDto> getNotificationGroup(Client client, String group, Pageable pageable){
+//        return notificationService.getNotificationsByGroup(client.getId(), UserType.CLIENT.name(), group, pageable);
+//    }
+
+    public Page<NotificationDto> getNotifications(Client client,  Pageable pageable){
+        return notificationService.getNotifications(client.getId(), ActorType.CLIENT,pageable);
     }
 
     public void setPreferredLanguage(ChangeLanguageRequest request, Client client) {

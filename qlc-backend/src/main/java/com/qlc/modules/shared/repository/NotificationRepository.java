@@ -1,5 +1,6 @@
 package com.qlc.modules.shared.repository;
 
+import com.qlc.general.enums.ActorType;
 import com.qlc.modules.shared.model.Notification;
 import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.domain.Page;
@@ -16,7 +17,7 @@ import java.util.Map;
 public interface NotificationRepository extends JpaRepository<Notification, Long>, JpaSpecificationExecutor<Notification> {
 
 
-    Page<Notification> findByActorIdAndActorTypeOrderByCreatedAtDesc(Long actorId, String actorType, Pageable pageable);
+    Page<Notification> findByActorIdAndActorTypeOrderByCreatedAtDesc(Long actorId, ActorType actorType, Pageable pageable);
 
 
     @Query(value = """
