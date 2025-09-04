@@ -88,7 +88,7 @@ public class OtpService {
         otpRepository.save(otp);
         smsService.sendOtp(phone, code); // your custom SMS sender
 
-        failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("otp.sent"), true);
+        failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("otp.sent"), false);
 
     }
 

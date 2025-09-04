@@ -81,9 +81,9 @@ public class PackageController {
 
     }
 
-    @PostMapping(RouteConstants.ClientPackage.SENT_PACKAGES)
+    @GetMapping(RouteConstants.ClientPackage.SENT_PACKAGES)
     public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> sentPackages(
-            @RequestBody(required = false) FilterPackagesList request,
+            @ModelAttribute FilterPackagesList request,
             @RequestParam(defaultValue = "0") int page,
             @AuthenticationPrincipal Client client) throws BadRequestException {
 
@@ -105,9 +105,9 @@ public class PackageController {
     }
 
 
-    @PostMapping(RouteConstants.ClientPackage.RECEIVED_PACKAGES)
+    @GetMapping(RouteConstants.ClientPackage.RECEIVED_PACKAGES)
     public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> receivePackages(
-            @RequestBody(required = false) FilterPackagesList request,
+            @ModelAttribute FilterPackagesList request,
             @RequestParam(defaultValue = "0") int page,
             @AuthenticationPrincipal Client client) throws BadRequestException {
 
@@ -130,9 +130,9 @@ public class PackageController {
 
 
 
-    @PostMapping(RouteConstants.ClientPackage.ALL_PACKAGES)
+    @GetMapping(RouteConstants.ClientPackage.ALL_PACKAGES)
     public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> myPackages(
-            @RequestBody(required = false) FilterPackagesList request,
+            @ModelAttribute FilterPackagesList request,
             @RequestParam(defaultValue = "0") int page,
             @AuthenticationPrincipal Client client) {
 

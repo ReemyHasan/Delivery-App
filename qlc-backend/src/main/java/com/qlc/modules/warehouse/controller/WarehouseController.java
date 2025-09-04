@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @RestController
 @RequiredArgsConstructor
@@ -23,9 +22,9 @@ public class WarehouseController {
 
     private final WarehouseService warehouseService;
 
-    @PostMapping(RouteConstants.ClientWarehouse.WAREHOUSES)
+    @GetMapping(RouteConstants.ClientWarehouse.WAREHOUSES)
     public ResponseEntity<ApiResponse<List<WarehouseClientDTO>>> clientWarehouses(
-            @Valid @RequestBody(required = true) FilterWarehousesList request){
+            @Valid @ModelAttribute FilterWarehousesList request){
 
         List<WarehouseClientDTO> response = warehouseService.getSuggestedWarehouses(request);
         return ResponseEntity.ok( new ApiResponse<>(true, "", response));
@@ -34,9 +33,9 @@ public class WarehouseController {
 
 
 
-    @PostMapping(RouteConstants.EmployeeWarehouse.WAREHOUSES)
+    @GetMapping(RouteConstants.EmployeeWarehouse.WAREHOUSES)
     public ResponseEntity<ApiResponse<List<WarehouseEmployeeDTO>>> employeeWarehouses(
-            @Valid @RequestBody(required = true) FilterWarehousesList request){
+            @Valid @ModelAttribute FilterWarehousesList request){
 
         List<WarehouseEmployeeDTO> response = warehouseService.getEmployeeSuggestedWarehouses(request);
         return ResponseEntity.ok( new ApiResponse<>(true, "", response));

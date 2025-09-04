@@ -17,32 +17,22 @@ import java.util.List;
 public class FilterWarehousesList  implements Filterable<Warehouse> {
 
     @NotNull(message = "{field.is_required}")
-    @Valid
-    private FilterWarehousesList.Filter filter;
+    private Long governorateId;
+    private Long cityId;
 
-    @Getter
-    @Setter
-    private static class Filter {
-        @NotNull(message = "{field.is_required}")
-        private Long governorateId;
-        private Long cityId;
-
-
-    }
 
     @Override
     public Specification<Warehouse> toSpecification() {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            if (filter != null) {
-                if (filter.getCityId() != null) {
-                    predicates.add(cb.equal(root.get("city").get("id"), filter.getCityId()));
-                }
-                if (filter.getGovernorateId() != null) {
-                    predicates.add(cb.equal(root.get("governorate").get("id"), filter.getGovernorateId()));
-                }
+            if (cityId != null) {
+                predicates.add(cb.equal(root.get("city").get("id"), cityId));
             }
+            if (governorateId != null) {
+                predicates.add(cb.equal(root.get("governorate").get("id"), governorateId));
+            }
+
 
             return predicates.isEmpty() ? null : cb.and(predicates.toArray(new Predicate[0]));
         };
