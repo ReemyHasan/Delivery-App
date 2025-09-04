@@ -3,6 +3,7 @@ package com.qlc.modules.shared.repository;
 import com.qlc.general.enums.ActorType;
 import com.qlc.modules.shared.model.Notification;
 import io.lettuce.core.dynamic.annotation.Param;
+import io.micrometer.observation.ObservationFilter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -18,6 +19,10 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
 
     Page<Notification> findByActorIdAndActorTypeOrderByCreatedAtDesc(Long actorId, ActorType actorType, Pageable pageable);
+
+    List<Notification>  findByActorIdAndActorTypeAndIsReadFalse(Long actorId, ActorType actorType);
+
+    void deleteByActorIdAndActorType(Long actorId, ActorType actorType);
 
 
     @Query(value = """
@@ -52,4 +57,5 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
             created_at DESC
         """, nativeQuery = true)
     List<Map<String, Object>> findTop3Grouped(@Param("actorId") Long actorId, @Param("actorType") String actorType);
+
 }

@@ -144,6 +144,14 @@ public class ClientDetailsService implements UserDetailsService {
         return notificationService.getNotifications(client.getId(), ActorType.CLIENT,pageable);
     }
 
+    public void markNotificationsRead(Client client) {
+        notificationService.markNotificationsRead(client.getId(), ActorType.CLIENT);
+    }
+
+    public void clearNotifications(Client client) {
+        notificationService.clearNotifications(client.getId(), ActorType.CLIENT);
+    }
+
     public void setPreferredLanguage(ChangeLanguageRequest request, Client client) {
 
 

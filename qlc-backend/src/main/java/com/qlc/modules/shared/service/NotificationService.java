@@ -10,6 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 
 @Service
@@ -24,6 +27,7 @@ public class NotificationService {
                 .actorType(actorType)
                 .title(title)
                 .message(message)
+                .isRead(false)
                 .build();
         notificationRepository.save(notification);
 
@@ -37,6 +41,22 @@ public class NotificationService {
                 pageable).map(NotificationMapper::toDto);
     }
 
+    public void markNotificationsRead(Long actorId, ActorType actorType) {
+        List<Notification> notifications = notificationRepository.findByActorIdAndActorTypeAndIsReadFalse(
+                actorId,
+                actorType);
+        notifications.forEach(notification ->
+        {
+            notification.setRead(true);
+            notificationRepository.save(notification);
+        });
+    }
+    @Transactional
+    public void clearNotifications(Long actorId, ActorType actorType) {
+        notificationRepository.deleteByActorIdAndActorType(
+                actorId,
+                actorType);
+    }
 
 
 //    public GroupedNotificationsDto getGroupedNotifications(Long actorId, String actorType) {

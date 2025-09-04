@@ -105,6 +105,40 @@ public class ProfileController {
         return ResponseEntity.ok(new ApiResponse<>(true, "", paginatedResponse));
     }
 
+    @PostMapping(value = RouteConstants.CLientAuth.MARK_NOTIFICATIONS_READ)
+    public ResponseEntity<ApiResponse<PaginatedResponse<NotificationDto>>>  markNotificationsRead(
+            @AuthenticationPrincipal Client client,
+            @PageableDefault(size = 10) final Pageable pageable){
+        clientDetailsService.markNotificationsRead(client);
+        // to return notifications on the page where user is
+        Page<NotificationDto> responsePage = clientDetailsService.getNotifications(client, pageable);
+        PaginatedResponse<NotificationDto> paginatedResponse = new PaginatedResponse<>(
+                responsePage.getContent(),
+                responsePage.getNumber(),
+                responsePage.getSize(),
+                responsePage.getTotalElements(),
+                responsePage.getTotalPages()
+        );
+        return ResponseEntity.ok(new ApiResponse<>(true, "", paginatedResponse));
+    }
+
+    @PostMapping(value = RouteConstants.CLientAuth.CLEAR_NOTIFICATIONS)
+    public ResponseEntity<ApiResponse<PaginatedResponse<NotificationDto>>>  clearNotifications(
+            @AuthenticationPrincipal Client client,
+            @PageableDefault(size = 10) final Pageable pageable){
+        clientDetailsService.clearNotifications(client);
+        // to return empty notification list
+        Page<NotificationDto> responsePage = clientDetailsService.getNotifications(client, pageable);
+        PaginatedResponse<NotificationDto> paginatedResponse = new PaginatedResponse<>(
+                responsePage.getContent(),
+                responsePage.getNumber(),
+                responsePage.getSize(),
+                responsePage.getTotalElements(),
+                responsePage.getTotalPages()
+        );
+        return ResponseEntity.ok(new ApiResponse<>(true, "", paginatedResponse));
+    }
+
     @PostMapping(value = RouteConstants.CLientAuth.UPDATE_PROFILE)
     public ResponseEntity<ApiResponse<ClientDTO>> updateProfile(
             @Valid @RequestBody UpdateProfileRequest request,
