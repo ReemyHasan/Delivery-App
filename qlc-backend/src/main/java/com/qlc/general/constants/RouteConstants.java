@@ -29,6 +29,7 @@ public class RouteConstants {
         public static final String UPDATE_PROFILE_IMAGE = ROOT + "/update-profile-image";
         public static final String GET_NOTIFICATION_PREFERENCES = ROOT + "/notifications-sittings";
         public static final String TOGGLE_NOTIFICATION_PREFERENCE = ROOT + "/toggle-notification";
+        public static final String TOGGLE_ALL_NOTIFICATION_PREFERENCE = ROOT + "/toggle-all-notification";
 
 
     }

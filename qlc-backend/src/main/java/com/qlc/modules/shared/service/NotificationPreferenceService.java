@@ -5,6 +5,7 @@ import com.qlc.general.enums.NotificationType;
 import com.qlc.general.enums.UserType;
 import com.qlc.general.exception.CustomException;
 import com.qlc.infrastructure.service.RedisCacheService;
+import com.qlc.modules.client.dto.request.ToggleAllNotificationRequest;
 import com.qlc.modules.client.dto.request.ToggleNotificationRequest;
 import com.qlc.modules.client.dto.response.NotificationPreferenceDTO;
 import com.qlc.modules.client.mapper.NotificationPreferenceMapper;
@@ -97,5 +98,16 @@ public class NotificationPreferenceService {
         NotificationPreferenceDTO dto = NotificationPreferenceMapper.toDto(request);
         NotificationPreference preference = NotificationPreferenceMapper.toEntity(dto,user);
         return  NotificationPreferenceMapper.toDto(notificationPreferenceRepository.save(preference));
+    }
+
+    public List<NotificationPreferenceDTO> toggleAllNotifications(ToggleAllNotificationRequest request, AuthUser user) {
+        List<NotificationPreference> preferences = notificationPreferenceRepository.findByActorIdAndActorType(user.getId(), user.getType());
+
+        preferences.forEach(preference -> {
+            preference.setEnabled(!request.getToggleOff());
+            notificationPreferenceRepository.save(preference);
+        });
+        redisCacheService.evict(Preferences_KEY_PREFIX+user.getType()+":"+user.getId());
+        return getPreferences(user);
     }
 }

@@ -1,6 +1,7 @@
 package com.qlc.modules.client.controller;
 
 import com.qlc.general.utils.PaginatedResponse;
+import com.qlc.modules.client.dto.request.ToggleAllNotificationRequest;
 import com.qlc.modules.client.dto.request.ToggleNotificationRequest;
 import com.qlc.modules.client.dto.response.NotificationPreferenceDTO;
 import com.qlc.modules.shared.dto.request.ChangeLanguageRequest;
@@ -176,6 +177,16 @@ public class ProfileController {
 
 
         NotificationPreferenceDTO preferencesDTO = notificationPreferenceService.togglePreference(request, client);
+
+        String message = getMessage("profile.updated");
+        return ResponseEntity.ok(new ApiResponse<>(true, message, preferencesDTO));
+    }
+
+    @PostMapping(value = RouteConstants.CLientAuth.TOGGLE_ALL_NOTIFICATION_PREFERENCE)
+    public ResponseEntity<ApiResponse<List<NotificationPreferenceDTO>>> toggleAllNotificationPreference(
+            @Valid @RequestBody ToggleAllNotificationRequest request,
+            @AuthenticationPrincipal Client client) throws BadRequestException {
+        List<NotificationPreferenceDTO> preferencesDTO = notificationPreferenceService.toggleAllNotifications(request, client);
 
         String message = getMessage("profile.updated");
         return ResponseEntity.ok(new ApiResponse<>(true, message, preferencesDTO));
