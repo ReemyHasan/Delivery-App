@@ -127,7 +127,7 @@
   "update_package_by_employee_description": "Ein Mitarbeiter hat die Paketdetails aktualisiert.",
   "package_returned": "Das Paket wurde zurückgesendet.",
   "package_returned_description": "Das Paket wurde an den Absender zurückgesendet.",
-  "success_operation": "Erfolgreiche Operation"
+  "success_operation": "Erfolgreiche Operation",
 
-
+  "notification_not_found": "Benachrichtigung nicht gefunden."
 }

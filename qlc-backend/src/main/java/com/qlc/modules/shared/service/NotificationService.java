@@ -2,6 +2,7 @@ package com.qlc.modules.shared.service;
 
 import com.qlc.general.enums.ActorType;
 import com.qlc.general.enums.NotificationType;
+import com.qlc.general.exception.CustomException;
 import com.qlc.modules.shared.dto.response.NotificationDto;
 import com.qlc.modules.shared.mapper.NotificationMapper;
 import com.qlc.modules.shared.model.Notification;
@@ -13,6 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
+
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 
 @Service
@@ -41,6 +45,14 @@ public class NotificationService {
                 pageable).map(NotificationMapper::toDto);
     }
 
+    public void markNotificationRead(Long actorId, ActorType actorType, Long notificationId) {
+        Notification notification = notificationRepository.findById(notificationId)
+                .orElseThrow(() -> new CustomException(getMessage("notification_not_found")));
+
+        notification.setRead(true);
+        notificationRepository.save(notification);
+    }
+
     public void markNotificationsRead(Long actorId, ActorType actorType) {
         List<Notification> notifications = notificationRepository.findByActorIdAndActorTypeAndIsReadFalse(
                 actorId,
@@ -51,6 +63,7 @@ public class NotificationService {
             notificationRepository.save(notification);
         });
     }
+
     @Transactional
     public void clearNotifications(Long actorId, ActorType actorType) {
         notificationRepository.deleteByActorIdAndActorType(
