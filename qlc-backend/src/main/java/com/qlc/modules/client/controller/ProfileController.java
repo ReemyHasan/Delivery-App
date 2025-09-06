@@ -92,8 +92,9 @@ public class ProfileController {
     @GetMapping(value = RouteConstants.CLientAuth.NOTIFICATION_PAGE)
     public ResponseEntity<ApiResponse<PaginatedResponse<NotificationDto>>>  getNotification(
             @AuthenticationPrincipal Client client,
-            @PageableDefault(size = DEFAULT_PAGE_SIZE) final Pageable pageable){
+            @RequestParam(defaultValue = "0") int page){
 
+        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE);
         Page<NotificationDto> responsePage = clientDetailsService.getNotifications(client, pageable);
         PaginatedResponse<NotificationDto> paginatedResponse = new PaginatedResponse<>(
                 responsePage.getContent(),

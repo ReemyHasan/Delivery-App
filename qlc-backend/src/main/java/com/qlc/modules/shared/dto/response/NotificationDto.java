@@ -10,5 +10,5 @@ public record NotificationDto(
         String message,
         NotificationType notificationType,
         boolean isRead,
-        LocalDateTime createdAt
+        String createdAt
 ) {}

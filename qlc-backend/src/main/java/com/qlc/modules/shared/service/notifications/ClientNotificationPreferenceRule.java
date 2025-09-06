@@ -17,7 +17,6 @@ public class ClientNotificationPreferenceRule implements NotificationPreferenceR
     @Override
     public Set<NotificationType> getSupportedNotificationTypes() {
         return EnumSet.of(
-                NotificationType.OFFER,
                 NotificationType.PROMO_AND_DISCOUNT,
                 NotificationType.PAYMENT,
                 NotificationType.CASHBACK,

@@ -22,8 +22,8 @@ public class RouteConstants {
 
         public static final String UPDATE_PROFILE = ROOT + "/update-profile";
         public static final String GET_PROFILE = ROOT + "/my-profile";
-        public static final String NOTIFICATION_PAGE = ROOT + "/my-notification-summary";
-        public static final String NOTIFICATION_DETAILS = ROOT + "/my-notification/{group}";
+        public static final String NOTIFICATION_PAGE = ROOT + "/my-notifications";
+//        public static final String NOTIFICATION_DETAILS = ROOT + "/my-notification/{group}";
         public static final String MARK_NOTIFICATIONS_READ = ROOT + "/mark-notifications-read";
         public static final String CLEAR_NOTIFICATIONS = ROOT + "/clear-notifications";
 
@@ -33,6 +33,7 @@ public class RouteConstants {
         public static final String TOGGLE_NOTIFICATION_PREFERENCE = ROOT + "/toggle-notification";
         public static final String TOGGLE_ALL_NOTIFICATION_PREFERENCE = ROOT + "/toggle-all-notification";
 
+        public static final String REFRESH_TOKEN = ROOT + "/refresh-token";
 
     }
 

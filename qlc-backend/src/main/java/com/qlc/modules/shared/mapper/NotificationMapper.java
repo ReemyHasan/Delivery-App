@@ -3,6 +3,8 @@ package com.qlc.modules.shared.mapper;
 import com.qlc.modules.shared.dto.response.NotificationDto;
 import com.qlc.modules.shared.model.Notification;
 
+import static com.qlc.general.utils.PublicFunctions.humanReadableTime;
+
 public class NotificationMapper {
     public static NotificationDto toDto(Notification entity) {
         return new NotificationDto(
@@ -11,7 +13,7 @@ public class NotificationMapper {
                 entity.getMessage(),
                 entity.getNotificationType(),
                 entity.isRead(),
-                entity.getCreatedAt()
+                humanReadableTime(entity.getCreatedAt())
         );
     }
 }

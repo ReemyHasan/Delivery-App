@@ -9,6 +9,8 @@ import org.springframework.stereotype.Component;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.Base64;
 
 @Component
@@ -59,5 +61,23 @@ public class PublicFunctions {
 
     public static Float safeFloat(Float value) {
         return value == null ? 0.0f : value;
+    }
+
+
+    public static String humanReadableTime(LocalDateTime dateTime) {
+        if (dateTime == null) return "Unknown";
+
+        LocalDateTime now = LocalDateTime.now();
+        Duration duration = Duration.between(dateTime, now);
+
+        long seconds = duration.getSeconds();
+
+        if (seconds < 60) return "just now";
+        if (seconds < 3600) return seconds / 60 + " minute" + (seconds / 60 > 1 ? "s" : "") + " ago";
+        if (seconds < 86400) return seconds / 3600 + " hour" + (seconds / 3600 > 1 ? "s" : "") + " ago";
+        if (seconds < 2592000) return seconds / 86400 + " day" + (seconds / 86400 > 1 ? "s" : "") + " ago";
+        if (seconds < 31536000) return seconds / 2592000 + " month" + (seconds / 2592000 > 1 ? "s" : "") + " ago";
+
+        return seconds / 31536000 + " year" + (seconds / 31536000 > 1 ? "s" : "") + " ago";
     }
 }
