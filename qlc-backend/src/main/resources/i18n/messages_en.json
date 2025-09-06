@@ -140,5 +140,9 @@
   "old_password_incorrect": "Old Password is Incorrect.",
 
   "notification_not_found": "NO such notification.",
-  "reset.not.allowed" : "Reset Not allowed!"
+  "reset.not.allowed" : "Reset Not allowed!",
+
+  "notifications.cleared": "Notifications cleared.",
+  "notifications.marked_as_read": "Notifications marked as read."
+
 }

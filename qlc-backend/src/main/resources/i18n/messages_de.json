@@ -129,5 +129,8 @@
   "package_returned_description": "Das Paket wurde an den Absender zurückgesendet.",
   "success_operation": "Erfolgreiche Operation",
 
-  "notification_not_found": "Benachrichtigung nicht gefunden."
+  "notification_not_found": "Benachrichtigung nicht gefunden.",
+
+  "notifications.cleared": "Benachrichtigungen wurden gelöscht.",
+  "notifications.marked_as_read": "Benachrichtigungen wurden als gelesen markiert."
 }

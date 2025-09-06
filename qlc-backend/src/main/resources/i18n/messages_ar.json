@@ -132,6 +132,8 @@
 
   "success_operation": "عملية ناجحة",
 
-  "notification_not_found": "الاشعار غير موجود."
+  "notification_not_found": "الاشعار غير موجود.",
 
+  "notifications.cleared": "تم مسح الإشعارات.",
+  "notifications.marked_as_read": "تم وضع علامة مقروء على الإشعارات."
 }
