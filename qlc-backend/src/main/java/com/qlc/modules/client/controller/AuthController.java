@@ -37,18 +37,18 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping(RouteConstants.CLientAuth.REGISTER)
-    public ResponseEntity<ApiResponse<AuthResponse>> register( @RequestHeader(name = "X-Device-Id", required = true) String deviceId,
-                                                               @RequestHeader(name = "X-OS-Version", required = true) String osVersion,
-                                                               @RequestHeader(name = "X-Screen-Size", required = true) String screenSize,
-                                                               @NotNull
-                                                                      @Valid
-                                                                      @RequestBody RegisterRequest request) throws BadRequestException {
+    public ResponseEntity<ApiResponse<AuthResponse>> register(@RequestHeader(name = "X-Device-Id", required = true) String deviceId,
+                                                              @RequestHeader(name = "X-OS-Version", required = true) String osVersion,
+                                                              @RequestHeader(name = "X-Screen-Size", required = true) String screenSize,
+                                                              @NotNull
+                                                              @Valid
+                                                              @RequestBody RegisterRequest request) throws BadRequestException {
 
         validateHeaders(deviceId, osVersion, screenSize);
         String fingerprint = generateFingerprint(deviceId, osVersion, screenSize, request.getPhoneNumber());
         AuthResponse response = authService.register(request, fingerprint);
 
-        String message =  getMessage("register.success");
+        String message = getMessage("register.success");
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new ApiResponse<>(true, message, response));
@@ -57,10 +57,10 @@ public class AuthController {
 
 
     @PostMapping(RouteConstants.CLientAuth.VERIFY_OTP)
-    public ResponseEntity<ApiResponse<AuthResponse>> verifyOtp( @RequestHeader(name = "X-Device-Id", required = true) String deviceId,
-                                                        @RequestHeader(name = "X-OS-Version", required = true) String osVersion,
-                                                        @RequestHeader(name = "X-Screen-Size", required = true) String screenSize,
-                                                        @Valid @RequestBody VerifyOtpRequest request)  throws BadRequestException {
+    public ResponseEntity<ApiResponse<AuthResponse>> verifyOtp(@RequestHeader(name = "X-Device-Id", required = true) String deviceId,
+                                                               @RequestHeader(name = "X-OS-Version", required = true) String osVersion,
+                                                               @RequestHeader(name = "X-Screen-Size", required = true) String screenSize,
+                                                               @Valid @RequestBody VerifyOtpRequest request) throws BadRequestException {
 
 
         validateHeaders(deviceId, osVersion, screenSize);
@@ -70,22 +70,22 @@ public class AuthController {
 
         String fingerprint = generateFingerprint(deviceId, osVersion, screenSize, user.getPhoneNumber());
 
-        AuthResponse response = authService.verifyOtp(user, request.getCode(), OtpType.valueOf(request.getType()),fingerprint);
+        AuthResponse response = authService.verifyOtp(user, request.getCode(), OtpType.valueOf(request.getType()), fingerprint);
 
         String message = getMessage("otp.verified_success");
         return ResponseEntity.ok(new ApiResponse<>(true, message, response));
     }
 
     @PostMapping(RouteConstants.CLientAuth.LOGIN)
-    public ResponseEntity<ApiResponse<AuthResponse>> login( @RequestHeader(name = "X-Device-Id", required = true) String deviceId,
-                                                            @RequestHeader(name = "X-OS-Version", required = true) String osVersion,
-                                                            @RequestHeader(name = "X-Screen-Size", required = true) String screenSize,
-                                                            @Valid @RequestBody LoginRequest request) throws BadRequestException {
+    public ResponseEntity<ApiResponse<AuthResponse>> login(@RequestHeader(name = "X-Device-Id", required = true) String deviceId,
+                                                           @RequestHeader(name = "X-OS-Version", required = true) String osVersion,
+                                                           @RequestHeader(name = "X-Screen-Size", required = true) String screenSize,
+                                                           @Valid @RequestBody LoginRequest request) throws BadRequestException {
 
         validateHeaders(deviceId, osVersion, screenSize);
         String fingerprint = generateFingerprint(deviceId, osVersion, screenSize, request.getPhoneNumber());
 
-        AuthResponse response = authService.login(request,fingerprint);
+        AuthResponse response = authService.login(request, fingerprint);
 
         String message = getMessage("login.success");
         return ResponseEntity.status(HttpStatus.OK)
@@ -108,10 +108,10 @@ public class AuthController {
 
 
     @PostMapping(RouteConstants.CLientAuth.RESEND_VERIFY_OTP)
-    public ResponseEntity<ApiResponse<Void>> resendVerificationCode( @RequestHeader(name = "X-Device-Id", required = true) String deviceId,
-                                                                     @RequestHeader(name = "X-OS-Version", required = true) String osVersion,
-                                                                     @RequestHeader(name = "X-Screen-Size", required = true) String screenSize,
-                                                                     @Valid @RequestBody ResendOtpRequest request
+    public ResponseEntity<ApiResponse<Void>> resendVerificationCode(@RequestHeader(name = "X-Device-Id", required = true) String deviceId,
+                                                                    @RequestHeader(name = "X-OS-Version", required = true) String osVersion,
+                                                                    @RequestHeader(name = "X-Screen-Size", required = true) String screenSize,
+                                                                    @Valid @RequestBody ResendOtpRequest request
     ) throws BadRequestException {
 
         validateHeaders(deviceId, osVersion, screenSize);
@@ -122,7 +122,7 @@ public class AuthController {
         String fingerprint = generateFingerprint(deviceId, osVersion, screenSize, user.getPhoneNumber());
 
 
-        authService.resendCode(username,fingerprint, OtpType.valueOf(request.getType()));
+        authService.resendCode(username, fingerprint, OtpType.valueOf(request.getType()));
 
         String message = getMessage("resend_verification_code");
 
@@ -137,9 +137,20 @@ public class AuthController {
     public ResponseEntity<ApiResponse<Void>> updateFcmToken(@RequestBody Map<String, String> request,
                                                             @AuthenticationPrincipal Client client) {
 
-            authService.updateFcmToken(request.get("fcm_token") , client);
+        authService.updateFcmToken(request.get("fcm_token"), client);
 
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("success_operation"), null));
     }
 
+//    @PostMapping(RouteConstants.CLientAuth.REFRESH_TOKEN)
+//    public ResponseEntity<ApiResponse<AuthResponse>> refreshToken(@RequestHeader("Authorization") String authHeader,
+//                                                                  @AuthenticationPrincipal Client client) {
+//
+//        String refreshToken = authHeader.substring(7);
+//        AuthResponse response = authService.refreshToken(refreshToken,client);
+//        return ResponseEntity.ok(new ApiResponse<>(true, getMessage(""), response));
+//
+//
+//    }
 }
+

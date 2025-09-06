@@ -2,6 +2,7 @@ package com.qlc.modules.client.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.qlc.general.exception.DeviceChangedException;
+import com.qlc.general.exception.UnauthorizedException;
 import com.qlc.infrastructure.service.JwtService;
 import com.qlc.infrastructure.service.RedisCacheService;
 import com.qlc.infrastructure.service.TokenBlacklistService;
@@ -111,7 +112,7 @@ public class AuthService {
 
         eventPublisher.publishEvent(new ClientRegisteredEvent(this, client ));
 
-        return new AuthResponse(null, clientDTO);
+        return new AuthResponse(null, clientDTO, null);
     }
 
     public Client getUserByUsername(String username){
@@ -132,12 +133,18 @@ public class AuthService {
         verifyOtpAndActivate(client, code, fingerprint,otpType);
 
         String token;
+        String refreshToken;
+
         if (otpType == OtpType.PASSWORD_RESET) {
             token = jwtService.generateResetToken(client);
+            refreshToken = jwtService.generateToken(client, true);
+
         } else {
             token = jwtService.generateToken(client, false);
+            refreshToken = jwtService.generateToken(client, true);
+
         }
-        return loginResponse(client, token);
+        return loginResponse(client, token, null);
 
     }
 
@@ -189,7 +196,7 @@ public class AuthService {
         }
         if (client.getStatus().equals(ClientStatus.PENDING)){
             otpService.sendOtp(request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.LOGIN, getMessage("otp.sent"), true);
-            return loginResponse(client, null);
+            return loginResponse(client, null, null);
 
         }
 
@@ -198,14 +205,15 @@ public class AuthService {
         failureHandlerService.resetFailures(fingerprint);
 
         String token = jwtService.generateToken(client, false);
+        String refreshToken = jwtService.generateToken(client, true);
 
-        return loginResponse(client, token);
+        return loginResponse(client, token, null);
     }
 
-    public AuthResponse loginResponse(Client client, String token){
+    public AuthResponse loginResponse(Client client, String token, String refreshToken){
         ClientDTO clientDTO = clientMapper.toDto(client);
 
-        return new AuthResponse(token, clientDTO);
+        return new AuthResponse(token, clientDTO, refreshToken);
 
     }
     public void logout(HttpServletRequest request, HttpServletResponse response, String token) {
@@ -248,4 +256,14 @@ public class AuthService {
 
     }
 
+    public AuthResponse refreshToken(String refreshToken, Client client){
+        if (!jwtService.isTokenValid(refreshToken, client, UserType.CLIENT)) {
+            throw new UnauthorizedException("Refresh token expired or invalid");
+        }
+
+        String token =  jwtService.generateToken(client, false);
+
+        return loginResponse(client, token, null);
+
+    }
 }
