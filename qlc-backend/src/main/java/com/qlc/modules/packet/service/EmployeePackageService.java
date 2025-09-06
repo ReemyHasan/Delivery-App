@@ -1,6 +1,9 @@
 package com.qlc.modules.packet.service;
 
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qlc.general.enums.*;
 import com.qlc.general.enums.DeliveryStatus;
 import com.qlc.general.exception.CustomException;
@@ -13,8 +16,12 @@ import com.qlc.modules.packet.dto.response.PackageDTO;
 import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.mapper.PackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
+import com.qlc.modules.packet.model.PackageHistory;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
+import com.qlc.modules.packet.repository.PackageHistoryRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
+import com.qlc.modules.warehouse.model.Warehouse;
+import com.qlc.modules.warehouse.repository.WarehouseRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
@@ -38,10 +45,12 @@ public class EmployeePackageService {
     private final PackageRepository packageRepository;
     private final CustomPackageRepository customPackageRepository;
     private final PackageHistoryService historyService;
+    private final PackageHistoryRepository historyRepository;
     private final EmployeeDetailsService employeeDetailsService;
     private final PackagePreparationService packagePreparationService;
     private final PackageFactory packageFactory;
     private final PackageMapper packageMapper;
+    private final WarehouseRepository warehouseRepository;
 
 
     @Transactional
@@ -73,6 +82,58 @@ public class EmployeePackageService {
 
 
         return packageMapper.toDto(pkg);
+    }
+
+    @Transactional
+    public void receivePackageAtLocation(Long packageId, Employee employee) {
+
+        PackageEntity pkg = packageRepository.findById(packageId)
+                .orElseThrow(() -> new IllegalArgumentException(getMessage("package_not_found")));
+
+        PackageHistory latestEvent = historyRepository.findTopByPackageEntityIdOrderByCreatedAtDesc(packageId)
+                .orElseThrow(() -> new CustomException(getMessage("no_previous_event")));
+
+        Long nextWarehouseId = extractNextWarehouseId(latestEvent.getMetadata());
+
+
+        if (!employee.getWarehouse().getId().equals(nextWarehouseId)) {
+            throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_warehouse"));
+        }
+
+        employeeDetailsService.validatePermission(employee, "package.update_status");
+
+        pkg.setCurrentLocation(employee.getWarehouse());
+        packageRepository.save(pkg);
+
+        historyService.recordEvent(pkg, PackageEvent.LOCATION_STATUS_CHANGE, employee.getId(), ActorType.EMPLOYEE.name(),
+                Map.of("employeeName", employee.getFullName(),
+                        "currentWarehouseId",nextWarehouseId,
+                        "currentWarehouseLongitude",employee.getWarehouse().getLongitude(),
+                        "currentWarehouseLatitude",employee.getWarehouse().getLatitude()),
+        false,pkg.getSender().getFcmToken());
+    }
+
+    @Transactional
+    public void sendPackageToLocation(Long packageId, UpdatePackageLocationRequest request, Employee employee) {
+
+        PackageEntity pkg = packageRepository.findById(packageId)
+                .orElseThrow(() -> new IllegalArgumentException(getMessage("package_not_found")));
+
+        if (!employee.getWarehouse().getId().equals(request.getCurrentWarehouseId())) {
+            throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_warehouse"));
+        }
+
+        employeeDetailsService.validatePermission(employee, "package.update_status");
+
+        historyService.recordEvent(pkg, PackageEvent.LOCATION_STATUS_CHANGE, employee.getId(), ActorType.EMPLOYEE.name(),
+                Map.of("employeeName", employee.getFullName(),
+                        "currentWarehouseId",employee.getWarehouse().getId(),
+                        "currentWarehouseLongitude",employee.getWarehouse().getLongitude(),
+                        "currentWarehouseLatitude",employee.getWarehouse().getLatitude(),
+                        "nextWarehouseId",request.getNextWarehouseId(),
+                        "nextWarehouseLongitude",request.getNextWarehouseLongitude(),
+                        "nextWarehouseLatitude",request.getNextWarehouseLatitude()),
+                false,pkg.getSender().getFcmToken());
     }
 
 
@@ -201,5 +262,29 @@ public class EmployeePackageService {
     }
 
 
+    // Helper method
+    private Long extractNextWarehouseId(String metadataJson) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            Map<String, Object> metadata = objectMapper.readValue(
+                    metadataJson,
+                    new TypeReference<Map<String, Object>>() {}
+            );
 
+            Object nextWarehouseIdObj = metadata.get("nextWarehouseId");
+            if (nextWarehouseIdObj == null) {
+                throw new CustomException(getMessage("next_warehouse_not_specified"));
+            }
+
+            if (nextWarehouseIdObj instanceof Integer) {
+                return ((Integer) nextWarehouseIdObj).longValue();
+            } else if (nextWarehouseIdObj instanceof Long) {
+                return (Long) nextWarehouseIdObj;
+            } else {
+                throw new CustomException(getMessage("invalid_warehouse_id_format"));
+            }
+        } catch (JsonProcessingException e) {
+            throw new CustomException(getMessage("invalid_metadata_format"));
+        }
+    }
 }
