@@ -58,11 +58,17 @@ public class NotificationPreferenceService {
     }
 
     public boolean checkPreferences(AuthUser user, NotificationType notificationType){
+        Boolean preference = redisCacheService.get(Preferences_KEY_PREFIX+user.getType()+":"+user.getId()+":"+notificationType.name(),new TypeReference<>() {
+        });
+        if (preference != null) return preference;
         Set<NotificationType> allowedTypes = getAllowedTypesFor(user.getType());
         if (!allowedTypes.contains(notificationType)) {
+            redisCacheService.put(Preferences_KEY_PREFIX+user.getType()+":"+user.getId()+notificationType.name(), true, Duration.ofMinutes(SAVED_DATA_IN_MINUTES));
             return true;
         }
-        return notificationPreferenceRepository.findIsEnabledByActorIdAndNotificationTypeAndActorType(user.getId(), notificationType, user.getType());
+        preference = notificationPreferenceRepository.findIsEnabledByActorIdAndNotificationTypeAndActorType(user.getId(), notificationType, user.getType());
+        redisCacheService.put(Preferences_KEY_PREFIX+user.getType()+":"+user.getId()+":"+notificationType.name(), preference, Duration.ofMinutes(SAVED_DATA_IN_MINUTES));
+        return preference;
     }
 
     public List<Long> getEnabled(NotificationType notificationType, UserType userType){
@@ -95,6 +101,8 @@ public class NotificationPreferenceService {
 
     public NotificationPreferenceDTO togglePreference(ToggleNotificationRequest request, AuthUser user) {
         redisCacheService.evict(Preferences_KEY_PREFIX+user.getType()+":"+user.getId());
+        redisCacheService.evict(Preferences_KEY_PREFIX+user.getType()+":"+user.getId()+":"+request.getType());
+
         NotificationPreferenceDTO dto = NotificationPreferenceMapper.toDto(request);
         NotificationPreference preference = NotificationPreferenceMapper.toEntity(dto,user);
         return  NotificationPreferenceMapper.toDto(notificationPreferenceRepository.save(preference));
