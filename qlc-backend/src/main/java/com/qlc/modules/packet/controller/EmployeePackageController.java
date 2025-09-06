@@ -14,6 +14,7 @@ import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -50,7 +51,7 @@ public class EmployeePackageController {
             @ModelAttribute EmployeeFilterPackagesList request,
             @RequestParam(defaultValue = "0") int page) throws BadRequestException {
 
-        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE);
+        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE, Sort.by("createdAt").descending());
 
 
         Page<PackageSummaryRecord> responsePage = verificationService.getPackages(request, employee, pageable);
@@ -73,7 +74,7 @@ public class EmployeePackageController {
             @ModelAttribute FilterPackagesList request,
             @RequestParam(defaultValue = "0") int page) throws BadRequestException {
 
-        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE);
+        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE, Sort.by("createdAt").descending());
 
 
         Page<PackageSummaryRecord> responsePage = verificationService.getHandledPackages(request, employee, pageable);
@@ -103,7 +104,7 @@ public class EmployeePackageController {
             @ModelAttribute FilterUnhandledPackagesList request,
             @RequestParam(defaultValue = "0") int page) throws BadRequestException {
 
-        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE);
+        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE, Sort.by("createdAt").descending());
 
 
         Page<PackageSummaryRecord> responsePage = verificationService.getUnhandledPackages(request, employee, pageable);
