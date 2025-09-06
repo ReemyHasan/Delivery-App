@@ -167,11 +167,11 @@ public class EmployeePackageService {
         historyService.recordEvent(pkg, PackageEvent.LOCATION_STATUS_CHANGE, employee.getId(), ActorType.EMPLOYEE.name(),
                 Map.of("employeeName", employee.getFullName(),
                         "currentWarehouseId",employee.getWarehouse().getId(),
-                        "currentWarehouseLongitude",employee.getWarehouse().getLongitude(),
-                        "currentWarehouseLatitude",employee.getWarehouse().getLatitude(),
-                        "currentWarehouseGovernorate",employee.getWarehouse().getGovernorate(),
-                        "currentWarehouseCity",employee.getWarehouse().getCity(),
-                        "nextWarehouseId",request.getNextWarehouseId()
+                        "nextWarehouseId",request.getNextWarehouseId(),
+                        "nextWarehouseLongitude",warehouse.getLongitude(),
+                        "nextWarehouseLatitude",warehouse.getLatitude(),
+                        "nextWarehouseGovernorate",warehouse.getGovernorate(),
+                        "nextWarehouseCity",warehouse.getCity()
                 ),
                 false,pkg.getSender().getFcmToken());
     }
