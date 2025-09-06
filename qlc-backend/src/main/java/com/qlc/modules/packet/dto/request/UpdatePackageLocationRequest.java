@@ -7,6 +7,4 @@ import lombok.Data;
 public class UpdatePackageLocationRequest {
     private Long currentWarehouseId;
     private Long nextWarehouseId;
-    private double nextWarehouseLatitude;
-    private double nextWarehouseLongitude;
 }

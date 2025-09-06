@@ -132,5 +132,10 @@
   "notification_not_found": "Benachrichtigung nicht gefunden.",
 
   "notifications.cleared": "Benachrichtigungen wurden gelöscht.",
-  "notifications.marked_as_read": "Benachrichtigungen wurden als gelesen markiert."
+  "notifications.marked_as_read": "Benachrichtigungen wurden als gelesen markiert.",
+
+  "next_warehouse_not_specified":"Das nächste Lager wurde nicht angegeben.",
+  "invalid_warehouse_id_format":"Das Format der Lager-ID ist ungültig.",
+  "invalid_metadata_format":"Das Metadatenformat ist ungültig.",
+  "no_previous_event":"Kein vorheriges Ereignis gefunden."
 }

@@ -50,6 +50,7 @@ public class EmployeePackageController {
         verificationService.receivePackageAtLocation(packageId, employee);
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_has_handled_successfully"), null));
     }
+
     @PostMapping(RouteConstants.EmployeePackage.SEND_PACKAGE_TO_LOCATION)
     public ResponseEntity<ApiResponse<Void>> sendPackageToLocation(@AuthenticationPrincipal Employee employee,
                                                                    @PathVariable Long packageId,

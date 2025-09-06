@@ -102,15 +102,46 @@ public class EmployeePackageService {
 
         employeeDetailsService.validatePermission(employee, "package.update_status");
 
+        LocationStatus locationStatus = calcLocationStatus(employee.getWarehouse(), pkg);
         pkg.setCurrentLocation(employee.getWarehouse());
+        pkg.setDeliveryStatus(DeliveryStatus.AWAITING_PICKUP);
+        pkg.setLocationStatus(locationStatus);
         packageRepository.save(pkg);
 
         historyService.recordEvent(pkg, PackageEvent.LOCATION_STATUS_CHANGE, employee.getId(), ActorType.EMPLOYEE.name(),
                 Map.of("employeeName", employee.getFullName(),
                         "currentWarehouseId",nextWarehouseId,
                         "currentWarehouseLongitude",employee.getWarehouse().getLongitude(),
-                        "currentWarehouseLatitude",employee.getWarehouse().getLatitude()),
+                        "currentWarehouseLatitude",employee.getWarehouse().getLatitude(),
+                        "currentWarehouseGovernorate",employee.getWarehouse().getGovernorate(),
+                        "currentWarehouseCity",employee.getWarehouse().getCity()),
         false,pkg.getSender().getFcmToken());
+    }
+
+    // helper method
+    private LocationStatus calcLocationStatus(Warehouse warehouse, PackageEntity pkg) {
+        if(pkg.getOriginWarehouse() == warehouse){
+            return LocationStatus.AT_SOURCE_PACKET_SHOP;
+        }
+        if(warehouse == pkg.getDestinationWarehouse()){
+            return LocationStatus.FINAL_DESTINATION;
+        }
+        if(warehouse.getGovernorate() == pkg.getOriginGovernorate() && warehouse.getType() == WarehouseType.GOVERNORATE_HUB){
+            return LocationStatus.AT_SOURCE_GOVERNORATE_HUB;
+        }
+        if(warehouse.getGovernorate() == pkg.getDestinationGovernorate() && warehouse.getType() == WarehouseType.GOVERNORATE_HUB){
+            return LocationStatus.AT_DEST_GOVERNORATE_HUB;
+        }
+        if(pkg.getLocationStatus() == LocationStatus.AT_SOURCE_MAIN_HUB && warehouse.getType() == WarehouseType.MAIN_HUB){
+            return LocationStatus.AT_DEST_MAIN_HUB;
+        }
+        if(warehouse.getType() == WarehouseType.MAIN_HUB){
+            return LocationStatus.AT_SOURCE_MAIN_HUB;
+        }
+        else {
+            // or we throw an error
+            return LocationStatus.AT_SOURCE_PACKET_SHOP;
+        }
     }
 
     @Transactional
@@ -125,15 +156,43 @@ public class EmployeePackageService {
 
         employeeDetailsService.validatePermission(employee, "package.update_status");
 
+        Warehouse warehouse = warehouseRepository.findById(request.getNextWarehouseId())
+                .orElseThrow(() -> new CustomException(getMessage("warehouse_not_exist")));
+
+        LocationStatus locationStatus = calcInTransitLocationStatus(warehouse, pkg);
+        pkg.setDeliveryStatus(DeliveryStatus.IN_TRANSIT);
+        pkg.setLocationStatus(locationStatus);
+        packageRepository.save(pkg);
+
         historyService.recordEvent(pkg, PackageEvent.LOCATION_STATUS_CHANGE, employee.getId(), ActorType.EMPLOYEE.name(),
                 Map.of("employeeName", employee.getFullName(),
                         "currentWarehouseId",employee.getWarehouse().getId(),
                         "currentWarehouseLongitude",employee.getWarehouse().getLongitude(),
                         "currentWarehouseLatitude",employee.getWarehouse().getLatitude(),
-                        "nextWarehouseId",request.getNextWarehouseId(),
-                        "nextWarehouseLongitude",request.getNextWarehouseLongitude(),
-                        "nextWarehouseLatitude",request.getNextWarehouseLatitude()),
+                        "currentWarehouseGovernorate",employee.getWarehouse().getGovernorate(),
+                        "currentWarehouseCity",employee.getWarehouse().getCity(),
+                        "nextWarehouseId",request.getNextWarehouseId()
+                ),
                 false,pkg.getSender().getFcmToken());
+    }
+
+    private LocationStatus calcInTransitLocationStatus(Warehouse warehouse, PackageEntity pkg) {
+        if(warehouse.getType().equals(WarehouseType.MAIN_HUB)){
+            if(pkg.getLocationStatus().equals(LocationStatus.AT_SOURCE_MAIN_HUB)){
+                return LocationStatus.IN_TRANSIT_TO_DEST_MAIN_HUB;
+            }
+            else return LocationStatus.IN_TRANSIT_TO_SOURCE_MAIN_HUB;
+        }
+        if(warehouse.getType().equals(WarehouseType.GOVERNORATE_HUB)){
+            if(pkg.getOriginGovernorate().equals(warehouse.getGovernorate())){
+                return LocationStatus.IN_TRANSIT_TO_SOURCE_GOVERNORATE_HUB;
+            }
+            return LocationStatus.IN_TRANSIT_TO_DEST_GOVERNORATE_HUB;
+        }
+        if(warehouse.getType().equals(WarehouseType.PACKET_SHOP)){
+            return LocationStatus.IN_TRANSIT_TO_FINAL_DESTINATION;
+        }
+        return LocationStatus.IN_TRANSIT_TO_FINAL_DESTINATION;
     }
 
 

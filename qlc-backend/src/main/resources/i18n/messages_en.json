@@ -143,6 +143,10 @@
   "reset.not.allowed" : "Reset Not allowed!",
 
   "notifications.cleared": "Notifications cleared.",
-  "notifications.marked_as_read": "Notifications marked as read."
+  "notifications.marked_as_read": "Notifications marked as read.",
 
+  "next_warehouse_not_specified":"Next warehouse is not specified.",
+  "invalid_warehouse_id_format":"The warehouse ID format is invalid.",
+  "invalid_metadata_format":"The metadata format is invalid.",
+  "no_previous_event":"No previous event found."
 }
