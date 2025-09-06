@@ -20,6 +20,7 @@ import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -87,7 +88,7 @@ public class PackageController {
             @RequestParam(defaultValue = "0") int page,
             @AuthenticationPrincipal Client client) throws BadRequestException {
 
-        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE);
+        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE, Sort.by("createdAt").descending());
 
 
         Page<PackageSummaryRecord> responsePage = packageService.getMySendingPackages(request, client, pageable);
@@ -111,7 +112,7 @@ public class PackageController {
             @RequestParam(defaultValue = "0") int page,
             @AuthenticationPrincipal Client client) throws BadRequestException {
 
-        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE);
+        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE, Sort.by("createdAt").descending());
 
 
         Page<PackageSummaryRecord> responsePage = packageService.getMyReceivedPackages(request, client, pageable);
@@ -136,7 +137,7 @@ public class PackageController {
             @RequestParam(defaultValue = "0") int page,
             @AuthenticationPrincipal Client client) {
 
-        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE);
+        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE, Sort.by("createdAt").descending());
 
 
         Page<PackageSummaryRecord> responsePage = packageService.getMyPackages(request, client, pageable);

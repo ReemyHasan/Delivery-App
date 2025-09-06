@@ -130,6 +130,27 @@ public class CustomPackageRepository {
         return new PageImpl<>(content, pageable, total);
     }
 
+    public Long countSummaries(
+            @Nullable Specification<PackageEntity> spec
+    ) {
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+
+        // Main query
+        CriteriaQuery<Long> cq = cb.createQuery(Long.class);
+        Root<PackageEntity> root = cq.from(PackageEntity.class);
+
+        cq.select(cb.count(root));
+
+        // Apply Specification filters
+        if (spec != null) {
+            Predicate predicate = spec.toPredicate(root, cq, cb);
+            if (predicate != null) {
+                cq.where(predicate);
+            }
+        }
+        return em.createQuery(cq).getSingleResult();
+    }
+
     private Integer calculateProgress(DeliveryStatus deliveryStatus, LocationStatus locationStatus) {
         if (deliveryStatus == DeliveryStatus.IN_TRANSIT && locationStatus != null) {
             return locationStatus.getProgress();

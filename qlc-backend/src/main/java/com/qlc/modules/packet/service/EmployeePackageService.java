@@ -2,19 +2,25 @@ package com.qlc.modules.packet.service;
 
 
 import com.qlc.general.enums.*;
+import com.qlc.general.enums.DeliveryStatus;
 import com.qlc.general.exception.CustomException;
+import com.qlc.general.utils.GenericSpecification;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.employee.service.EmployeeDetailsService;
-import com.qlc.modules.packet.dto.request.EmployeeUpdatePackageRequest;
-import com.qlc.modules.packet.dto.request.VerifyPackageRequest;
+import com.qlc.modules.packet.dto.request.*;
 import com.qlc.modules.packet.dto.response.PackageContext;
 import com.qlc.modules.packet.dto.response.PackageDTO;
+import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.mapper.PackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
+import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +36,7 @@ import static com.qlc.general.utils.PublicFunctions.getMessage;
 public class EmployeePackageService {
 
     private final PackageRepository packageRepository;
+    private final CustomPackageRepository customPackageRepository;
     private final PackageHistoryService historyService;
     private final EmployeeDetailsService employeeDetailsService;
     private final PackagePreparationService packagePreparationService;
@@ -110,5 +117,89 @@ public class EmployeePackageService {
         }
 
     }
+
+    public PackageDTO getPackage(Long packageId, Employee employee) {
+        employeeDetailsService.validatePermission(employee, "package.view_details");
+
+        PackageEntity pkg = packageRepository.findById(packageId)
+                .orElseThrow(() -> new IllegalArgumentException(getMessage("package_not_found")));
+
+        if (!employee.getWarehouse().getId().equals(pkg.getOriginWarehouse().getId())) {
+            throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_warehouse"));
+        }
+
+        return packageMapper.toDto(pkg);
+    }
+
+    public Page<PackageSummaryRecord> getPackages(EmployeeFilterPackagesList filters, Employee employee, Pageable pageable) {
+        employeeDetailsService.validatePermission(employee, "package.view");
+
+        Specification<PackageEntity> originWarehouseSpec = GenericSpecification.equalsIgnoreNull("originWarehouse", employee.getWarehouse());
+
+        Specification<PackageEntity> extra = null;
+        if (filters != null) {
+            extra = filters.toSpecification();
+        }
+
+        Specification<PackageEntity> spec = (extra != null) ? originWarehouseSpec.and(extra) : originWarehouseSpec;
+
+        return customPackageRepository.findSummaries(spec, pageable);
+    }
+
+    public Page<PackageSummaryRecord> getHandledPackages(FilterPackagesList filters, Employee employee, Pageable pageable) {
+
+        Specification<PackageEntity> approvedBySpec = GenericSpecification.equalsIgnoreNull("approvedBy", employee);
+        // I think we can show the employee the packages that he handled even if it is not on his current warehouse (like if he worked in a different one before)
+        Specification<PackageEntity> originWarehouseSpec = GenericSpecification.equalsIgnoreNull("originWarehouse", employee.getWarehouse());
+        Specification<PackageEntity> base = approvedBySpec.and(originWarehouseSpec);
+
+        Specification<PackageEntity> extra = null;
+        if (filters != null) {
+            extra = filters.toSpecification();
+        }
+
+        Specification<PackageEntity> spec = (extra != null) ? base.and(extra) : base;
+
+        return customPackageRepository.findSummaries(spec, pageable);
+    }
+
+    public Long countHandledPackages(FilterPackagesList filters, Employee employee) {
+
+        Specification<PackageEntity> approvedBySpec = GenericSpecification.equalsIgnoreNull("approvedBy", employee);
+        Specification<PackageEntity> rejectedSpec = GenericSpecification.equalsIgnoreNull("deliveryStatus", DeliveryStatus.REJECTED);
+        // I think we can show the employee the packages that he handled even if it is not on his current warehouse (like if he worked in a different one before)
+        Specification<PackageEntity> originWarehouseSpec = GenericSpecification.equalsIgnoreNull("originWarehouse", employee.getWarehouse());
+        Specification<PackageEntity> base = approvedBySpec.and(originWarehouseSpec).and(rejectedSpec);
+
+        if(filters.getDateRange()==null || filters.getDateRange().isEmpty()){
+            filters.setDateRange(FilterPackagesList.DateRange.TODAY.name());
+        }
+        Specification<PackageEntity> extra = null;
+        extra = filters.toSpecification();
+
+        Specification<PackageEntity> spec = (extra != null) ? base.and(extra) : base;
+
+        return customPackageRepository.countSummaries(spec);
+    }
+
+    public Page<PackageSummaryRecord> getUnhandledPackages(FilterUnhandledPackagesList filters, Employee employee, Pageable pageable) {
+
+        Specification<PackageEntity> unhandledSpec = GenericSpecification.equalsIgnoreNull("deliveryStatus", DeliveryStatus.PENDING);
+        Specification<PackageEntity> originWarehouseSpec = GenericSpecification.equalsIgnoreNull("originWarehouse", employee.getWarehouse());
+        Specification<PackageEntity> base = unhandledSpec.and(originWarehouseSpec);
+
+        Specification<PackageEntity> extra = null;
+        if (filters != null) {
+            extra = filters.toSpecification();
+        }
+
+        Specification<PackageEntity> spec = (extra != null) ? base.and(extra) : base;
+
+        return customPackageRepository.findSummaries(spec, pageable);
+
+
+    }
+
+
 
 }
