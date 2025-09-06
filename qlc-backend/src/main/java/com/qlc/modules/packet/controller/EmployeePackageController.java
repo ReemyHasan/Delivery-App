@@ -43,7 +43,7 @@ public class EmployeePackageController {
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_has_handled_successfully"), packageDTO));
     }
 
-    // this gives handled packages (approved or rejected) by the employee
+    // this gives all packages (handled or not) for today for the warehouse of the employee (even if it was not handled by him
     @GetMapping(RouteConstants.EmployeePackage.GET_PACKAGES)
     public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> getPackages(
             @AuthenticationPrincipal Employee employee,
