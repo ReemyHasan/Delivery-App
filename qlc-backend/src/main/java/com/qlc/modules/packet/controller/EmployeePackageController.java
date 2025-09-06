@@ -44,6 +44,15 @@ public class EmployeePackageController {
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_has_handled_successfully"), packageDTO));
     }
 
+    @GetMapping(RouteConstants.EmployeePackage.GET_PACKAGE)
+    public ResponseEntity<ApiResponse<PackageDTO>> getPackage(
+            @AuthenticationPrincipal Employee employee,
+            @PathVariable Long packageId) throws BadRequestException {
+        PackageDTO packageDTO = verificationService.getPackage(packageId, employee);
+        return ResponseEntity.ok(new ApiResponse<>(true, "", packageDTO));
+    }
+
+
     // this gives all packages (handled or not) for today for the warehouse of the employee (even if it was not handled by him
     @GetMapping(RouteConstants.EmployeePackage.GET_PACKAGES)
     public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> getPackages(

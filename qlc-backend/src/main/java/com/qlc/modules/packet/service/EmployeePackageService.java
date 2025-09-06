@@ -117,6 +117,19 @@ public class EmployeePackageService {
         }
 
     }
+
+    public PackageDTO getPackage(Long packageId, Employee employee) {
+        PackageEntity pkg = packageRepository.findById(packageId)
+                .orElseThrow(() -> new IllegalArgumentException(getMessage("package_not_found")));
+
+        if (!employee.getWarehouse().getId().equals(pkg.getOriginWarehouse().getId())) {
+            throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_warehouse"));
+        }
+// note: the permission name must be changed to "package.view" after adding the permission in the permission seeder
+        employeeDetailsService.validatePermission(employee, "package.confirm");
+        return packageMapper.toDto(pkg);
+    }
+
     public Page<PackageSummaryRecord> getPackages(EmployeeFilterPackagesList filters, Employee employee, Pageable pageable) {
 
         Specification<PackageEntity> originWarehouseSpec = GenericSpecification.equalsIgnoreNull("originWarehouse", employee.getWarehouse());

@@ -103,6 +103,7 @@ public class RouteConstants {
         public static final String ROOT = API + "/employee/packages";
         public static final String APPROVE_PACKAGE = ROOT + "/{packageId}/approve";
         public static final String UPDATE_PACKAGE = ROOT + "/{packageId}/update";
+        public static final String GET_PACKAGE = ROOT + "/{packageId}";
         public static final String GET_PACKAGES = ROOT ;
         public static final String GET_HANDLED_PACKAGES = ROOT + "/handled";
         public static final String GET_UNHANDLED_PACKAGES = ROOT + "/unhandled";
