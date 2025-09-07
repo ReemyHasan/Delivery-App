@@ -1,5 +1,6 @@
 package com.qlc.config;
 
+import com.qlc.general.exception.InvalidTokenException;
 import com.qlc.infrastructure.middleware.employee.EmployeeRequestGuard;
 import com.qlc.infrastructure.service.JwtService;
 import com.qlc.infrastructure.service.TokenBlacklistService;
@@ -22,6 +23,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import org.springframework.security.access.AccessDeniedException;
 import java.util.List;
+
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Qualifier("employeeFilter")
 public class EmployeeJwtFilter extends OncePerRequestFilter {
@@ -58,33 +61,38 @@ public class EmployeeJwtFilter extends OncePerRequestFilter {
                 throw new AccessDeniedException("login.notAllowed");
             }
 
+            if (jwtService.isTokenExpired(jwt, UserType.EMPLOYEE)) {
+                throw new InvalidTokenException(getMessage("token.expired"));
+            }
+
             final String username = jwtService.extractUsername(jwt, UserType.EMPLOYEE);
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = employeeDetailsService.loadUserByUsername(username);
 
-                if (jwtService.isTokenValid(jwt, userDetails, UserType.EMPLOYEE)) {
-                    UsernamePasswordAuthenticationToken authToken =
-                            new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authToken);
+                if (!jwtService.isTokenValid(jwt, userDetails, UserType.EMPLOYEE)) {
+                    throw new InvalidTokenException(getMessage("token.invalid"));
+                }
 
-                    for (EmployeeRequestGuard guard : employeeRequestGuards) {
-                        guard.check((AuthUser) userDetails, path);
-                    }
+                UsernamePasswordAuthenticationToken authToken =
+                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(authToken);
+
+                for (EmployeeRequestGuard guard : employeeRequestGuards) {
+                    guard.check((AuthUser) userDetails, path);
                 }
             }
 
             filterChain.doFilter(request, response);
         } catch (UserBlockedException ex) {
-            sendErrorResponse(response, HttpStatus.FORBIDDEN, "user.banned");
-        } catch (AccessDeniedException ex) {
-            sendErrorResponse(response, HttpStatus.FORBIDDEN, ex.getMessage());
+            sendErrorResponse(response, HttpStatus.UNAUTHORIZED, getMessage("user.banned"));
+        }  catch (InvalidTokenException | AccessDeniedException ex) {
+            sendErrorResponse(response, HttpStatus.UNAUTHORIZED, ex.getMessage());
         } catch (RedisConnectionFailureException ex) {
-            sendErrorResponse(response, HttpStatus.FORBIDDEN, "Connection Error");
+            sendErrorResponse(response, HttpStatus.UNAUTHORIZED, "Connection Error");
         } catch (Exception ex) {
             ex.printStackTrace();
-
-            sendErrorResponse(response, HttpStatus.FORBIDDEN, "forbidden");
+            sendErrorResponse(response, HttpStatus.UNAUTHORIZED, "Unauthorized");
         }
     }
 

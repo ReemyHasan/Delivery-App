@@ -115,7 +115,7 @@ public class EmployeePackageService {
                         "currentWarehouseLatitude",employee.getWarehouse().getLatitude(),
                         "currentWarehouseGovernorate",employee.getWarehouse().getGovernorate(),
                         "currentWarehouseCity",employee.getWarehouse().getCity()),
-        false,pkg.getSender().getFcmToken());
+        true,pkg.getSender().getFcmToken());
     }
 
     // helper method
