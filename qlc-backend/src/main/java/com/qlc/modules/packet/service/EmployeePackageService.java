@@ -104,8 +104,11 @@ public class EmployeePackageService {
 
         LocationStatus locationStatus = calcLocationStatus(employee.getWarehouse(), pkg);
         pkg.setCurrentLocation(employee.getWarehouse());
-        pkg.setDeliveryStatus(DeliveryStatus.AWAITING_PICKUP);
         pkg.setLocationStatus(locationStatus);
+        if(locationStatus.equals(LocationStatus.FINAL_DESTINATION)){
+            pkg.setDeliveryStatus(DeliveryStatus.DELIVERED);
+        }
+        else pkg.setDeliveryStatus(DeliveryStatus.AWAITING_PICKUP);
         packageRepository.save(pkg);
 
         historyService.recordEvent(pkg, PackageEvent.LOCATION_STATUS_CHANGE, employee.getId(), ActorType.EMPLOYEE.name(),
@@ -113,8 +116,8 @@ public class EmployeePackageService {
                         "currentWarehouseId",nextWarehouseId,
                         "currentWarehouseLongitude",employee.getWarehouse().getLongitude(),
                         "currentWarehouseLatitude",employee.getWarehouse().getLatitude(),
-                        "currentWarehouseGovernorate",employee.getWarehouse().getGovernorate(),
-                        "currentWarehouseCity",employee.getWarehouse().getCity()),
+                        "currentWarehouseGovernorate",employee.getWarehouse().getGovernorate().getNameEn(),
+                        "currentWarehouseCity",employee.getWarehouse().getCity().getNameEn()),
         true,pkg.getSender().getFcmToken());
     }
 
@@ -123,25 +126,22 @@ public class EmployeePackageService {
         if(pkg.getOriginWarehouse() == warehouse){
             return LocationStatus.AT_SOURCE_PACKET_SHOP;
         }
-        if(warehouse == pkg.getDestinationWarehouse()){
+        if(pkg.getLocationStatus().equals(LocationStatus.IN_TRANSIT_TO_FINAL_DESTINATION)){
             return LocationStatus.FINAL_DESTINATION;
         }
-        if(warehouse.getGovernorate() == pkg.getOriginGovernorate() && warehouse.getType() == WarehouseType.GOVERNORATE_HUB){
+        if(pkg.getLocationStatus().equals(LocationStatus.IN_TRANSIT_TO_SOURCE_GOVERNORATE_HUB)){
             return LocationStatus.AT_SOURCE_GOVERNORATE_HUB;
         }
-        if(warehouse.getGovernorate() == pkg.getDestinationGovernorate() && warehouse.getType() == WarehouseType.GOVERNORATE_HUB){
+        if(pkg.getLocationStatus().equals(LocationStatus.IN_TRANSIT_TO_DEST_GOVERNORATE_HUB)){
             return LocationStatus.AT_DEST_GOVERNORATE_HUB;
         }
-        if(pkg.getLocationStatus() == LocationStatus.AT_SOURCE_MAIN_HUB && warehouse.getType() == WarehouseType.MAIN_HUB){
-            return LocationStatus.AT_DEST_MAIN_HUB;
-        }
-        if(warehouse.getType() == WarehouseType.MAIN_HUB){
+        if(pkg.getLocationStatus().equals(LocationStatus.IN_TRANSIT_TO_SOURCE_MAIN_HUB)){
             return LocationStatus.AT_SOURCE_MAIN_HUB;
         }
-        else {
-            // or we throw an error
-            return LocationStatus.AT_SOURCE_PACKET_SHOP;
+        if(pkg.getLocationStatus().equals(LocationStatus.IN_TRANSIT_TO_DEST_MAIN_HUB)){
+            return LocationStatus.AT_DEST_MAIN_HUB;
         }
+        return LocationStatus.AT_SOURCE_LOCATION;
     }
 
     @Transactional
@@ -170,8 +170,8 @@ public class EmployeePackageService {
                         "nextWarehouseId",request.getNextWarehouseId(),
                         "nextWarehouseLongitude",warehouse.getLongitude(),
                         "nextWarehouseLatitude",warehouse.getLatitude(),
-                        "nextWarehouseGovernorate",warehouse.getGovernorate(),
-                        "nextWarehouseCity",warehouse.getCity()
+                        "nextWarehouseGovernorate",warehouse.getGovernorate().getNameEn(),
+                        "nextWarehouseCity",warehouse.getCity().getNameEn()
                 ),
                 false,pkg.getSender().getFcmToken());
     }
@@ -230,7 +230,15 @@ public class EmployeePackageService {
             pkg.setDeliveryStatus(DeliveryStatus.VERIFIED_AND_APPROVED);
 
             packageRepository.save(pkg);
-            historyService.recordEvent(pkg, PackageEvent.APPROVED, employee.getId(), ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()), true,pkg.getSender().getFcmToken());
+            Warehouse warehouse =employee.getWarehouse();
+            historyService.recordEvent(pkg, PackageEvent.APPROVED, employee.getId(), ActorType.EMPLOYEE.name(),
+                    Map.of("employeeName", employee.getFullName(),
+                            "nextWarehouseId",warehouse.getId(),
+                            "nextWarehouseLongitude",warehouse.getLongitude(),
+                            "nextWarehouseLatitude",warehouse.getLatitude(),
+                            "nextWarehouseGovernorate",warehouse.getGovernorate().getNameEn(),
+                            "nextWarehouseCity",warehouse.getCity().getNameEn()
+                    ), true,pkg.getSender().getFcmToken());
 
             log.info("Package {} verified by employee {}", pkg.getTrackingNumber(), employee.getId());
 
