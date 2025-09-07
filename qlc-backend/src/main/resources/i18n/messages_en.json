@@ -148,5 +148,9 @@
   "next_warehouse_not_specified":"Next warehouse is not specified.",
   "invalid_warehouse_id_format":"The warehouse ID format is invalid.",
   "invalid_metadata_format":"The metadata format is invalid.",
-  "no_previous_event":"No previous event found."
+  "no_previous_event":"No previous event found.",
+
+  "token.invalid": "Invalid Access",
+  "token.expired": "Session expired",
+  "login.invalid_credentials" : "Invalid credentials"
 }

@@ -132,9 +132,11 @@ public class EmployeeAuthService {
                     new UsernamePasswordAuthenticationToken(request.getPhoneNumber(), request.getPassword())
             );
             SecurityContextHolder.getContext().setAuthentication(authentication);
-        } catch (Exception ex) {
+        }  catch (BadCredentialsException ex) {
             failureHandlerService.handleFailure(fingerprint, FailureContext.LOGIN,"", false);
-            throw ex;
+            throw new BadRequestException(getMessage("login.invalid_credentials"));
+        } catch (Exception ex) {
+            throw new BadRequestException(getMessage("login.failed"));
         }
 
         // Fetch client once authentication succeeded

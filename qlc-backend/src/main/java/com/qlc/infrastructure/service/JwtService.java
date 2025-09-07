@@ -100,7 +100,7 @@ public class JwtService {
                 .getPayload();
     }
 
-    private boolean isTokenExpired(String token, UserType type) {
+    public boolean isTokenExpired(String token, UserType type) {
         Date expiration = extractExpiration(token,type);
         return expiration != null && expiration.before(new Date());
     }

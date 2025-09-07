@@ -34,6 +34,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -175,9 +176,11 @@ public class AuthService {
                     new UsernamePasswordAuthenticationToken(request.getPhoneNumber(), request.getPassword())
             );
             SecurityContextHolder.getContext().setAuthentication(authentication);
-        } catch (Exception ex) {
+        }  catch (BadCredentialsException ex) {
             failureHandlerService.handleFailure(fingerprint, FailureContext.LOGIN,"", false);
-            throw ex;
+            throw new BadRequestException(getMessage("login.invalid_credentials"));
+        } catch (Exception ex) {
+            throw new BadRequestException(getMessage("login.failed"));
         }
 
         Client client = clientRepository.findByPhoneNumberAndDeletedAtIsNull(request.getPhoneNumber())
