@@ -80,6 +80,7 @@ public class RouteConstants {
         public static final String VERIFY = ROOT + "/{packageId}/verify";
         public static final String RESEND_CODE = ROOT + "/{packageId}/resend-code";
         public static final String VIEW_PACKAGE = ROOT + "/{packageId}";
+        public static final String TRACK_PACKAGE = ROOT + "/{packageId}/track";
 
         public static final String UPDATE = ROOT + "/{packageId}/update";
         public static final String SENT_PACKAGES = ROOT + "/sent-packages";
