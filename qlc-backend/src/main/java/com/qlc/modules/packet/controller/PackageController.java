@@ -10,7 +10,9 @@ import com.qlc.modules.packet.dto.request.CheckPackageBillRequest;
 import com.qlc.modules.packet.dto.request.SimulateCreatePackage;
 import com.qlc.modules.packet.dto.response.PackageBillDTO;
 import com.qlc.modules.packet.dto.response.PackageDTO;
+import com.qlc.modules.packet.dto.response.PackageHistoryTrackDTO;
 import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
+import com.qlc.modules.packet.service.PackageHistoryService;
 import com.qlc.modules.packet.service.PackageService;
 import com.qlc.modules.shared.dto.request.ResendOtpRequest;
 import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
@@ -27,6 +29,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 import static com.qlc.general.constants.Constants.DEFAULT_PAGE_SIZE;
@@ -38,6 +41,7 @@ import static com.qlc.general.utils.PublicFunctions.*;
 public class PackageController {
 
     private final PackageService packageService;
+    private final PackageHistoryService historyService;
 
     @PostMapping(RouteConstants.ClientPackage.CREATE)
     public ResponseEntity<ApiResponse<Map<String, Long>>> createPackage(
@@ -178,6 +182,15 @@ public class PackageController {
 
         String message = getMessage("order_placed_successfully");
         return ResponseEntity.ok(new ApiResponse<>(true, message, packageDTO));
+    }
+
+    @GetMapping(RouteConstants.ClientPackage.TRACK_PACKAGE)
+    public ResponseEntity<ApiResponse<List<PackageHistoryTrackDTO>>> trackPackage(@PathVariable Long packageId,
+                                                                                  @AuthenticationPrincipal Client client)  throws BadRequestException {
+
+        List<PackageHistoryTrackDTO> response = historyService.trackPackage(client, packageId);
+
+        return ResponseEntity.ok(new ApiResponse<>(true,"", response));
     }
 
 
