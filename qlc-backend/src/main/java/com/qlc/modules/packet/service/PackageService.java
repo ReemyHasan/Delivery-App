@@ -145,7 +145,8 @@ public class PackageService {
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
         // Ownership validation
-        if (!pkg.getSender().getId().equals(client.getId()) && !pkg.getReceiverId().equals(client.getId()) ) {
+        if (!pkg.getSender().getId().equals(client.getId()) &&
+                (pkg.getReceiverId() == null ||!pkg.getReceiverId().equals(client.getId()))) {
             throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
         }
 
@@ -187,6 +188,8 @@ public class PackageService {
         String mobile = client.getPhoneNumber();
 
         Specification<PackageEntity> sendingSpec = GenericSpecification.equalsIgnoreNull("senderMobile", mobile);
+        Specification<PackageEntity> idSpec = GenericSpecification.equalsIgnoreNull("sender",client);
+        sendingSpec = sendingSpec.or(idSpec);
         Specification<PackageEntity> receivingSpec = GenericSpecification.equalsIgnoreNull("receiverMobile", mobile);
         Specification<PackageEntity> base = sendingSpec.or(receivingSpec);
 
@@ -206,6 +209,9 @@ public class PackageService {
         String mobile = client.getPhoneNumber();
 
         Specification<PackageEntity> base = GenericSpecification.equalsIgnoreNull("senderMobile",mobile);
+        Specification<PackageEntity> idSpec = GenericSpecification.equalsIgnoreNull("sender",client);
+        base = base.or(idSpec);
+
         Specification<PackageEntity> extra = null;
         if (filters != null) {
             extra = filters.toSpecification();
