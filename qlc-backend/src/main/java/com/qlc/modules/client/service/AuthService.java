@@ -188,6 +188,12 @@ public class AuthService {
 
         blockService.checkBlocked(BlockedScope.NATIONAL_ID, client.getNationalId());
 
+        if (client.getStatus().equals(ClientStatus.PENDING)){
+            otpService.sendOtp(request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.LOGIN, getMessage("otp.sent"), false);
+            return loginResponse(client, null, null);
+
+        }
+
         String cachedDeviceId = redisCacheService.get("client:currentDevice:" + client.getId(), new TypeReference<String>() {});
         if (cachedDeviceId != null && !cachedDeviceId.equals(fingerprint)) {
             client.setTempDeviceFingerprint(fingerprint);
@@ -197,11 +203,7 @@ public class AuthService {
             throw new DeviceChangedException(getMessage("new_device.otp_verification_required"));
 
         }
-        if (client.getStatus().equals(ClientStatus.PENDING)){
-            otpService.sendOtp(request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.LOGIN, getMessage("otp.sent"), true);
-            return loginResponse(client, null, null);
 
-        }
 
         redisCacheService.put("client:currentDevice:" + client.getId(), fingerprint, Duration.ofDays(SAVED_DAYS_DEVICE_FINGERPRINT));
 

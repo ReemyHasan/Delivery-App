@@ -145,6 +145,12 @@ public class EmployeeAuthService {
 
         blockService.checkBlocked(BlockedScope.NATIONAL_ID, employee.getNationalId());
 
+        if (employee.getStatus().equals(EmployeeStatus.PENDING)){
+            otpService.sendOtp(request.getPhoneNumber(),employee.getId(), UserType.EMPLOYEE,fingerprint, OtpType.LOGIN, getMessage("otp.sent"), false);
+            return loginResponse(employee, null);
+
+        }
+
         // check if device has changed
         String cachedDeviceId = redisCacheService.get("employee:currentDevice:" + employee.getId(), new TypeReference<String>() {});
         if (cachedDeviceId != null && !cachedDeviceId.equals(fingerprint)) {
@@ -156,11 +162,6 @@ public class EmployeeAuthService {
 
         }
 
-        if (employee.getStatus().equals(EmployeeStatus.PENDING)){
-            otpService.sendOtp(request.getPhoneNumber(),employee.getId(), UserType.EMPLOYEE,fingerprint, OtpType.LOGIN, getMessage("otp.sent"), true);
-            return loginResponse(employee, null);
-
-        }
 
         // save new device as current
         redisCacheService.put("employee:currentDevice:" + employee.getId(), fingerprint, Duration.ofDays(SAVED_DAYS_DEVICE_FINGERPRINT));
