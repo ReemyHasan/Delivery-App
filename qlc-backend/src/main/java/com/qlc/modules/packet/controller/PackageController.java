@@ -213,16 +213,21 @@ public class PackageController {
     }
 
     @GetMapping(RouteConstants.ClientPackage.DOWNLOAD_RECEIPT_BILL)
-    public ResponseEntity<ByteArrayResource> downloadReceiptBill(
+    public ResponseEntity<byte[]> downloadReceiptBill(
             @PathVariable Long packageId,
             @AuthenticationPrincipal Client client) throws BadRequestException {
 
-        byte[] response = packageService.preparePackageBill(packageId, client);
+        byte[] response = packageService.generatePackageBillPdf(packageId, client);
 
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=package-bill-" + packageId + ".pdf")
+                .header("Content-Disposition", "attachment; filename=bill.pdf")
                 .contentType(MediaType.APPLICATION_PDF)
-                .body(new ByteArrayResource(response));
+                .body(response);
+
+//        return ResponseEntity.ok()
+//                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=package-bill-" + packageId + ".pdf")
+//                .contentType(MediaType.APPLICATION_PDF)
+//                .body(new ByteArrayResource(response));
 
     }
 

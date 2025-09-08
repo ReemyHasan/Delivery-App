@@ -152,5 +152,9 @@
 
   "token.invalid": "Invalid Access",
   "token.expired": "Session expired",
-  "login.invalid_credentials" : "Invalid credentials"
+  "login.invalid_credentials" : "Invalid credentials",
+
+  "details_receipt" : "Details E-Receipt",
+  "sender_name" :"Sender Name",
+  "receiver_name" :"Receiver Name"
 }

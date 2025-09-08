@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+    <meta charset="UTF-8" />
+    <style>
+        body {
+           font-family: ${fontFamily}, sans-serif;
+            direction: ${direction};
+            text-align: ${align};
+        }
+        .title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .card {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        .label { font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="title">${title}</div>
+
+<div class="card">
+    <div class="label">${priceLabel}:</div> ${price}<br />
+    ${trackingLabel}: ${tracking}<br />
+    <img src="${barcodeImage}" alt="Barcode" style="margin-top:10px; width:200px; height:60px;" /><br />
+    ${statusLabel}: ${status}
+</div>
+
+<div class="card">
+    <div class="label">${senderLabel}:</div> ${senderName}<br />
+    ${senderPhoneLabel}: ${senderPhone}<br />
+    ${senderAddressLabel}: ${senderAddress}
+</div>
+
+<div class="card">
+    <div class="label">${receiverLabel}:</div> ${receiverName}<br />
+    ${receiverPhoneLabel}: ${receiverPhone}<br />
+    ${receiverAddressLabel}: ${receiverAddress}
+</div>
+
+<div class="card">
+    <div class="label">${priceLabel}:</div> ${price}<br />
+    ${trackingLabel}: ${tracking}<br />
+    ${statusLabel}: ${status}
+</div>
+</body>
+</html>

@@ -52,6 +52,10 @@ spring:
     file: firebase/quantrex-logistics-firebase-adminsdk-fbsvc-f5da782257.json
     file2: ${FIREBASE_LOCATION}
 
+pdf:
+  fonts:
+    arabic: ${ARABIC_FILE}
+
 server:
   port: 8080
 
