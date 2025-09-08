@@ -1,10 +1,14 @@
 package com.qlc.modules.packet.service;
 
 
+import com.itextpdf.text.*;
+import com.itextpdf.text.pdf.BaseFont;
+import com.itextpdf.text.pdf.PdfWriter;
 import com.qlc.general.enums.*;
 import com.qlc.general.utils.GenericSpecification;
 import com.qlc.infrastructure.service.BarcodeGenerator;
 import com.qlc.modules.client.model.Client;
+import com.qlc.modules.client.repository.ClientRepository;
 import com.qlc.modules.client.service.ClientDetailsService;
 import com.qlc.modules.packet.dto.request.*;
 import com.qlc.modules.packet.dto.response.*;
@@ -25,6 +29,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
+import java.io.ByteArrayOutputStream;
 import java.util.List;
 import java.util.Map;
 
@@ -45,6 +50,7 @@ public class PackageService {
     private final OtpService otpService;
     private final BlockService blockService;
     private final PackageHistoryService historyService;
+    private final ClientRepository clientRepository;
 
     /// ////////////////////////////////////////////////////////////////////////
     public PackageBillDTO CheckPackageBill(CheckPackageBillRequest request, Client client) throws BadRequestException {
@@ -248,6 +254,89 @@ public class PackageService {
         }
 
         return historyService.findAllByPackageEntityIdAndEventType(packageId,PackageEvent.LOCATION_STATUS_CHANGE);
+    }
+
+
+    public byte[] preparePackageBill(Long packageId, Client client)  throws BadRequestException{
+        PackageEntity pkg = packageRepository.findById(packageId)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
+
+
+
+        return generatePackageBillPdf(pkg);
+    }
+
+    private byte[] generatePackageBillPdf(PackageEntity pkg) {
+        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            Document document = new Document(PageSize.A4);
+            PdfWriter.getInstance(document, out);
+            document.open();
+
+            // Load a Unicode font
+            BaseFont unicode = BaseFont.createFont("src/main/resources/fonts/NotoSans-Regular.ttf",
+                    BaseFont.IDENTITY_H,
+                    BaseFont.EMBEDDED);
+            BaseFont arabicFont = BaseFont.createFont("src/main/resources/fonts/NotoNaskhArabic-Regular.ttf",
+                    BaseFont.IDENTITY_H,
+                    BaseFont.EMBEDDED);
+
+            Font titleFont = new Font(unicode, 16, Font.BOLD);
+            Font headerFont = new Font(unicode, 12, Font.BOLD);
+            Font normalFont = new Font(arabicFont, 11);
+
+            // barcode
+            if (pkg.getBarcodeImagePath() != null && !pkg.getBarcodeImagePath().isEmpty()) {
+                try {
+                    Image barcodeImg = Image.getInstance(pkg.getBarcodeImagePath());
+                    barcodeImg.scaleToFit(150, 80);
+                    barcodeImg.setAlignment(Image.ALIGN_CENTER);
+                    document.add(barcodeImg);
+                    document.add(Chunk.NEWLINE);
+                } catch (Exception imgEx) {
+                    // Log it but don't break PDF generation
+                    System.err.println("Failed to load barcode image: " + imgEx.getMessage());
+                }
+            }
+
+            // Title
+            Paragraph title = new Paragraph("Details E-Receipt", titleFont);
+            title.setAlignment(Element.ALIGN_CENTER);
+            document.add(title);
+            document.add(Chunk.NEWLINE);
+
+            // Basic summary info
+            document.add(new Paragraph("Sender Name: " + safe(pkg.getSenderFullName()), normalFont));
+            document.add(new Paragraph("Phone Number: " + safe(pkg.getSenderMobile()), normalFont));
+            document.add(new Paragraph("Email address: " + (pkg.getSender() != null ? safe(pkg.getSender().getEmail()) : ""), normalFont));
+            document.add(new Paragraph("Address: " + safe(pkg.getSenderAddress()), normalFont));
+
+            document.add(Chunk.NEWLINE);
+
+            document.add(new Paragraph("Receiver Name: " + safe(pkg.getReceiverFullName()), normalFont));
+            document.add(new Paragraph("Phone Number: " + safe(pkg.getReceiverMobile()), normalFont));
+            if (pkg.getReceiverId() != null) {
+                Client receiver = clientRepository.findById(pkg.getReceiverId())
+                        .orElseThrow(() -> new EntityNotFoundException(getMessage("client.not_found")));
+                document.add(new Paragraph("Email address: " + safe(receiver.getEmail()), normalFont));
+            }
+            document.add(new Paragraph("Address: " + safe(pkg.getReceiverAddress()), normalFont));
+
+            document.add(Chunk.NEWLINE);
+
+            document.add(new Paragraph("Expected Cost: " + safe(pkg.getEstimatedFee()), normalFont));
+            document.add(new Paragraph("Payment Method: " + (pkg.getPaymentMethod() != null ? safe(pkg.getPaymentMethod().getNameEn()) : ""), normalFont));
+            document.add(new Paragraph("Track ID: " + safe(pkg.getTrackingNumber()), normalFont));
+            document.add(new Paragraph("Status: " + safe(pkg.getDeliveryStatus()), normalFont));
+
+            document.close();
+
+            return out.toByteArray();
+        } catch (Exception e) {
+            throw new RuntimeException("Error generating PDF", e);
+        }
+    }
+    private String safe(Object value) {
+        return value == null ? "" : value.toString();
     }
 
 }

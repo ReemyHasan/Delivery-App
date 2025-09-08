@@ -17,11 +17,14 @@ import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
@@ -32,6 +35,7 @@ import java.util.Map;
 
 import static com.qlc.general.constants.Constants.DEFAULT_PAGE_SIZE;
 import static com.qlc.general.utils.PublicFunctions.*;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -207,5 +211,20 @@ public class PackageController {
                 new ApiResponse<>(true, message, null)
         );
     }
+
+    @GetMapping(RouteConstants.ClientPackage.DOWNLOAD_RECEIPT_BILL)
+    public ResponseEntity<ByteArrayResource> downloadReceiptBill(
+            @PathVariable Long packageId,
+            @AuthenticationPrincipal Client client) throws BadRequestException {
+
+        byte[] response = packageService.preparePackageBill(packageId, client);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=package-bill-" + packageId + ".pdf")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(new ByteArrayResource(response));
+
+    }
+
 
 }
