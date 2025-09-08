@@ -32,6 +32,8 @@ public class PackageEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private String name;
+
     @Column(name = "tracking_number", unique = true)
     private String trackingNumber;
 

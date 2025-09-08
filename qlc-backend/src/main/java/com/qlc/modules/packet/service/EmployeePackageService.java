@@ -18,7 +18,6 @@ import com.qlc.modules.packet.mapper.PackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.PackageHistory;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
-import com.qlc.modules.packet.repository.PackageHistoryRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
 import com.qlc.modules.warehouse.model.Warehouse;
 import com.qlc.modules.warehouse.repository.WarehouseRepository;
@@ -45,7 +44,6 @@ public class EmployeePackageService {
     private final PackageRepository packageRepository;
     private final CustomPackageRepository customPackageRepository;
     private final PackageHistoryService historyService;
-    private final PackageHistoryRepository historyRepository;
     private final EmployeeDetailsService employeeDetailsService;
     private final PackagePreparationService packagePreparationService;
     private final PackageFactory packageFactory;
@@ -90,8 +88,7 @@ public class EmployeePackageService {
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new IllegalArgumentException(getMessage("package_not_found")));
 
-        PackageHistory latestEvent = historyRepository.findTopByPackageEntityIdOrderByCreatedAtDesc(packageId)
-                .orElseThrow(() -> new CustomException(getMessage("no_previous_event")));
+        PackageHistory latestEvent = historyService.findTopByPackageEntityIdOrderByCreatedAtDesc(packageId);
 
         Long nextWarehouseId = extractNextWarehouseId(latestEvent.getMetadata());
 

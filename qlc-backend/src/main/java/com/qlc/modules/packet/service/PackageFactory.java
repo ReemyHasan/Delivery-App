@@ -32,6 +32,7 @@ public class PackageFactory {
     ) {
 
         return PackageEntity.builder()
+                .name(request.getName())
                 .trackingNumber(trackingNumber)
                 .barcodeImagePath(barcodePath)
                 .deliveryType(DeliveryType.valueOf(request.getDeliveryType()))
@@ -92,7 +93,7 @@ public class PackageFactory {
             PackageEntity pkg
     ) {
 
-
+        pkg.setName(request.getName());
         pkg.setReceiverMobile(request.getReceiverMobile());
         pkg.setSenderMobile(request.getSenderMobile());
         pkg.setPickupLatitude(context.getPickupLat());

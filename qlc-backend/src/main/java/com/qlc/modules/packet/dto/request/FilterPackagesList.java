@@ -105,7 +105,7 @@ public class FilterPackagesList implements Filterable<PackageEntity> {
                 }
             }
         } catch (IllegalArgumentException e) {
-            throw new CustomException(getMessage("enum.invalid"));
+            return;
         }
         if (start != null && end != null) {
             predicates.add(cb.between(root.get("createdAt"), start, end));

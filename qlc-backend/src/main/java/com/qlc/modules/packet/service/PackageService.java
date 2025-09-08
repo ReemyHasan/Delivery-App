@@ -4,19 +4,14 @@ package com.qlc.modules.packet.service;
 import com.qlc.general.enums.*;
 import com.qlc.general.utils.GenericSpecification;
 import com.qlc.infrastructure.service.BarcodeGenerator;
-import com.qlc.infrastructure.service.JwtService;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.client.service.ClientDetailsService;
 import com.qlc.modules.packet.dto.request.*;
-import com.qlc.modules.packet.dto.response.PackageBillDTO;
-import com.qlc.modules.packet.dto.response.PackageContext;
-import com.qlc.modules.packet.dto.response.PackageDTO;
-import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
+import com.qlc.modules.packet.dto.response.*;
 import com.qlc.modules.packet.mapper.PackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
-import com.qlc.modules.shared.dto.request.ResendOtpRequest;
 import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
 import com.qlc.modules.shared.service.OtpService;
 import com.qlc.modules.shared.service.security.BlockService;
@@ -30,6 +25,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
@@ -40,7 +36,6 @@ import static com.qlc.general.utils.PublicFunctions.getMessage;
 public class PackageService {
 
     private final PackageRepository packageRepository;
-    private final JwtService jwtService;
     private final ClientDetailsService clientService;
     private final PackageMapper packageMapper;
     private final CustomPackageRepository customPackageRepository;
@@ -49,6 +44,7 @@ public class PackageService {
     private final PackageFactory packageFactory;
     private final OtpService otpService;
     private final BlockService blockService;
+    private final PackageHistoryService historyService;
 
     /// ////////////////////////////////////////////////////////////////////////
     public PackageBillDTO CheckPackageBill(CheckPackageBillRequest request, Client client) throws BadRequestException {
@@ -135,11 +131,11 @@ public class PackageService {
         if (pkg.getSenderVerified()) {
             throw new AccessDeniedException(getMessage("package_already_verified"));
         }
-        verifyOtpAndActivate(client, request.getCode(), client.getDeviceFingerprint(),pkg);
+        verifyOtpAndActivate(request.getCode(), client.getDeviceFingerprint(),pkg);
 
     }
 
-    public PackageDTO viewPackage(Client client, Long packageId) throws BadRequestException {
+    public PackageDTO viewPackage(Client client, Long packageId) {
 
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
@@ -154,8 +150,8 @@ public class PackageService {
     }
 
     @Transactional
-    protected void verifyOtpAndActivate(Client client, String code, String fingerprint, PackageEntity pkg) throws BadRequestException {
-        otpService.verifyOtp(client.getPhoneNumber(), code, OTPRelatedType.PACKAGE, pkg.getId(), fingerprint);
+    protected void verifyOtpAndActivate(String code, String fingerprint, PackageEntity pkg) throws BadRequestException {
+        otpService.verifyOtp(pkg.getSenderMobile(), code, OTPRelatedType.PACKAGE, pkg.getId(), fingerprint);
 
         pkg.setSenderVerified(true);
         packageRepository.save(pkg);
@@ -163,7 +159,7 @@ public class PackageService {
     }
 
 
-    public void resendPackageOtp(ResendOtpRequest request, Client client, Long packageId) {
+    public void resendPackageOtp(Client client, Long packageId) {
 
         blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,client.getDeviceFingerprint());
         blockService.checkBlocked(BlockedScope.NATIONAL_ID, client.getNationalId());
@@ -179,7 +175,7 @@ public class PackageService {
         if (pkg.getSenderVerified()) {
             throw new AccessDeniedException(getMessage("package_already_verified"));
         }
-        otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, client.getDeviceFingerprint(), OtpType.PACKAGE_CONFIRMATION, packageId, "");
+        otpService.sendOtp(pkg.getSenderMobile(), client.getId(), UserType.CLIENT, client.getDeviceFingerprint(), OtpType.PACKAGE_CONFIRMATION, packageId, "");
     }
 
 
@@ -187,9 +183,9 @@ public class PackageService {
 
         String mobile = client.getPhoneNumber();
 
-        Specification<PackageEntity> sendingSpec = GenericSpecification.equalsIgnoreNull("senderMobile", mobile);
-        Specification<PackageEntity> idSpec = GenericSpecification.equalsIgnoreNull("sender",client);
-        sendingSpec = sendingSpec.or(idSpec);
+//        Specification<PackageEntity> sendingSpec = GenericSpecification.equalsIgnoreNull("senderMobile", mobile);
+        Specification<PackageEntity> sendingSpec = GenericSpecification.equalsIgnoreNull("sender",client);
+//        sendingSpec = sendingSpec.or(idSpec);
         Specification<PackageEntity> receivingSpec = GenericSpecification.equalsIgnoreNull("receiverMobile", mobile);
         Specification<PackageEntity> base = sendingSpec.or(receivingSpec);
 
@@ -208,9 +204,9 @@ public class PackageService {
 
         String mobile = client.getPhoneNumber();
 
-        Specification<PackageEntity> base = GenericSpecification.equalsIgnoreNull("senderMobile",mobile);
-        Specification<PackageEntity> idSpec = GenericSpecification.equalsIgnoreNull("sender",client);
-        base = base.or(idSpec);
+//        Specification<PackageEntity> base = GenericSpecification.equalsIgnoreNull("senderMobile",mobile);
+        Specification<PackageEntity> base = GenericSpecification.equalsIgnoreNull("sender",client);
+//        base = base.or(idSpec);
 
         Specification<PackageEntity> extra = null;
         if (filters != null) {
@@ -238,4 +234,20 @@ public class PackageService {
 
         return customPackageRepository.findSummaries(spec, pageable);
     }
+
+
+
+    public List<PackageHistoryTrackDTO> trackPackage(Client client, Long packageId){
+        PackageEntity pkg = packageRepository.findById(packageId)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
+
+        // Ownership validation
+        if (!pkg.getSender().getId().equals(client.getId()) &&
+                (pkg.getReceiverId() == null ||!pkg.getReceiverId().equals(client.getId()))) {
+            throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
+        }
+
+        return historyService.findAllByPackageEntityIdAndEventType(packageId,PackageEvent.LOCATION_STATUS_CHANGE);
+    }
+
 }

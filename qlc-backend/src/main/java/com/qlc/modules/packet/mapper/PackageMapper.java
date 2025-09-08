@@ -27,6 +27,7 @@ public class PackageMapper {
         return PackageDTO.builder()
                 .id(entity.getId())
                 .trackingNumber(entity.getTrackingNumber())
+                .name(entity.getName())
                 .barcodeImagePath(mediaService.getPublicUrl(entity.getBarcodeImagePath()))
                 .deliveryStatus(entity.getDeliveryStatus().name())
                 .paymentStatus(entity.getPaymentStatus().name())

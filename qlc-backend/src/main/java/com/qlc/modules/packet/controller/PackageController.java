@@ -12,9 +12,7 @@ import com.qlc.modules.packet.dto.response.PackageBillDTO;
 import com.qlc.modules.packet.dto.response.PackageDTO;
 import com.qlc.modules.packet.dto.response.PackageHistoryTrackDTO;
 import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
-import com.qlc.modules.packet.service.PackageHistoryService;
 import com.qlc.modules.packet.service.PackageService;
-import com.qlc.modules.shared.dto.request.ResendOtpRequest;
 import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -41,7 +39,6 @@ import static com.qlc.general.utils.PublicFunctions.*;
 public class PackageController {
 
     private final PackageService packageService;
-    private final PackageHistoryService historyService;
 
     @PostMapping(RouteConstants.ClientPackage.CREATE)
     public ResponseEntity<ApiResponse<Map<String, Long>>> createPackage(
@@ -90,7 +87,7 @@ public class PackageController {
     public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> sentPackages(
             @ModelAttribute FilterPackagesList request,
             @RequestParam(defaultValue = "0") int page,
-            @AuthenticationPrincipal Client client) throws BadRequestException {
+            @AuthenticationPrincipal Client client) {
 
         Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE, Sort.by("createdAt").descending());
 
@@ -114,7 +111,7 @@ public class PackageController {
     public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> receivePackages(
             @ModelAttribute FilterPackagesList request,
             @RequestParam(defaultValue = "0") int page,
-            @AuthenticationPrincipal Client client) throws BadRequestException {
+            @AuthenticationPrincipal Client client)  {
 
         Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE, Sort.by("createdAt").descending());
 
@@ -174,7 +171,7 @@ public class PackageController {
 
     @GetMapping(RouteConstants.ClientPackage.VIEW_PACKAGE)
     public ResponseEntity<ApiResponse<PackageDTO>> viewPackage(@PathVariable Long packageId,
-                                                               @AuthenticationPrincipal Client client)  throws BadRequestException {
+                                                               @AuthenticationPrincipal Client client)  {
 
 
 
@@ -186,9 +183,9 @@ public class PackageController {
 
     @GetMapping(RouteConstants.ClientPackage.TRACK_PACKAGE)
     public ResponseEntity<ApiResponse<List<PackageHistoryTrackDTO>>> trackPackage(@PathVariable Long packageId,
-                                                                                  @AuthenticationPrincipal Client client)  throws BadRequestException {
+                                                                                  @AuthenticationPrincipal Client client) {
 
-        List<PackageHistoryTrackDTO> response = historyService.trackPackage(client, packageId);
+        List<PackageHistoryTrackDTO> response = packageService.trackPackage(client, packageId);
 
         return ResponseEntity.ok(new ApiResponse<>(true,"", response));
     }
@@ -196,12 +193,12 @@ public class PackageController {
 
     @PostMapping(RouteConstants.ClientPackage.RESEND_CODE)
     public ResponseEntity<ApiResponse<Void>> resendVerificationCode(@PathVariable Long packageId,
-                                            @Valid @RequestBody ResendOtpRequest request,
+//                                            @Valid @RequestBody ResendOtpRequest request,
                                                                     @AuthenticationPrincipal Client client
-    ) throws BadRequestException {
+    )  {
 
 
-        packageService.resendPackageOtp(request, client, packageId);
+        packageService.resendPackageOtp(client, packageId);
 
         String message = getMessage("resend_verification_code");
 

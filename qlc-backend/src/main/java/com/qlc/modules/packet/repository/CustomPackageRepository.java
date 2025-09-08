@@ -43,6 +43,7 @@ public class CustomPackageRepository {
 
         cq.multiselect(
                 root.get("id").alias("id"),
+                root.get("name").alias("name"),
                 root.get("trackingNumber").alias("trackingNumber"),
                 root.get("senderMobile").alias("senderMobile"),
                 root.get("receiverMobile").alias("receiverMobile"),
@@ -93,6 +94,7 @@ public class CustomPackageRepository {
 
                     return new PackageSummaryRecord(
                             t.get("id", Long.class),
+                            t.get("name", String.class),
                             t.get("trackingNumber", String.class),
                             t.get("senderMobile", String.class),
                             t.get("receiverMobile", String.class),

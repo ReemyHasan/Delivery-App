@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 public class PackageDTO {
     private Long id;
 
+    private String name;
 
     private String deliveryStatus;
     private String paymentStatus;

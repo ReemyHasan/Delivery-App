@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 
 public record PackageSummaryRecord(
         Long id,
+        String name,
         String trackingNumber,
         String senderMobile,
         String receiverMobile,
