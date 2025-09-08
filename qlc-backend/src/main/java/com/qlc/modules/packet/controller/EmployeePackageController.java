@@ -55,7 +55,6 @@ public class EmployeePackageController {
     public ResponseEntity<ApiResponse<Void>> sendPackageToLocation(@AuthenticationPrincipal Employee employee,
                                                                    @PathVariable Long packageId,
                                                                    @RequestBody UpdatePackageLocationRequest request) throws BadRequestException {
-        var x = 1;
         verificationService.sendPackageToLocation(packageId, request, employee);
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_has_handled_successfully"), null));
     }

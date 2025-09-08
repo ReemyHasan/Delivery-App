@@ -61,7 +61,8 @@ public class PackageHistoryService {
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
         // Ownership validation
-        if (!pkg.getSender().getId().equals(client.getId()) && !pkg.getReceiverId().equals(client.getId()) ) {
+        if (!pkg.getSender().getId().equals(client.getId()) &&
+                (pkg.getReceiverId() == null ||!pkg.getReceiverId().equals(client.getId()))) {
             throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
         }
 
