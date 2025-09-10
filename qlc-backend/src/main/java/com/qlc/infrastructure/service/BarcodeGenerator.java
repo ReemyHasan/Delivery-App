@@ -4,7 +4,6 @@ import com.google.zxing.*;
 import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.common.HybridBinarizer;
-import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,13 +22,16 @@ import java.util.UUID;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
-@RequiredArgsConstructor
 public class BarcodeGenerator {
 
 
 
     private static final String DEFAULT_IMAGE_FORMAT = ".png";
     private final MediaService mediaService;
+
+    public BarcodeGenerator(MediaService mediaService) {
+        this.mediaService = mediaService;
+    }
 
     public static byte[] generateBarcode(String text) throws IOException, WriterException {
         var height = 145;

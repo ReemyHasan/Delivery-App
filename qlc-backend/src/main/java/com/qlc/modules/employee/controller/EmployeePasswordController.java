@@ -19,11 +19,14 @@ import org.springframework.web.bind.annotation.RestController;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @RestController
-@RequiredArgsConstructor
 @Validated
 public class EmployeePasswordController {
 
     private final EmployeePasswordService passwordService;
+
+    public EmployeePasswordController(EmployeePasswordService passwordService) {
+        this.passwordService = passwordService;
+    }
 
 
     @PostMapping(RouteConstants.EmployeeAuth.CHANGE_PASSWORD)

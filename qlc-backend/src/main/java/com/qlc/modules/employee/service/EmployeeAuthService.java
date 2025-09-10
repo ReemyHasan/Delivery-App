@@ -9,8 +9,6 @@ import com.qlc.general.exception.DeviceChangedException;
 import com.qlc.infrastructure.service.JwtService;
 import com.qlc.infrastructure.service.RedisCacheService;
 import com.qlc.infrastructure.service.TokenBlacklistService;
-import com.qlc.modules.client.model.Client;
-import com.qlc.modules.client.model.ClientStatus;
 import com.qlc.modules.employee.dto.request.EmployeeLoginRequest;
 import com.qlc.modules.employee.dto.response.EmployeeAuthResponse;
 import com.qlc.modules.employee.dto.response.EmployeeDTO;
@@ -113,7 +111,7 @@ public class EmployeeAuthService {
             employee.setStatus(EmployeeStatus.ACTIVE);
         }
         employee.setDeviceFingerprint(fingerprint);
-        employee.setIsPhoneNumberVerified(true);
+        employee.setPhoneNumberVerified(true);
 
         employee.setTempDeviceFingerprint(null);
         employeeRepository.save(employee);

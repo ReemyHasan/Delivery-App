@@ -8,13 +8,15 @@ import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.payment.mapper.PaymentMethodMapper;
 import com.qlc.modules.shared.mapper.CityMapper;
 import com.qlc.modules.shared.mapper.GovernorateMapper;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
-@RequiredArgsConstructor
 public class PackageMapper {
     private final MediaService mediaService;
+
+    public PackageMapper(MediaService mediaService) {
+        this.mediaService = mediaService;
+    }
 
     public PackageDTO toDto(PackageEntity entity) {
         if (entity == null) return null;

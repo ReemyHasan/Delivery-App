@@ -37,7 +37,6 @@ import java.time.LocalDateTime;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
-@RequiredArgsConstructor
 public class ClientDetailsService implements UserDetailsService {
 
     private final ClientRepository clientRepository;
@@ -47,6 +46,16 @@ public class ClientDetailsService implements UserDetailsService {
     private final ResourcesService resourcesService;
     private final ApplicationEventPublisher eventPublisher;
     private final NotificationService notificationService;
+
+    public ClientDetailsService(ClientRepository clientRepository, ClientMapper clientMapper, ReferenceResolver referenceResolver, MediaService mediaService, ResourcesService resourcesService, ApplicationEventPublisher eventPublisher, NotificationService notificationService) {
+        this.clientRepository = clientRepository;
+        this.clientMapper = clientMapper;
+        this.referenceResolver = referenceResolver;
+        this.mediaService = mediaService;
+        this.resourcesService = resourcesService;
+        this.eventPublisher = eventPublisher;
+        this.notificationService = notificationService;
+    }
 
 
     @Override
@@ -115,10 +124,10 @@ public class ClientDetailsService implements UserDetailsService {
         }
 
         if (client.hasCompletedProfile()) {
-            client.setIsComplete(true);
+            client.setComplete(true);
             client.setProfileReviewStatus(ProfileReviewStatus.IN_REVIEW);
         } else {
-            client.setIsComplete(false);
+            client.setComplete(false);
             client.setProfileReviewStatus(ProfileReviewStatus.PENDING);
         }
 
@@ -216,10 +225,10 @@ public class ClientDetailsService implements UserDetailsService {
         }
 
         if (client.hasCompletedProfile()) {
-            client.setIsComplete(true);
+            client.setComplete(true);
             client.setProfileReviewStatus(ProfileReviewStatus.IN_REVIEW);
         } else {
-            client.setIsComplete(false);
+            client.setComplete(false);
             client.setProfileReviewStatus(ProfileReviewStatus.PENDING);
         }
 

@@ -9,7 +9,6 @@ import com.qlc.modules.client.mapper.ClientMapper;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.employee.repository.EmployeeRepository;
 import com.qlc.modules.shared.service.ResourcesService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -19,7 +18,6 @@ import org.springframework.web.multipart.MultipartFile;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
-@RequiredArgsConstructor
 public class EmployeeDetailsService implements UserDetailsService {
 
     private final EmployeeRepository employeeRepository;
@@ -27,6 +25,14 @@ public class EmployeeDetailsService implements UserDetailsService {
     private final ReferenceResolver referenceResolver;
     private final MediaService mediaService;
     private final ResourcesService resourcesService;
+
+    public EmployeeDetailsService(EmployeeRepository employeeRepository, ClientMapper clientMapper, ReferenceResolver referenceResolver, MediaService mediaService, ResourcesService resourcesService) {
+        this.employeeRepository = employeeRepository;
+        this.clientMapper = clientMapper;
+        this.referenceResolver = referenceResolver;
+        this.mediaService = mediaService;
+        this.resourcesService = resourcesService;
+    }
 
 
     @Override

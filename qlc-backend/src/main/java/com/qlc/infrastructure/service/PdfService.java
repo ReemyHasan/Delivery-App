@@ -5,7 +5,6 @@ package com.qlc.infrastructure.service;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import com.qlc.general.exception.CustomException;
 import com.qlc.modules.packet.dto.response.PackageDTO;
-import lombok.RequiredArgsConstructor;
 import org.jsoup.Jsoup;
 import org.jsoup.helper.W3CDom;
 import org.jsoup.nodes.Document;
@@ -15,8 +14,6 @@ import org.springframework.util.StreamUtils;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -24,7 +21,6 @@ import java.util.Map;
 import static com.qlc.general.utils.PublicFunctions.*;
 
 @Service
-@RequiredArgsConstructor
 public class PdfService {
 
 
@@ -32,6 +28,10 @@ public class PdfService {
     private String arabicFont;
 
     private final BarcodeGenerator barcodeGenerator;
+
+    public PdfService(BarcodeGenerator barcodeGenerator) {
+        this.barcodeGenerator = barcodeGenerator;
+    }
 
     private String localizeText(String text, Locale locale) {
         String safe = safeString(text);

@@ -1,7 +1,6 @@
 package com.qlc.general.utils;
 
 import jakarta.persistence.EntityManager;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
@@ -9,10 +8,13 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
-@RequiredArgsConstructor
 public class ReferenceResolver {
 
     private final EntityManager entityManager;
+
+    public ReferenceResolver(EntityManager entityManager) {
+        this.entityManager = entityManager;
+    }
 
     public <T> T resolve(Class<T> clazz, Long id) {
         if (id == null) throw new IllegalArgumentException("Id cannot be null for " + clazz.getSimpleName());

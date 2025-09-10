@@ -17,11 +17,16 @@ import org.springframework.stereotype.Service;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
-@RequiredArgsConstructor
 public class PasswordService {
     private final ClientDetailsService clientDetailsService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService; // Service that generates token
+
+    public PasswordService(ClientDetailsService clientDetailsService, PasswordEncoder passwordEncoder, JwtService jwtService) {
+        this.clientDetailsService = clientDetailsService;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
+    }
 
     public void changePassword(ChangePasswordRequest request, Client client) {
 //        String phoneNumber = jwtService.extractPhoneNumber(token, UserType.CLIENT);

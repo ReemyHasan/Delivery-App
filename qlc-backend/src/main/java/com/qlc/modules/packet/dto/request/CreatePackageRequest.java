@@ -7,13 +7,7 @@ import com.qlc.modules.packet.dto.request.PackageValidationRules.ValidPackageDim
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
 @ValidPackageDetails
 @CoordinatesRequired
 @ValidPackageDimensions
@@ -60,5 +54,95 @@ public class CreatePackageRequest extends BasePackageRequest {
 
     private String receiverAddress;
 
+    public CreatePackageRequest(){
+        super();
+    }
+    public CreatePackageRequest(String transportMode, String deliveryType, String packageShape, Float height, Float width, Float length, Float radius, Float weight, Long originGovernorateId, Long originCityId, Long destinationGovernorateId, Long destinationCityId, Double lastDestinationLatitude, Double lastDestinationLongitude, Double pickupLatitude, Double pickupLongitude) {
+        super(transportMode, deliveryType, packageShape, height, width, length, radius, weight, originGovernorateId, originCityId, destinationGovernorateId, destinationCityId, lastDestinationLatitude, lastDestinationLongitude, pickupLatitude, pickupLongitude);
+    }
 
+    public CreatePackageRequest(String transportMode, String deliveryType, String packageShape, Float height, Float width, Float length, Float radius, Float weight, Long originGovernorateId, Long originCityId, Long destinationGovernorateId, Long destinationCityId, Double lastDestinationLatitude, Double lastDestinationLongitude, Double pickupLatitude, Double pickupLongitude, String name, String senderMobile, String receiverMobile, Long paymentMethodId, Long originWarehouseId, Long destinationWarehouseId, String receiverFullName, String senderAddress, String receiverAddress) {
+        super(transportMode, deliveryType, packageShape, height, width, length, radius, weight, originGovernorateId, originCityId, destinationGovernorateId, destinationCityId, lastDestinationLatitude, lastDestinationLongitude, pickupLatitude, pickupLongitude);
+        this.name = name;
+        this.senderMobile = senderMobile;
+        this.receiverMobile = receiverMobile;
+        this.paymentMethodId = paymentMethodId;
+        this.originWarehouseId = originWarehouseId;
+        this.destinationWarehouseId = destinationWarehouseId;
+        this.receiverFullName = receiverFullName;
+        this.senderAddress = senderAddress;
+        this.receiverAddress = receiverAddress;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getSenderMobile() {
+        return senderMobile;
+    }
+
+    public void setSenderMobile(String senderMobile) {
+        this.senderMobile = senderMobile;
+    }
+
+    public String getReceiverMobile() {
+        return receiverMobile;
+    }
+
+    public void setReceiverMobile(String receiverMobile) {
+        this.receiverMobile = receiverMobile;
+    }
+
+    public Long getPaymentMethodId() {
+        return paymentMethodId;
+    }
+
+    public void setPaymentMethodId(Long paymentMethodId) {
+        this.paymentMethodId = paymentMethodId;
+    }
+
+    public Long getOriginWarehouseId() {
+        return originWarehouseId;
+    }
+
+    public void setOriginWarehouseId(Long originWarehouseId) {
+        this.originWarehouseId = originWarehouseId;
+    }
+
+    public Long getDestinationWarehouseId() {
+        return destinationWarehouseId;
+    }
+
+    public void setDestinationWarehouseId(Long destinationWarehouseId) {
+        this.destinationWarehouseId = destinationWarehouseId;
+    }
+
+    public String getReceiverFullName() {
+        return receiverFullName;
+    }
+
+    public void setReceiverFullName(String receiverFullName) {
+        this.receiverFullName = receiverFullName;
+    }
+
+    public String getSenderAddress() {
+        return senderAddress;
+    }
+
+    public void setSenderAddress(String senderAddress) {
+        this.senderAddress = senderAddress;
+    }
+
+    public String getReceiverAddress() {
+        return receiverAddress;
+    }
+
+    public void setReceiverAddress(String receiverAddress) {
+        this.receiverAddress = receiverAddress;
+    }
 }

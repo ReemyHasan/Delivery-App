@@ -12,7 +12,6 @@ import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
@@ -32,11 +31,14 @@ import static com.qlc.general.utils.PublicFunctions.validateHeaders;
 
 @Slf4j
 @RestController
-@RequiredArgsConstructor
 @Validated
 public class EmployeeAuthController {
 
     private final EmployeeAuthService authService;
+
+    public EmployeeAuthController(EmployeeAuthService authService) {
+        this.authService = authService;
+    }
 
 
     @PostMapping(RouteConstants.EmployeeAuth.VERIFY_OTP)

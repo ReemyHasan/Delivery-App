@@ -6,17 +6,11 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @MatchFields(first = "newPassword", second = "newPasswordConfirmation", message = "{PasswordConfirmation.mismatch}")
 @MatchCurrentPassword( table = "employees",
         passwordField = "password",
         field = "oldPassword", message = "{password.incorrect}")
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
 public class ChangePasswordRequest {
 
     @NotBlank(message = "{field.not_blank}")
@@ -35,4 +29,37 @@ public class ChangePasswordRequest {
     @NotNull(message = "{field.not_blank}")
     @NotBlank(message = "{field.not_blank}")
     private String newPasswordConfirmation;
+
+    public ChangePasswordRequest() {
+    }
+
+    public ChangePasswordRequest(String oldPassword, String newPassword, String newPasswordConfirmation) {
+        this.oldPassword = oldPassword;
+        this.newPassword = newPassword;
+        this.newPasswordConfirmation = newPasswordConfirmation;
+    }
+
+    public String getOldPassword() {
+        return oldPassword;
+    }
+
+    public void setOldPassword(String oldPassword) {
+        this.oldPassword = oldPassword;
+    }
+
+    public String getNewPassword() {
+        return newPassword;
+    }
+
+    public void setNewPassword(String newPassword) {
+        this.newPassword = newPassword;
+    }
+
+    public String getNewPasswordConfirmation() {
+        return newPasswordConfirmation;
+    }
+
+    public void setNewPasswordConfirmation(String newPasswordConfirmation) {
+        this.newPasswordConfirmation = newPasswordConfirmation;
+    }
 }

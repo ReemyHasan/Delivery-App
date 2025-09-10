@@ -1,19 +1,11 @@
 package com.qlc.modules.packet.dto.request;
 
-import com.qlc.general.enums.DeliveryType;
 import com.qlc.general.enums.PackageShape;
-import com.qlc.general.enums.TransportMode;
 import com.qlc.general.utils.validation.EnumValue;
 import com.qlc.modules.packet.dto.request.PackageValidationRules.ValidPackageDimensions;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
 @ValidPackageDimensions
 public class EmployeeUpdatePackageRequest implements PackageDimensionAware {
 
@@ -28,4 +20,69 @@ public class EmployeeUpdatePackageRequest implements PackageDimensionAware {
     private Float radius;
     private Float weight;
 
+    public EmployeeUpdatePackageRequest() {
+    }
+
+    public EmployeeUpdatePackageRequest(String packageShape, Float height, Float width, Float length, Float radius, Float weight) {
+        this.packageShape = packageShape;
+        this.height = height;
+        this.width = width;
+        this.length = length;
+        this.radius = radius;
+        this.weight = weight;
+    }
+
+    @Override
+    public String getPackageShape() {
+        return packageShape;
+    }
+
+    public void setPackageShape(String packageShape) {
+        this.packageShape = packageShape;
+    }
+
+    @Override
+    public Float getHeight() {
+        return height;
+    }
+
+    public void setHeight(Float height) {
+        this.height = height;
+    }
+
+    @Override
+    public Float getWidth() {
+        return width;
+    }
+
+    public void setWidth(Float width) {
+        this.width = width;
+    }
+
+    @Override
+    public Float getLength() {
+        return length;
+    }
+
+    public void setLength(Float length) {
+        this.length = length;
+    }
+
+    @Override
+    public Float getRadius() {
+        return radius;
+    }
+
+    public void setRadius(Float radius) {
+        this.radius = radius;
+    }
+
+    @Override
+    public Float getWeight() {
+        return weight;
+    }
+
+    public void setWeight(Float weight) {
+        this.weight = weight;
+    }
 }

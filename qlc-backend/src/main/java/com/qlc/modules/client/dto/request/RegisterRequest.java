@@ -7,14 +7,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @MatchFields(first = "password", second = "passwordConfirmation", message = "{password_confirmation.mismatch}")
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
+
 public class RegisterRequest {
 
 //    @NotNull(message = "{field.not_blank}")
@@ -51,4 +46,36 @@ public class RegisterRequest {
     @NotBlank(message = "{field.not_blank}")
     private String passwordConfirmation;
 
+    public RegisterRequest(String phoneNumber, String password, String passwordConfirmation) {
+        this.phoneNumber = phoneNumber;
+        this.password = password;
+        this.passwordConfirmation = passwordConfirmation;
+    }
+
+    public RegisterRequest() {
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getPasswordConfirmation() {
+        return passwordConfirmation;
+    }
+
+    public void setPasswordConfirmation(String passwordConfirmation) {
+        this.passwordConfirmation = passwordConfirmation;
+    }
 }

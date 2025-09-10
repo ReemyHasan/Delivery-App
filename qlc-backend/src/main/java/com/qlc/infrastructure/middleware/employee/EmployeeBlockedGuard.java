@@ -6,7 +6,6 @@ import com.qlc.general.exception.UserBlockedException;
 import com.qlc.modules.employee.model.EmployeeStatus;
 import com.qlc.modules.shared.service.AuthUser;
 import com.qlc.modules.shared.service.security.BlockService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Objects;
@@ -14,10 +13,13 @@ import java.util.Objects;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Component
-@RequiredArgsConstructor
 public class EmployeeBlockedGuard implements EmployeeRequestGuard {
 
     private final BlockService blockService;
+
+    public EmployeeBlockedGuard(BlockService blockService) {
+        this.blockService = blockService;
+    }
 
     @Override
     public void check(AuthUser user, String path) {

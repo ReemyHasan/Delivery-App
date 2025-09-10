@@ -13,9 +13,12 @@ import java.nio.file.Paths;
 
 @Component
 //@Profile("dev")
-@RequiredArgsConstructor
 public class LocalFileStorageStrategy implements FileStorageStrategy {
     private final MediaStorageProperties mediaStorageProperties;
+
+    public LocalFileStorageStrategy(MediaStorageProperties mediaStorageProperties) {
+        this.mediaStorageProperties = mediaStorageProperties;
+    }
 
     @Override
     public Path resolvePath(String relativePath) {

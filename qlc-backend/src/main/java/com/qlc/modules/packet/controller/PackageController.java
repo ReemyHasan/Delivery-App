@@ -15,14 +15,11 @@ import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.service.PackageService;
 import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
-import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -38,11 +35,14 @@ import static com.qlc.general.utils.PublicFunctions.*;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequiredArgsConstructor
 @Validated
 public class PackageController {
 
     private final PackageService packageService;
+
+    public PackageController(PackageService packageService) {
+        this.packageService = packageService;
+    }
 
     @PostMapping(RouteConstants.ClientPackage.CREATE)
     public ResponseEntity<ApiResponse<Map<String, Long>>> createPackage(

@@ -7,7 +7,6 @@ import com.qlc.modules.packet.model.PackageEntity;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
-import lombok.Data;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDate;
@@ -17,12 +16,25 @@ import java.util.List;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
-@Data
 public class EmployeeFilterPackagesList implements Filterable<PackageEntity> {
     private String search;
     private String deliveryStatus;
 
+    public String getSearch() {
+        return search;
+    }
 
+    public void setSearch(String search) {
+        this.search = search;
+    }
+
+    public String getDeliveryStatus() {
+        return deliveryStatus;
+    }
+
+    public void setDeliveryStatus(String deliveryStatus) {
+        this.deliveryStatus = deliveryStatus;
+    }
 
     @Override
     public Specification<PackageEntity> toSpecification() {

@@ -1,19 +1,44 @@
 package com.qlc.modules.packet.dto.response;
 
 import com.qlc.general.utils.PaginatedResponse;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-import java.util.List;
 
 
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
 public class HandledPackagesSummaryRecord<T> {
     private PaginatedResponse<T> paginatedResponse;
     private long confirmedPackages;
     private long rejectedPackages;
+
+    public HandledPackagesSummaryRecord() {
+    }
+
+    public HandledPackagesSummaryRecord(PaginatedResponse<T> paginatedResponse, long confirmedPackages, long rejectedPackages) {
+        this.paginatedResponse = paginatedResponse;
+        this.confirmedPackages = confirmedPackages;
+        this.rejectedPackages = rejectedPackages;
+    }
+
+    public PaginatedResponse<T> getPaginatedResponse() {
+        return paginatedResponse;
+    }
+
+    public void setPaginatedResponse(PaginatedResponse<T> paginatedResponse) {
+        this.paginatedResponse = paginatedResponse;
+    }
+
+    public long getConfirmedPackages() {
+        return confirmedPackages;
+    }
+
+    public void setConfirmedPackages(long confirmedPackages) {
+        this.confirmedPackages = confirmedPackages;
+    }
+
+    public long getRejectedPackages() {
+        return rejectedPackages;
+    }
+
+    public void setRejectedPackages(long rejectedPackages) {
+        this.rejectedPackages = rejectedPackages;
+    }
 }

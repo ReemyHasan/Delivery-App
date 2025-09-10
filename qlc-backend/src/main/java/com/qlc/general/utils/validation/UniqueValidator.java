@@ -5,10 +5,8 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import lombok.RequiredArgsConstructor;
 
 
-@RequiredArgsConstructor
 public class UniqueValidator implements ConstraintValidator<Unique, Object> {
 
 

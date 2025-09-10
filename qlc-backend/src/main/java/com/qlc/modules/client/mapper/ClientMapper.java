@@ -9,10 +9,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
-@RequiredArgsConstructor
 public class ClientMapper {
 
     private final MediaService mediaService;
+
+    public ClientMapper(MediaService mediaService) {
+        this.mediaService = mediaService;
+    }
 
     public ClientDTO toDto(Client client) {
         return new ClientDTO(client.getId(),
@@ -31,7 +34,7 @@ public class ClientMapper {
                 mediaService.getPublicUrl(client.getProfileImage()),
 //                mediaService.getPublicUrl(client.getFrontViewNationalIdImage()),
 //                mediaService.getPublicUrl(client.getBackViewNationalIdImage()),
-                client.getIsComplete(),
+                client.getComplete(),
                 client.getProfileReviewStatus()
         );
     }

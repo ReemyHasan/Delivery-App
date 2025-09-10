@@ -5,12 +5,13 @@ import com.qlc.modules.client.dto.request.ToggleNotificationRequest;
 import com.qlc.modules.client.dto.response.NotificationPreferenceDTO;
 import com.qlc.modules.shared.model.NotificationPreference;
 import com.qlc.modules.shared.service.AuthUser;
-import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
-@NoArgsConstructor
 public class NotificationPreferenceMapper {
+
+    public NotificationPreferenceMapper() {
+    }
 
     public static NotificationPreferenceDTO toDto(NotificationPreference notificationPreference) {
         return new NotificationPreferenceDTO(

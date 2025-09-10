@@ -1,18 +1,20 @@
 package com.qlc.infrastructure.service;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 
 @Service
-@RequiredArgsConstructor
 public class TokenBlacklistService {
 
     private final StringRedisTemplate redisTemplate;
 
     private static final String BLACKLIST_PREFIX = "jwt:blacklist:";
+
+    public TokenBlacklistService(StringRedisTemplate redisTemplate) {
+        this.redisTemplate = redisTemplate;
+    }
 
     public void blacklistToken(String token, long expirationMillis) {
         String key = BLACKLIST_PREFIX + token;

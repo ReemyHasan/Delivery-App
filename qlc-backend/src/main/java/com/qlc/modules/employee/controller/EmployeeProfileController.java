@@ -25,11 +25,14 @@ import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Slf4j
 @RestController
-@RequiredArgsConstructor
 @Validated
 public class EmployeeProfileController {
 
     private final EmployeeDetailsService employeeDetailsService;
+
+    public EmployeeProfileController(EmployeeDetailsService employeeDetailsService) {
+        this.employeeDetailsService = employeeDetailsService;
+    }
 
     @PostMapping(RouteConstants.EmployeeAuth.SET_PREFERRED_LANGUAGE)
     public ResponseEntity<ApiResponse<EmployeeDTO>> setPreferredLanguage(

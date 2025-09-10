@@ -158,7 +158,7 @@ public class AuthService {
         }
         client.setDeviceFingerprint(fingerprint);
         client.setTempDeviceFingerprint(null);
-        client.setIsPhoneNumberVerified(true);
+        client.setPhoneNumberVerified(true);
 
         clientRepository.save(client);
         redisCacheService.put("client:currentDevice:" + client.getId(), fingerprint, Duration.ofDays(SAVED_DAYS_DEVICE_FINGERPRINT));

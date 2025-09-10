@@ -13,7 +13,6 @@ import com.qlc.modules.payment.service.PaymentService;
 import com.qlc.modules.shared.service.ResourcesService;
 import com.qlc.modules.warehouse.model.Warehouse;
 import com.qlc.modules.warehouse.service.WarehouseService;
-import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.stereotype.Service;
 
@@ -23,7 +22,6 @@ import java.util.Map;
 import static com.qlc.general.utils.PublicFunctions.toDouble;
 
 @Service
-@RequiredArgsConstructor
 public class PackagePreparationService {
 
     private final WarehouseService warehouseService;
@@ -31,6 +29,13 @@ public class PackagePreparationService {
 
     private final ResourcesService resourcesService;
     private final PaymentService paymentService;
+
+    public PackagePreparationService(WarehouseService warehouseService, FeeCalculatorService feeCalculatorService, ResourcesService resourcesService, PaymentService paymentService) {
+        this.warehouseService = warehouseService;
+        this.feeCalculatorService = feeCalculatorService;
+        this.resourcesService = resourcesService;
+        this.paymentService = paymentService;
+    }
 
     public PackageContext prepareContext(CreatePackageRequest request) throws BadRequestException {
         paymentService.validateActivePaymentMethod(request.getPaymentMethodId());

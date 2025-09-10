@@ -5,16 +5,18 @@ import com.qlc.general.enums.PackageEvent;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.PackageHistory;
 import jakarta.annotation.Nullable;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
 @Component
-@RequiredArgsConstructor
 public class PackageHistoryFactory {
 
     private final ObjectMapper objectMapper;
+
+    public PackageHistoryFactory(ObjectMapper objectMapper) {
+        this.objectMapper = objectMapper;
+    }
 
     public PackageHistory createHistory(PackageEntity pkg, PackageEvent eventType,
                                         String description, Map<String, Object> metadata,

@@ -1,16 +1,12 @@
 package com.qlc.modules.packet.event;
 
 import com.qlc.general.enums.PackageEvent;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 
 import java.util.Arrays;
 import java.util.Optional;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
-@Getter
-@AllArgsConstructor
 public enum PackageEventMessage {
 
     REJECTED(PackageEvent.REJECTED, "your_package_has_rejected"),
@@ -26,6 +22,19 @@ public enum PackageEventMessage {
 
     private final PackageEvent event;
     private final String messageKey;
+
+    PackageEventMessage(PackageEvent event, String messageKey) {
+        this.event = event;
+        this.messageKey = messageKey;
+    }
+
+    public PackageEvent getEvent() {
+        return event;
+    }
+
+    public String getMessageKey() {
+        return messageKey;
+    }
 
     public String resolveMessage() {
         return getMessage(messageKey);

@@ -3,7 +3,6 @@ package com.qlc.infrastructure.middleware.client;
 
 import com.qlc.general.constants.RouteConstants;
 import com.qlc.modules.shared.service.AuthUser;
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Component;
 
@@ -12,7 +11,6 @@ import java.util.List;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Component
-@RequiredArgsConstructor
 public class CompleteProfileGuard  implements ClientRequestGuard {
 
     private final AuthWhitelist authWhitelist;
@@ -20,6 +18,10 @@ public class CompleteProfileGuard  implements ClientRequestGuard {
     private static final List<String> NOT_ALLOWED_PATHS = List.of(
             RouteConstants.CLientAuth.COMPLETE_PROFILE
     );
+
+    public CompleteProfileGuard(AuthWhitelist authWhitelist) {
+        this.authWhitelist = authWhitelist;
+    }
 
     @Override
     public void check(AuthUser user, String path) {
