@@ -1,54 +1,72 @@
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
-    <meta charset="UTF-8" />
     <style>
+        @page {
+            size: A4;
+            margin: 1cm;
+        }
+
         body {
-           font-family: ${fontFamily}, sans-serif;
+            font-family: ${fontFamily}, sans-serif;
             direction: ${direction};
             text-align: ${align};
         }
+
         .title {
             font-size: 20px;
             font-weight: bold;
             margin-bottom: 10px;
+            text-align: center;
         }
+
         .card {
             border: 1px solid #ccc;
-            padding: 10px;
-            margin-bottom: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
             border-radius: 8px;
             background-color: #f9f9f9;
         }
-        .label { font-weight: bold; }
+
+        .label {
+            font-weight: bold;
+        }
+
+        .field {
+            margin-bottom: 8px;
+        }
+
+        .field-value {
+            display: inline-block;
+            min-width: 150px;
+        }
+
+        img {
+            display: block;
+            margin: 10px auto;
+        }
     </style>
 </head>
 <body>
-<div class="title">${title}</div>
+    <div class="title">${title}</div>
 
-<div class="card">
-    <div class="label">${priceLabel}:</div> ${price}<br />
-    ${trackingLabel}: ${tracking}<br />
-    <img src="${barcodeImage}" alt="Barcode" style="margin-top:10px; width:200px; height:60px;" /><br />
-    ${statusLabel}: ${status}
-</div>
+    <div class="card">
+        <div class="field"><span class="label">${priceLabel}:</span> <span class="field-value">${price}</span></div>
+        <div class="field"><span class="label">${trackingLabel}:</span> <span class="field-value">${tracking}</span></div>
+        <img src="${barcodeImage}" alt="Barcode" style="width:200px; height:60px;" />
+        <div class="field"><span class="label">${statusLabel}:</span> <span class="field-value">${status}</span></div>
+    </div>
 
-<div class="card">
-    <div class="label">${senderLabel}:</div> ${senderName}<br />
-    ${senderPhoneLabel}: ${senderPhone}<br />
-    ${senderAddressLabel}: ${senderAddress}
-</div>
+    <div class="card">
+        <div class="field"><span class="label">${senderLabel}:</span> <span class="field-value">${senderName}</span></div>
+        <div class="field"><span class="label">${senderPhoneLabel}:</span> <span class="field-value">${senderPhone}</span></div>
+        <div class="field"><span class="label">${senderAddressLabel}:</span> <span class="field-value">${senderAddress}</span></div>
+    </div>
 
-<div class="card">
-    <div class="label">${receiverLabel}:</div> ${receiverName}<br />
-    ${receiverPhoneLabel}: ${receiverPhone}<br />
-    ${receiverAddressLabel}: ${receiverAddress}
-</div>
-
-<div class="card">
-    <div class="label">${priceLabel}:</div> ${price}<br />
-    ${trackingLabel}: ${tracking}<br />
-    ${statusLabel}: ${status}
-</div>
+    <div class="card">
+        <div class="field"><span class="label">${receiverLabel}:</span> <span class="field-value">${receiverName}</span></div>
+        <div class="field"><span class="label">${receiverPhoneLabel}:</span> <span class="field-value">${receiverPhone}</span></div>
+        <div class="field"><span class="label">${receiverAddressLabel}:</span> <span class="field-value">${receiverAddress}</span></div>
+    </div>
 </body>
 </html>

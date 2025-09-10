@@ -1,17 +1,24 @@
 package com.qlc.infrastructure.service;
 
+
+
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import com.qlc.modules.packet.dto.response.PackageDTO;
 import lombok.RequiredArgsConstructor;
+import org.jsoup.Jsoup;
+import org.jsoup.helper.W3CDom;
+import org.jsoup.nodes.Document;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StreamUtils;
 
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.InputStream;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import static com.qlc.general.utils.PublicFunctions.*;
 
@@ -26,76 +33,110 @@ public class PdfService {
     private final BarcodeGenerator barcodeGenerator;
 
     private String localizeText(String text, Locale locale) {
-        return locale.getLanguage().equals("ar") ? reshapeArabic(safeString(text)) : safeString(text);
+        String safe = safeString(text);
+        boolean reshapeToArabic = locale.getLanguage().equals("ar");
+        return reshapeToArabic ? reshapeArabic(safe) : safe;
     }
-    public byte[] createPackageBillPdf(PackageDTO data, Locale locale, boolean isApproved) {
+
+    public byte[] generatePdfFromTemplate(String templatePath, Map<String, Object> dataModel, Locale locale) {
         try {
             // Load template
-            InputStream templateStream = getClass().getResourceAsStream("/templates/package-bill.html");
+            InputStream templateStream = getClass().getResourceAsStream(templatePath);
             String template = StreamUtils.copyToString(templateStream, StandardCharsets.UTF_8);
 
-            // Localization & direction
-            String direction = locale.getLanguage().equals("ar") ? "rtl" : "ltr";
-            String align = locale.getLanguage().equals("ar") ? "right" : "left";
+            // Process template with data
+            template = processTemplate(template, dataModel, locale);
 
-            // Actual or estimated price
-            String price = isApproved
-                    ? safeString(data.getActualFee())
-                    : safeString(data.getEstimatedFee());
-
-            String barcodeBase64 = barcodeGenerator.generateBarcodeBase64(data.getTrackingNumber());
-
-
-            // Fill placeholders
-            template = template
-                    .replace("${lang}", locale.getLanguage())
-                    .replace("${direction}", direction)
-                    .replace("${align}", align)
-                    .replace("${title}", localizeText(getMessage("details_receipt"), locale))
-                    .replace("${senderLabel}", localizeText(getMessage("sender_name"), locale))
-                    .replace("${senderName}", localizeText(data.getSenderFullName(), locale))
-                    .replace("${senderPhoneLabel}", localizeText(getMessage("phone"), locale))
-                    .replace("${senderPhone}", localizeText(data.getSenderMobile(), locale))
-                    .replace("${senderAddressLabel}", localizeText(getMessage("address"), locale))
-                    .replace("${senderAddress}", localizeText(data.getSenderAddress(), locale))
-                    .replace("${receiverLabel}", localizeText(getMessage("receiver_name"), locale))
-                    .replace("${receiverName}", localizeText(data.getReceiverFullName(), locale))
-                    .replace("${receiverPhoneLabel}", localizeText(getMessage("phone"), locale))
-                    .replace("${receiverPhone}", localizeText(data.getReceiverMobile(), locale))
-                    .replace("${receiverAddressLabel}", localizeText(getMessage("address"), locale))
-                    .replace("${receiverAddress}", localizeText(data.getReceiverAddress(), locale))
-                    .replace("${priceLabel}", localizeText(getMessage("price"), locale))
-                    .replace("${price}", price)
-                    .replace("${trackingLabel}", localizeText(getMessage("track_id"), locale))
-                    .replace("${tracking}", localizeText(data.getTrackingNumber(), locale))
-                    .replace("${statusLabel}", localizeText(getMessage("status"), locale))
-                    .replace("${status}", localizeText(data.getDeliveryStatus(), locale))
-                    .replace("${barcodeImage}", barcodeBase64);
+//            Files.writeString(Paths.get("debug.html"), template, StandardCharsets.UTF_8);
 
 
             // Generate PDF
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            return renderPdf(template, locale);
+        } catch (Exception e) {
+            throw new RuntimeException("Error generating PDF", e);
+        }
+    }
+
+    private String processTemplate(String template, Map<String, Object> dataModel, Locale locale) {
+        // Localization & direction
+        String direction = locale.getLanguage().equals("ar") ? "rtl" : "ltr";
+        String align = locale.getLanguage().equals("ar") ? "right" : "left";
+
+        dataModel.put("lang", locale.getLanguage());
+        dataModel.put("direction", direction);
+        dataModel.put("align", align);
+
+        if (locale.getLanguage().equals("ar")) {
+            dataModel.put("fontFamily", "Noto Arabic");
+        } else {
+            dataModel.put("fontFamily", "DejaVu Sans");
+        }
+
+        // Replace placeholders
+        for (Map.Entry<String, Object> entry : dataModel.entrySet()) {
+            template = template.replace("${" + entry.getKey() + "}", safeString(entry.getValue()));
+        }
+
+        return template;
+    }
+
+
+    private byte[] renderPdf(String htmlContent, Locale locale) throws Exception {
+
+        Document jsoupDoc = Jsoup.parse(htmlContent, "UTF-8");
+        jsoupDoc.outputSettings().syntax(Document.OutputSettings.Syntax.xml);
+        org.w3c.dom.Document w3cDoc = new W3CDom().fromJsoup(jsoupDoc);
+
+//        System.out.println("Jsoup HTML:\n" + jsoupDoc.outerHtml());
+
+        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             PdfRendererBuilder builder = new PdfRendererBuilder();
-            builder.useFastMode();
-            builder.withHtmlContent(template, null);
+
+            // Attach W3C Document
+            builder.withW3cDocument(w3cDoc, null);
+
+            // Add Arabic font
+            builder.useFont(new File(arabicFont), "Noto Arabic");
+
+            // Output to byte array
             builder.toStream(out);
 
-
-            if(locale.getLanguage().equals("ar")) {
-                builder.useFont(new File(arabicFont), "Noto Arabic");
-
-                template = template.replace("${fontFamily}", "Noto Arabic");
-            } else {
-
-                template = template.replace("${fontFamily}", "DejaVu Sans");
-            }
-            builder.withHtmlContent(template, null);
-
-
+            // Run the PDF generation
             builder.run();
 
             return out.toByteArray();
-        } catch (Exception e) {
+        }
+    }
+
+    public byte[] createPackageBillPdf(PackageDTO data, Locale locale, boolean isApproved) {
+        try {
+            Map<String, Object> dataModel = new HashMap<>();
+
+            // Add all the data needed for package bill
+            dataModel.put("title", localizeText(getMessage("details_receipt"), locale));
+            dataModel.put("senderLabel", localizeText(getMessage("sender_name"), locale));
+            dataModel.put("senderName", localizeText(data.getSenderFullName(), locale));
+            dataModel.put("senderPhoneLabel", localizeText(getMessage("phone"), locale));
+            dataModel.put("senderPhone", localizeText(data.getSenderMobile(), locale));
+            dataModel.put("senderAddressLabel", localizeText(getMessage("address"), locale));
+            dataModel.put("senderAddress", localizeText(data.getSenderAddress(), locale));
+            dataModel.put("receiverLabel", localizeText(getMessage("receiver_name"), locale));
+            dataModel.put("receiverName", localizeText(data.getReceiverFullName(), locale));
+            dataModel.put("receiverPhoneLabel", localizeText(getMessage("phone"), locale));
+            dataModel.put("receiverPhone", localizeText(data.getReceiverMobile(), locale));
+            dataModel.put("receiverAddressLabel", localizeText(getMessage("address"), locale));
+            dataModel.put("receiverAddress", localizeText(data.getReceiverAddress(), locale));
+            dataModel.put("priceLabel", localizeText(getMessage("price"), locale));
+            dataModel.put("price", isApproved ? safeString(data.getActualFee()) : safeString(data.getEstimatedFee()));
+            dataModel.put("trackingLabel", localizeText(getMessage("track_id"), locale));
+            dataModel.put("tracking", localizeText(data.getTrackingNumber(), locale));
+            dataModel.put("statusLabel", localizeText(getMessage("status"), locale));
+            dataModel.put("status", localizeText(data.getDeliveryStatus(), locale));
+            dataModel.put("barcodeImage", barcodeGenerator.generateBarcodeBase64(data.getTrackingNumber()));
+
+            return generatePdfFromTemplate("/templates/package-bill.html", dataModel, locale);
+        }
+        catch (Exception e) {
             throw new RuntimeException("Error generating PDF", e);
         }
     }
