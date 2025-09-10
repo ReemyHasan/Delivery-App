@@ -15,6 +15,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.EnumMap;
 import java.util.Random;
 import java.util.UUID;
@@ -100,4 +101,12 @@ public class BarcodeGenerator {
         }
     }
 
+    public String generateBarcodeBase64(String text) throws BadRequestException {
+        try {
+            byte[] barcodeBytes = generateBarcode(text);
+            return "data:image/png;base64," + Base64.getEncoder().encodeToString(barcodeBytes);
+        } catch (Exception e) {
+            throw new BadRequestException(getMessage("failed_generate_barcode_image"));
+        }
+    }
 }

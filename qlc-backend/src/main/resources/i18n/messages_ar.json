@@ -140,5 +140,15 @@
   "next_warehouse_not_specified":"لم يتم تحديد المستودع التالي.",
   "invalid_warehouse_id_format":"تنسيق معرّف المستودع غير صالح.",
   "invalid_metadata_format":"تنسيق البيانات الوصفية غير صالح.",
-  "no_previous_event":"لم يتم العثور على حدث سابق."
+  "no_previous_event":"لم يتم العثور على حدث سابق.",
+
+
+  "details_receipt" : "تفاصيل الإيصال",
+  "sender_name" :"اسم المرسل",
+  "receiver_name" :"اسم المستلم",
+  "address": "العنوان",
+  "phone": "رقم الهاتف",
+  "price": "السعر",
+  "track_id": "معرف تتبع الحالة",
+  "status": "الحالة"
 }

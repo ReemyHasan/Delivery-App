@@ -1,5 +1,8 @@
 package com.qlc.general.utils;
 
+import com.ibm.icu.text.ArabicShaping;
+import com.ibm.icu.text.ArabicShapingException;
+import com.ibm.icu.text.Bidi;
 import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
@@ -63,7 +66,9 @@ public class PublicFunctions {
         return value == null ? 0.0f : value;
     }
 
-
+    public static String safeString(Object value) {
+        return value == null ? "" : value.toString();
+    }
     public static String humanReadableTime(LocalDateTime dateTime) {
         if (dateTime == null) return "Unknown";
 
@@ -79,5 +84,16 @@ public class PublicFunctions {
         if (seconds < 31536000) return seconds / 2592000 + " month" + (seconds / 2592000 > 1 ? "s" : "") + " ago";
 
         return seconds / 31536000 + " year" + (seconds / 31536000 > 1 ? "s" : "") + " ago";
+    }
+
+    public static String reshapeArabic(String input) {
+        try {
+            ArabicShaping arabicShaper = new ArabicShaping(ArabicShaping.LETTERS_SHAPE);
+            String shaped = arabicShaper.shape(input);
+            Bidi bidi = new Bidi(shaped, Bidi.DIRECTION_RIGHT_TO_LEFT);
+            return bidi.writeReordered(Bidi.DO_MIRRORING);
+        } catch (ArabicShapingException e) {
+            return input;
+        }
     }
 }

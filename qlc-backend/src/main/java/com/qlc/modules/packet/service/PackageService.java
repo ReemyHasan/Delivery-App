@@ -4,7 +4,9 @@ package com.qlc.modules.packet.service;
 import com.qlc.general.enums.*;
 import com.qlc.general.utils.GenericSpecification;
 import com.qlc.infrastructure.service.BarcodeGenerator;
+import com.qlc.infrastructure.service.PdfService;
 import com.qlc.modules.client.model.Client;
+import com.qlc.modules.client.repository.ClientRepository;
 import com.qlc.modules.client.service.ClientDetailsService;
 import com.qlc.modules.packet.dto.request.*;
 import com.qlc.modules.packet.dto.response.*;
@@ -20,11 +22,13 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
+import java.io.ByteArrayOutputStream;
 import java.util.List;
 import java.util.Map;
 
@@ -45,6 +49,8 @@ public class PackageService {
     private final OtpService otpService;
     private final BlockService blockService;
     private final PackageHistoryService historyService;
+    private final ClientRepository clientRepository;
+    private final PdfService pdfService;
 
     /// ////////////////////////////////////////////////////////////////////////
     public PackageBillDTO CheckPackageBill(CheckPackageBillRequest request, Client client) throws BadRequestException {
@@ -248,6 +254,19 @@ public class PackageService {
         }
 
         return historyService.findAllByPackageEntityIdAndEventType(packageId,PackageEvent.LOCATION_STATUS_CHANGE);
+    }
+
+
+    public byte[] generatePackageBillPdf(Long packageId, Client client) {
+        PackageEntity pkg = packageRepository.findById(packageId)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
+
+        PackageDTO packageDTO = packageMapper.toDto(pkg);
+        boolean isApproved = pkg.getApprovedBy() != null &&
+                pkg.getDeliveryStatus() != DeliveryStatus.REJECTED &&
+                pkg.getDeliveryStatus() != DeliveryStatus.CANCELLED;
+
+        return pdfService.createPackageBillPdf(packageDTO, LocaleContextHolder.getLocale(), isApproved);
     }
 
 }

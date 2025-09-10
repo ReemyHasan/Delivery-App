@@ -77,6 +77,8 @@ public class RouteConstants {
         public static final String CREATE = ROOT ;
         public static final String SIMULATE = ROOT + "/simulate";
         public static final String CHECK_PACKAGE_BILL = ROOT + "/check-package-bill";
+        public static final String DOWNLOAD_RECEIPT_BILL = ROOT + "/{packageId}/download-receipt-bill";
+
         public static final String VERIFY = ROOT + "/{packageId}/verify";
         public static final String RESEND_CODE = ROOT + "/{packageId}/resend-code";
         public static final String VIEW_PACKAGE = ROOT + "/{packageId}";
