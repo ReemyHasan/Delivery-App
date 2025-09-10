@@ -3,6 +3,7 @@ package com.qlc.infrastructure.service;
 
 
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
+import com.qlc.general.exception.CustomException;
 import com.qlc.modules.packet.dto.response.PackageDTO;
 import lombok.RequiredArgsConstructor;
 import org.jsoup.Jsoup;
@@ -38,7 +39,7 @@ public class PdfService {
         return reshapeToArabic ? reshapeArabic(safe) : safe;
     }
 
-    public byte[] generatePdfFromTemplate(String templatePath, Map<String, Object> dataModel, Locale locale) {
+    private byte[] generatePdfFromTemplate(String templatePath, Map<String, Object> dataModel, Locale locale) {
         try {
             // Load template
             InputStream templateStream = getClass().getResourceAsStream(templatePath);
@@ -53,7 +54,7 @@ public class PdfService {
             // Generate PDF
             return renderPdf(template, locale);
         } catch (Exception e) {
-            throw new RuntimeException("Error generating PDF", e);
+            throw new CustomException(getMessage("error.generating_pdf"));
         }
     }
 
@@ -137,7 +138,7 @@ public class PdfService {
             return generatePdfFromTemplate("/templates/package-bill.html", dataModel, locale);
         }
         catch (Exception e) {
-            throw new RuntimeException("Error generating PDF", e);
+            throw new CustomException(getMessage("error.generating_pdf"));
         }
     }
 

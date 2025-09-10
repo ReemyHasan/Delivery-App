@@ -150,5 +150,8 @@
   "phone": "رقم الهاتف",
   "price": "السعر",
   "track_id": "معرف تتبع الحالة",
-  "status": "الحالة"
+  "status": "الحالة",
+
+  "error.generating_pdf": "خطأ في إنشاء ملف PDF"
+
 }

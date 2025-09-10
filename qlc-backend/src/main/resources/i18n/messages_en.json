@@ -156,5 +156,7 @@
 
   "details_receipt" : "Details E-Receipt",
   "sender_name" :"Sender Name",
-  "receiver_name" :"Receiver Name"
+  "receiver_name" :"Receiver Name",
+
+  "error.generating_pdf": "Fehler beim Erstellen der PDF"
 }
