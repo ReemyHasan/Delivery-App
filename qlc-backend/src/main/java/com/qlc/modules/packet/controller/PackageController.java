@@ -32,7 +32,6 @@ import java.util.Map;
 
 import static com.qlc.general.constants.Constants.DEFAULT_PAGE_SIZE;
 import static com.qlc.general.utils.PublicFunctions.*;
-import org.springframework.web.bind.annotation.*;
 
 @RestController
 @Validated

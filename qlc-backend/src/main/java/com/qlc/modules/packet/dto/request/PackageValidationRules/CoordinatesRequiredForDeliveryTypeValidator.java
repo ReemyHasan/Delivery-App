@@ -5,7 +5,6 @@ import com.qlc.modules.packet.dto.request.BasePackageRequest;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
-import java.util.Set;
 public class CoordinatesRequiredForDeliveryTypeValidator
         implements ConstraintValidator<CoordinatesRequired, BasePackageRequest> {
 

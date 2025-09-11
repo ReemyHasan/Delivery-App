@@ -1,6 +1,5 @@
 package com.qlc.modules.packet.dto.request.PackageValidationRules;
 
-import com.qlc.general.enums.PackageShape;
 import com.qlc.modules.packet.dto.request.BasePackageRequest;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;

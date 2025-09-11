@@ -1,8 +1,6 @@
 package com.qlc.infrastructure.service;
 
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
-import com.qlc.modules.packet.dto.response.PackageDTO;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StreamUtils;

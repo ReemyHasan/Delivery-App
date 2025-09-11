@@ -18,7 +18,6 @@ import com.qlc.modules.shared.service.OtpService;
 import com.qlc.modules.shared.service.security.BlockService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.*;
@@ -33,7 +32,6 @@ import java.util.Map;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 import static com.qlc.general.utils.PublicFunctions.safeString;
 
-@Slf4j
 @Service
 public class PackageService {
 

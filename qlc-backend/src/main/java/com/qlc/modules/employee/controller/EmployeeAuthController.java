@@ -12,7 +12,6 @@ import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,7 +28,6 @@ import static com.qlc.general.utils.PublicFunctions.generateFingerprint;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 import static com.qlc.general.utils.PublicFunctions.validateHeaders;
 
-@Slf4j
 @RestController
 @Validated
 public class EmployeeAuthController {

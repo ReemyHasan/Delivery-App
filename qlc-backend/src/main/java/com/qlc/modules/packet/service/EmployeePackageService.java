@@ -21,7 +21,6 @@ import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
 import com.qlc.modules.warehouse.model.Warehouse;
 import com.qlc.modules.warehouse.repository.WarehouseRepository;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -35,7 +34,6 @@ import java.util.Map;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 
-@Slf4j
 @Service
 public class EmployeePackageService {
 
@@ -230,7 +228,6 @@ public class EmployeePackageService {
             packageRepository.save(pkg);
             historyService.recordEvent(pkg, PackageEvent.REJECTED, employee.getId(), ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()), true,pkg.getSender().getFcmToken());
 
-            log.info("Package {} rejected by employee {}", pkg.getTrackingNumber(), employee.getId());
 
         } else {
             pkg.setDeliveryStatus(DeliveryStatus.VERIFIED_AND_APPROVED);
@@ -246,7 +243,6 @@ public class EmployeePackageService {
                             "nextWarehouseCity",warehouse.getCity().getNameEn()
                     ), true,pkg.getSender().getFcmToken());
 
-            log.info("Package {} verified by employee {}", pkg.getTrackingNumber(), employee.getId());
 
         }
 

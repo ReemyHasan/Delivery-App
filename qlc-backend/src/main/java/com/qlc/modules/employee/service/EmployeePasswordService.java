@@ -15,13 +15,11 @@ public class EmployeePasswordService {
 
     private final EmployeeDetailsService employeeDetailsService;
     private final PasswordEncoder passwordEncoder;
-    private final EmployeeAuthService authService;
     private final JwtService jwtService; // Service that generates token
 
-    public EmployeePasswordService(EmployeeDetailsService employeeDetailsService, PasswordEncoder passwordEncoder, EmployeeAuthService authService, JwtService jwtService) {
+    public EmployeePasswordService(EmployeeDetailsService employeeDetailsService, PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.employeeDetailsService = employeeDetailsService;
         this.passwordEncoder = passwordEncoder;
-        this.authService = authService;
         this.jwtService = jwtService;
     }
 

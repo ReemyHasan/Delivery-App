@@ -21,7 +21,6 @@ import com.qlc.modules.shared.service.NotificationService;
 import com.qlc.modules.shared.service.ResourcesService;
 import com.qlc.general.utils.ReferenceResolver;
 import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;

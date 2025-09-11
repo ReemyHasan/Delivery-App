@@ -33,7 +33,7 @@
   "password.incorrect": "Incorrect password.",
   "fields.mismatch": "Fields do not match.",
   "unique.field": "This field must be unique.",
-  "validation_error": "Validation error occurred.",
+  "validation_error": "There is an error in data entered, please fix it.",
   "resources_not_allowed": "Resources not allowed.",
   "credentials.incorrect": "Incorrect credentials.",
   "content_type_not_supported": "Content type not supported.",

@@ -33,7 +33,7 @@
   "password.incorrect": "كلمة المرور غير صحيحة.",
   "fields.mismatch": "الحقول غير متطابقة.",
   "unique.field": "يجب أن يكون هذا الحقل فريدًا.",
-  "validation_error": "حدث خطأ في التحقق.",
+  "validation_error": "حدث خطأ في البيانات المدخلة، يرجى تصحيحه.",
   "resources_not_allowed": "الموارد غير مسموح بها.",
   "credentials.incorrect": "بيانات الاعتماد غير صحيحة.",
   "content_type_not_supported": "نوع المحتوى غير مدعوم.",

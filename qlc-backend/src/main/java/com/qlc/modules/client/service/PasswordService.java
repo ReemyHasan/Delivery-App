@@ -9,8 +9,6 @@ import com.qlc.modules.client.dto.response.AuthResponse;
 import com.qlc.modules.client.model.Client;
 import com.qlc.general.enums.OtpType;
 import com.qlc.general.enums.UserType;
-import lombok.RequiredArgsConstructor;
-import org.apache.coyote.BadRequestException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
