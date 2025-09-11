@@ -1,20 +1,16 @@
 package com.qlc.infrastructure.service;
 
-
-
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
-import com.qlc.general.exception.CustomException;
 import com.qlc.modules.packet.dto.response.PackageDTO;
-import org.jsoup.Jsoup;
-import org.jsoup.helper.W3CDom;
-import org.jsoup.nodes.Document;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StreamUtils;
 
-import java.io.*;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
@@ -27,120 +23,73 @@ public class PdfService {
     @Value("${pdf.fonts.arabic}")
     private String arabicFont;
 
-    private final BarcodeGenerator barcodeGenerator;
 
-    public PdfService(BarcodeGenerator barcodeGenerator) {
-        this.barcodeGenerator = barcodeGenerator;
+    private boolean containsArabic(String text) {
+        return text != null && text.matches(".*[\\u0600-\\u06FF]+.*");
+    }
+
+    private String fixMixedLanguageText(String text) {
+        if (text == null || text.isEmpty()) return "";
+
+        StringBuilder result = new StringBuilder();
+        String[] words = text.split(" ");
+
+        for (String word : words) {
+            String cleanWord = word.replaceAll("[^\\p{L}\\p{N}]", "");
+            if (cleanWord.matches(".*[\\u0600-\\u06FF]+.*")) {
+                result.append(reshapeArabic(word)).append(" ");
+            } else {
+                result.append(word).append(" ");
+            }
+        }
+        return result.toString().trim();
     }
 
     private String localizeText(String text, Locale locale) {
         String safe = safeString(text);
-        boolean reshapeToArabic = locale.getLanguage().equals("ar");
-        return reshapeToArabic ? reshapeArabic(safe) : safe;
+        if (locale.getLanguage().equals("ar")) {
+            return reshapeArabic(safe);
+        }
+        return fixMixedLanguageText(safe);
     }
 
-    private byte[] generatePdfFromTemplate(String templatePath, Map<String, Object> dataModel, Locale locale) {
+
+    public byte[] generatePdf(String templateFileName, Map<String, String> data, Locale locale) {
         try {
-            // Load template
-            InputStream templateStream = getClass().getResourceAsStream(templatePath);
+            InputStream templateStream = getClass().getResourceAsStream("/templates/"+templateFileName);
+
             String template = StreamUtils.copyToString(templateStream, StandardCharsets.UTF_8);
 
-            // Process template with data
-            template = processTemplate(template, dataModel, locale);
+            for (Map.Entry<String, String> entry : data.entrySet()) {
+                String value = localizeText(entry.getValue(), locale);
+                template = template.replace("${" + entry.getKey() + "}", value);
+            }
 
-//            Files.writeString(Paths.get("debug.html"), template, StandardCharsets.UTF_8);
+            String direction = locale.getLanguage().equals("ar") ? "rtl" : "ltr";
+            String align = locale.getLanguage().equals("ar") ? "right" : "left";
 
+            template = template.replace("${direction}", direction)
+                    .replace("${align}", align)
+                    .replace("${lang}", locale.getLanguage());
 
-            // Generate PDF
-            return renderPdf(template, locale);
-        } catch (Exception e) {
-            throw new CustomException(getMessage("error.generating_pdf"));
-        }
-    }
-
-    private String processTemplate(String template, Map<String, Object> dataModel, Locale locale) {
-        // Localization & direction
-        String direction = locale.getLanguage().equals("ar") ? "rtl" : "ltr";
-        String align = locale.getLanguage().equals("ar") ? "right" : "left";
-
-        dataModel.put("lang", locale.getLanguage());
-        dataModel.put("direction", direction);
-        dataModel.put("align", align);
-
-        if (locale.getLanguage().equals("ar")) {
-            dataModel.put("fontFamily", "Noto Arabic");
-        } else {
-            dataModel.put("fontFamily", "DejaVu Sans");
-        }
-
-        // Replace placeholders
-        for (Map.Entry<String, Object> entry : dataModel.entrySet()) {
-            template = template.replace("${" + entry.getKey() + "}", safeString(entry.getValue()));
-        }
-
-        return template;
-    }
+            template = template.replace("${fontFamily}", "Noto Arabic");
 
 
-    private byte[] renderPdf(String htmlContent, Locale locale) throws Exception {
-
-        Document jsoupDoc = Jsoup.parse(htmlContent, "UTF-8");
-        jsoupDoc.outputSettings().syntax(Document.OutputSettings.Syntax.xml);
-        org.w3c.dom.Document w3cDoc = new W3CDom().fromJsoup(jsoupDoc);
-
-//        System.out.println("Jsoup HTML:\n" + jsoupDoc.outerHtml());
-
-        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
             PdfRendererBuilder builder = new PdfRendererBuilder();
-
-            // Attach W3C Document
-            builder.withW3cDocument(w3cDoc, null);
-
-            // Add Arabic font
-            builder.useFont(new File(arabicFont), "Noto Arabic");
-
-            // Output to byte array
+            builder.useFastMode();
             builder.toStream(out);
 
-            // Run the PDF generation
+            builder.useFont(new File(arabicFont), "Noto Arabic");
+
+
+            builder.withHtmlContent(template, null);
             builder.run();
 
             return out.toByteArray();
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error generating PDF", e);
         }
     }
-
-    public byte[] createPackageBillPdf(PackageDTO data, Locale locale, boolean isApproved) {
-        try {
-            Map<String, Object> dataModel = new HashMap<>();
-
-            // Add all the data needed for package bill
-            dataModel.put("title", localizeText(getMessage("details_receipt"), locale));
-            dataModel.put("senderLabel", localizeText(getMessage("sender_name"), locale));
-            dataModel.put("senderName", localizeText(data.getSenderFullName(), locale));
-            dataModel.put("senderPhoneLabel", localizeText(getMessage("phone"), locale));
-            dataModel.put("senderPhone", localizeText(data.getSenderMobile(), locale));
-            dataModel.put("senderAddressLabel", localizeText(getMessage("address"), locale));
-            dataModel.put("senderAddress", localizeText(data.getSenderAddress(), locale));
-            dataModel.put("receiverLabel", localizeText(getMessage("receiver_name"), locale));
-            dataModel.put("receiverName", localizeText(data.getReceiverFullName(), locale));
-            dataModel.put("receiverPhoneLabel", localizeText(getMessage("phone"), locale));
-            dataModel.put("receiverPhone", localizeText(data.getReceiverMobile(), locale));
-            dataModel.put("receiverAddressLabel", localizeText(getMessage("address"), locale));
-            dataModel.put("receiverAddress", localizeText(data.getReceiverAddress(), locale));
-            dataModel.put("priceLabel", localizeText(getMessage("price"), locale));
-            dataModel.put("price", isApproved ? safeString(data.getActualFee()) : safeString(data.getEstimatedFee()));
-            dataModel.put("trackingLabel", localizeText(getMessage("track_id"), locale));
-            dataModel.put("tracking", localizeText(data.getTrackingNumber(), locale));
-            dataModel.put("statusLabel", localizeText(getMessage("status"), locale));
-            dataModel.put("status", localizeText(data.getDeliveryStatus(), locale));
-            dataModel.put("barcodeImage", barcodeGenerator.generateBarcodeBase64(data.getTrackingNumber()));
-
-            return generatePdfFromTemplate("/templates/package-bill.html", dataModel, locale);
-        }
-        catch (Exception e) {
-            throw new CustomException(getMessage("error.generating_pdf"));
-        }
-    }
-
-
 }

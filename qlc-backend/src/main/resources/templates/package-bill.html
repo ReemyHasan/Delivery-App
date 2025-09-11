@@ -1,72 +1,115 @@
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
+    <meta charset="UTF-8" />
     <style>
         @page {
-            size: A4;
-            margin: 1cm;
-        }
+           size: A4;
+           margin: 1cm;
+       }
 
-        body {
-            font-family: ${fontFamily}, sans-serif;
-            direction: ${direction};
-            text-align: ${align};
-        }
+       body {
+           font-family: ${fontFamily}, sans-serif;
+           direction: ${direction};
+           text-align: ${align};
+           font-size: 14px;
+           line-height: 1.6;
+           margin: 20px;
+       }
 
-        .title {
-            font-size: 20px;
-            font-weight: bold;
-            margin-bottom: 10px;
-            text-align: center;
-        }
+       .title {
+           font-size: 20px;
+           font-weight: bold;
+           margin-bottom: 10px;
+           text-align: center;
+           color: #333;
+       }
 
-        .card {
-            border: 1px solid #ccc;
-            padding: 15px;
-            margin-bottom: 15px;
-            border-radius: 8px;
-            background-color: #f9f9f9;
-        }
+       .card {
+           border: 1px solid #ccc;
+           padding: 10px;
+           margin-bottom: 10px;
+           border-radius: 8px;
+           background-color: #f9f9f9;
+       }
 
-        .label {
-            font-weight: bold;
-        }
+       .row {
+           display: flex;
+           align-items: center;
+           margin: 4px 0;
+       }
 
-        .field {
-            margin-bottom: 8px;
-        }
+       .label {
+           font-weight: bold;
+           min-width: 120px;
+           color: #555;
+           position: relative;
+       }
 
-        .field-value {
-            display: inline-block;
-            min-width: 150px;
-        }
+       .value {
+           color: #000;
+           flex: 1;
+       }
 
-        img {
-            display: block;
-            margin: 10px auto;
-        }
+       /* English: Label: Value */
+       html[lang="en"] .label::after {
+           content: ":";
+           margin-left: 4px;
+       }
+
+       /* Arabic: Value :Label */
+       html[lang="ar"] .row {
+           flex-direction: row-reverse; /* Swap order */
+       }
+
+       html[lang="ar"] .label::before {
+           content: ":";
+           margin: 0 4px;
+       }
+
+       html[lang="ar"] .label {
+           min-width: auto;
+           margin-left: 0;
+           margin-right: 8px;
+       }
+
+       html[lang="ar"] .value {
+           text-align: right;
+       }
+
+       .barcode {
+           margin-top: 10px;
+           display: block;
+       }
     </style>
 </head>
 <body>
-    <div class="title">${title}</div>
 
-    <div class="card">
-        <div class="field"><span class="label">${priceLabel}:</span> <span class="field-value">${price}</span></div>
-        <div class="field"><span class="label">${trackingLabel}:</span> <span class="field-value">${tracking}</span></div>
-        <img src="${barcodeImage}" alt="Barcode" style="width:200px; height:60px;" />
-        <div class="field"><span class="label">${statusLabel}:</span> <span class="field-value">${status}</span></div>
-    </div>
+<div class="title">${title}</div>
 
-    <div class="card">
-        <div class="field"><span class="label">${senderLabel}:</span> <span class="field-value">${senderName}</span></div>
-        <div class="field"><span class="label">${senderPhoneLabel}:</span> <span class="field-value">${senderPhone}</span></div>
-        <div class="field"><span class="label">${senderAddressLabel}:</span> <span class="field-value">${senderAddress}</span></div>
-    </div>
+<div class="card">
+    <div class="row"><span class="label">${priceLabel}</span><span class="value">${price}</span></div>
+    <div class="row"><span class="label">${trackingLabel}</span><span class="value">${tracking}</span></div>
+    <img class="barcode" src="${barcodeImage}" alt="Barcode" style="width:200px; height:60px;" />
+    <div class="row"><span class="label">${statusLabel}</span><span class="value">${status}</span></div>
+</div>
 
-    <div class="card">
-        <div class="field"><span class="label">${receiverLabel}:</span> <span class="field-value">${receiverName}</span></div>
-        <div class="field"><span class="label">${receiverPhoneLabel}:</span> <span class="field-value">${receiverPhone}</span></div>
-        <div class="field"><span class="label">${receiverAddressLabel}:</span> <span class="field-value">${receiverAddress}</span></div>
-    </div>
+<div class="card">
+    <div class="row"><span class="label">${senderLabel}</span><span class="value">${senderName}</span></div>
+    <div class="row"><span class="label">${senderPhoneLabel}</span><span class="value">${senderPhone}</span></div>
+    <div class="row"><span class="label">${senderAddressLabel}</span><span class="value">${senderAddress}</span></div>
+</div>
+
+<div class="card">
+    <div class="row"><span class="label">${receiverLabel}</span><span class="value">${receiverName}</span></div>
+    <div class="row"><span class="label">${receiverPhoneLabel}</span><span class="value">${receiverPhone}</span></div>
+    <div class="row"><span class="label">${receiverAddressLabel}</span><span class="value">${receiverAddress}</span></div>
+</div>
+
+<div class="card">
+    <div class="row"><span class="label">${priceLabel}</span><span class="value">${price}</span></div>
+    <div class="row"><span class="label">${trackingLabel}</span><span class="value">${tracking}</span></div>
+    <div class="row"><span class="label">${statusLabel}</span><span class="value">${status}</span></div>
+</div>
 </body>
 </html>
