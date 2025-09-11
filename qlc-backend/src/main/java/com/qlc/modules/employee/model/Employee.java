@@ -342,6 +342,10 @@ public class Employee implements AuthUser {
     }
 
 
+
+    @Override
+    public Language getPreferLanguage() { return this.getPreferredLanguage(); }
+
     @Override
     public String getCurrentStatus() {
         return this.getStatus().toString();

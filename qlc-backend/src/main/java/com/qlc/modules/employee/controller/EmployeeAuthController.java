@@ -9,8 +9,6 @@ import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.employee.service.EmployeeAuthService;
 import com.qlc.modules.shared.dto.request.ResendOtpRequest;
 import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
@@ -77,14 +75,10 @@ public class EmployeeAuthController {
     }
 
     @PostMapping(RouteConstants.EmployeeAuth.LOGOUT)
-    public ResponseEntity<ApiResponse<String>> logout(HttpServletRequest request,
-                                                      HttpServletResponse response,
-                                                      @RequestHeader("Authorization") String authHeader) {
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            String token = authHeader.substring(7);
-            authService.logout(request, response, token);
-
-        }
+    public ResponseEntity<ApiResponse<String>> logout(@RequestHeader("Authorization") String authHeader,
+                                                      @RequestHeader("Refresh-Token") String refreshToken) {
+        String token = authHeader.substring(7);
+        authService.logout(token, refreshToken);
 
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("logout.success"), null));
     }
@@ -125,4 +119,12 @@ public class EmployeeAuthController {
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("success_operation"), null));
     }
 
+    @PostMapping(RouteConstants.EmployeeAuth.REFRESH_TOKEN)
+    public ResponseEntity<ApiResponse<EmployeeAuthResponse>> refreshToken(@RequestHeader("Refresh-Token") String refreshToken) {
+
+        EmployeeAuthResponse response = authService.refreshToken(refreshToken);
+        return ResponseEntity.ok(new ApiResponse<>(true, getMessage(""), response));
+
+
+    }
 }

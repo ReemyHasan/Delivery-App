@@ -1,5 +1,5 @@
 {
-  "login.not_allowed": "Login not allowed.",
+  "login.not_allowed": "Unauthorized access.",
   "user.banned": "Your account has been banned.",
   "unauthorized": "Unauthorized access.",
   "user.not_verified": "Your account is not verified.",

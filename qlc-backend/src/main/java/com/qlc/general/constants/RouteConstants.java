@@ -52,6 +52,7 @@ public class RouteConstants {
         public static final String SET_PREFERRED_LANGUAGE = ROOT + "/set-preferred-language";
 
         public static final String UPDATE_PROFILE_IMAGE = ROOT + "/update-profile-image";
+        public static final String REFRESH_TOKEN = ROOT + "/refresh-token";
 
 
     }

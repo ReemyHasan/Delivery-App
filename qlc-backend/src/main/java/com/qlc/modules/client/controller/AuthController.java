@@ -96,14 +96,11 @@ public class AuthController {
     }
 
     @PostMapping(RouteConstants.CLientAuth.LOGOUT)
-    public ResponseEntity<ApiResponse<String>> logout(HttpServletRequest request,
-                                                      HttpServletResponse response,
-                                                      @RequestHeader("Authorization") String authHeader) {
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+    public ResponseEntity<ApiResponse<String>> logout(
+                                                      @RequestHeader("Authorization") String authHeader,
+                                                      @RequestHeader("Refresh-Token") String refreshToken) {
             String token = authHeader.substring(7);
-            authService.logout(request, response, token);
-
-        }
+            authService.logout(token, refreshToken);
 
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("logout.success"), null));
     }
@@ -144,15 +141,14 @@ public class AuthController {
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("success_operation"), null));
     }
 
-//    @PostMapping(RouteConstants.CLientAuth.REFRESH_TOKEN)
-//    public ResponseEntity<ApiResponse<AuthResponse>> refreshToken(@RequestHeader("Authorization") String authHeader,
-//                                                                  @AuthenticationPrincipal Client client) {
-//
-//        String refreshToken = authHeader.substring(7);
-//        AuthResponse response = authService.refreshToken(refreshToken,client);
-//        return ResponseEntity.ok(new ApiResponse<>(true, getMessage(""), response));
-//
-//
-//    }
+    @PostMapping(RouteConstants.CLientAuth.REFRESH_TOKEN)
+    public ResponseEntity<ApiResponse<AuthResponse>> refreshToken(@RequestHeader("Refresh-Token") String refreshToken
+                                                                  ) {
+
+        AuthResponse response = authService.refreshToken(refreshToken);
+        return ResponseEntity.ok(new ApiResponse<>(true, getMessage(""), response));
+
+
+    }
 }
 

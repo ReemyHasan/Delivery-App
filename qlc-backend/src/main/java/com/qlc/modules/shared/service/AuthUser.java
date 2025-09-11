@@ -1,5 +1,6 @@
 package com.qlc.modules.shared.service;
 
+import com.qlc.general.enums.Language;
 import com.qlc.general.enums.UserType;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -12,6 +13,7 @@ public interface AuthUser extends UserDetails {
     LocalDateTime getDeletedStatus();
     Boolean getCompleteProfile();
     Boolean getPhoneVerified();
+    Language getPreferLanguage();
 
     String getUserDeviceFingerPrint();
 }

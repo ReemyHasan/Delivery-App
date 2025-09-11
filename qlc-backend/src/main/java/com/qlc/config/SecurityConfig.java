@@ -83,7 +83,10 @@ public class SecurityConfig {
                                 RouteConstants.CLientAuth.RESEND_VERIFY_OTP,
                                 RouteConstants.CLientAuth.VERIFY_OTP,
                                 RouteConstants.StaticData.ONBOARDING,
-                                RouteConstants.CLientAuth.RESET_PASSWORD).permitAll()
+                                RouteConstants.CLientAuth.RESET_PASSWORD,
+                                RouteConstants.CLientAuth.REFRESH_TOKEN
+
+                        ).permitAll()
                         .anyRequest().hasRole("CLIENT")
                 )
                 .userDetailsService(clientDetailsService)
@@ -113,7 +116,9 @@ public class SecurityConfig {
                         .requestMatchers(RouteConstants.EmployeeAuth.LOGIN,
                                 RouteConstants.EmployeeAuth.RESEND_VERIFY_OTP,
                                 RouteConstants.EmployeeAuth.VERIFY_OTP,
-                                RouteConstants.EmployeeAuth.RESET_PASSWORD).permitAll()
+                                RouteConstants.EmployeeAuth.RESET_PASSWORD,
+                                RouteConstants.EmployeeAuth.REFRESH_TOKEN
+                                ).permitAll()
                         .anyRequest().hasRole("EMPLOYEE")
                 )
                 .userDetailsService(employeeDetailsService)

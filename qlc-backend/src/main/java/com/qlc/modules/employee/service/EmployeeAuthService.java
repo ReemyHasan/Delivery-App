@@ -6,6 +6,7 @@ import com.qlc.general.enums.BlockedScope;
 import com.qlc.general.enums.OtpType;
 import com.qlc.general.enums.UserType;
 import com.qlc.general.exception.DeviceChangedException;
+import com.qlc.general.exception.UnauthorizedException;
 import com.qlc.infrastructure.service.JwtService;
 import com.qlc.infrastructure.service.RedisCacheService;
 import com.qlc.infrastructure.service.TokenBlacklistService;
@@ -21,8 +22,6 @@ import com.qlc.modules.shared.service.security.BlockService;
 import com.qlc.modules.shared.service.security.FailureContext;
 import com.qlc.modules.shared.service.security.FailureHandlerService;
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
 import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -98,8 +97,9 @@ public class EmployeeAuthService {
         } else {
             token = jwtService.generateToken(employee, false);
         }
+        String refreshToken = jwtService.generateToken(employee, true);
 
-        return loginResponse(employee, token);
+        return loginResponse(employee, token,refreshToken);
 
     }
 
@@ -145,7 +145,7 @@ public class EmployeeAuthService {
 
         if (employee.getStatus().equals(EmployeeStatus.PENDING)){
             otpService.sendOtp(request.getPhoneNumber(),employee.getId(), UserType.EMPLOYEE,fingerprint, OtpType.LOGIN, getMessage("otp.sent"), false);
-            return loginResponse(employee, null);
+            return loginResponse(employee, null, null);
 
         }
 
@@ -167,18 +167,24 @@ public class EmployeeAuthService {
         failureHandlerService.resetFailures(fingerprint);
 
         String token = jwtService.generateToken(employee, false);
+        String refreshToken = jwtService.generateToken(employee, true);
 
-        return loginResponse(employee, token);
+        return loginResponse(employee, token, refreshToken);
     }
 
-    public EmployeeAuthResponse loginResponse(Employee employee, String token){
+    public EmployeeAuthResponse loginResponse(Employee employee, String token, String refreshToken){
         EmployeeDTO employeeDTO = employeeMapper.toDto(employee);
 
-        return new EmployeeAuthResponse(token, employeeDTO);
+        return new EmployeeAuthResponse(token, employeeDTO, refreshToken);
 
     }
-    public void logout(HttpServletRequest request, HttpServletResponse response, String token) {
-        // Blacklist the access token
+    public void logout(String accessToken, String refreshToken) {
+        blacklistToken(accessToken);
+        blacklistToken(refreshToken);
+
+    }
+
+    private void blacklistToken(String token) {
         Date expirationDate = jwtService.extractExpiration(token, UserType.EMPLOYEE);
         long expirationMillis = expirationDate.getTime();
         long ttl = expirationMillis - System.currentTimeMillis();
@@ -186,7 +192,6 @@ public class EmployeeAuthService {
         if (ttl > 0) {
             tokenBlacklistService.blacklistToken(token, ttl);
         }
-
     }
 
     public void resendCode(String username, String fingerprint, OtpType otpType) {
@@ -214,6 +219,27 @@ public class EmployeeAuthService {
 
         employee.setFcmToken(fcmToken);
         employeeRepository.save(employee);
+
+    }
+
+    public EmployeeAuthResponse refreshToken(String refreshToken){
+        if (tokenBlacklistService.isTokenBlacklisted(refreshToken)) {
+            throw new UnauthorizedException("Refresh token is blacklisted or expired");
+        }
+
+        String username = extractUsername(refreshToken, UserType.EMPLOYEE);
+        Employee employee = employeeRepository.findByPhoneNumberAndDeletedAtIsNull(username)
+                .orElseThrow(() -> new UsernameNotFoundException(getMessage("employee.not_found")));
+
+
+        if (!jwtService.isTokenValid(refreshToken, employee, UserType.EMPLOYEE)
+                || !jwtService.isRefreshToken(refreshToken, UserType.EMPLOYEE)){
+            throw new UnauthorizedException("token expired or invalid");
+        }
+
+        String token =  jwtService.generateToken(employee, false);
+
+        return loginResponse(employee, token, null);
 
     }
 }

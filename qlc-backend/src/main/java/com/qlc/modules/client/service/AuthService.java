@@ -25,8 +25,6 @@ import com.qlc.general.enums.BlockedScope;
 import com.qlc.general.enums.OtpType;
 import com.qlc.general.enums.UserType;
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
 import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -145,7 +143,7 @@ public class AuthService {
             refreshToken = jwtService.generateToken(client, true);
 
         }
-        return loginResponse(client, token, null);
+        return loginResponse(client, token, refreshToken);
 
     }
 
@@ -212,7 +210,7 @@ public class AuthService {
         String token = jwtService.generateToken(client, false);
         String refreshToken = jwtService.generateToken(client, true);
 
-        return loginResponse(client, token, null);
+        return loginResponse(client, token, refreshToken);
     }
 
     public AuthResponse loginResponse(Client client, String token, String refreshToken){
@@ -221,8 +219,14 @@ public class AuthService {
         return new AuthResponse(token, clientDTO, refreshToken);
 
     }
-    public void logout(HttpServletRequest request, HttpServletResponse response, String token) {
-        // Blacklist the access token
+
+    public void logout(String accessToken, String refreshToken) {
+        blacklistToken(accessToken);
+        blacklistToken(refreshToken);
+
+    }
+
+    private void blacklistToken(String token) {
         Date expirationDate = jwtService.extractExpiration(token, UserType.CLIENT);
         long expirationMillis = expirationDate.getTime();
         long ttl = expirationMillis - System.currentTimeMillis();
@@ -230,8 +234,8 @@ public class AuthService {
         if (ttl > 0) {
             tokenBlacklistService.blacklistToken(token, ttl);
         }
-
     }
+
 
     public void resendCode(String username, String fingerprint, OtpType otpType) {
         blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,fingerprint);
@@ -261,9 +265,22 @@ public class AuthService {
 
     }
 
-    public AuthResponse refreshToken(String refreshToken, Client client){
-        if (!jwtService.isTokenValid(refreshToken, client, UserType.CLIENT)) {
-            throw new UnauthorizedException("Refresh token expired or invalid");
+    public AuthResponse refreshToken(String refreshToken){
+
+        if (tokenBlacklistService.isTokenBlacklisted(refreshToken)) {
+            throw new UnauthorizedException("Refresh token is blacklisted or expired");
+        }
+
+        String username = extractUsername(refreshToken, UserType.CLIENT);
+        Client client = clientRepository.findByPhoneNumberAndDeletedAtIsNull(username)
+                .orElseThrow(() -> new UsernameNotFoundException(getMessage("client.not_found")));
+
+        System.out.println("isTokenValid: " + jwtService.isRefreshToken(refreshToken, UserType.CLIENT));
+        System.out.println("isRefreshToken: " + jwtService.isTokenValid(refreshToken, client, UserType.CLIENT));
+
+        if (!jwtService.isTokenValid(refreshToken, client, UserType.CLIENT)
+            || !jwtService.isRefreshToken(refreshToken, UserType.CLIENT)){
+            throw new UnauthorizedException("token expired or invalid");
         }
 
         String token =  jwtService.generateToken(client, false);

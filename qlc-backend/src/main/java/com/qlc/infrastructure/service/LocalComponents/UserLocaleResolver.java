@@ -28,20 +28,19 @@ public class UserLocaleResolver extends AcceptHeaderLocaleResolver {
     private RedisCacheService redisCacheService;
 
     private Locale resolveUserLocale(AuthUser user) {
-        String cacheKey = "user_lang:" + user.getId();
+        String cacheKey = "user_lang:" +user.getType().name()+ ":" + user.getId();
 
         Language effectiveLang = redisCacheService.get(cacheKey, new TypeReference<Language>() {});
 
-        // if no cache and user is Client → take from user profile
-        if (effectiveLang == null && user instanceof Client client) {
-            effectiveLang = client.getPreferredLanguage();
+        if (effectiveLang == null) {
+            effectiveLang = user.getPreferLanguage();
             if (effectiveLang != null) {
                 redisCacheService.put(cacheKey, effectiveLang, CACHE_TTL);
             }
         }
 
-        if (user instanceof Client client && effectiveLang != null) {
-            Language preferred = client.getPreferredLanguage();
+        if (effectiveLang != null) {
+            Language preferred = user.getPreferLanguage();
             if (preferred != null && !preferred.equals(effectiveLang)) {
                 redisCacheService.put(cacheKey, preferred, CACHE_TTL);
                 effectiveLang = preferred;
