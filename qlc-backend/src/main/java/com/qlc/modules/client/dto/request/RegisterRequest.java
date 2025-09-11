@@ -46,6 +46,17 @@ public class RegisterRequest {
     @NotBlank(message = "{field.not_blank}")
     private String passwordConfirmation;
 
+
+    private String fcmToken;
+
+    public String getFcmToken() {
+        return fcmToken;
+    }
+
+    public void setFcmToken(String fcmToken) {
+        this.fcmToken = fcmToken;
+    }
+
     public RegisterRequest(String phoneNumber, String password, String passwordConfirmation) {
         this.phoneNumber = phoneNumber;
         this.password = password;

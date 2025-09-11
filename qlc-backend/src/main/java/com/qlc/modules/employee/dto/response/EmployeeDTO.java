@@ -34,8 +34,9 @@ public class EmployeeDTO {
     private RoleDTO role;
 
     private List<PermissionResponse> permissions;
+    private String fcmToken;
 
-    public EmployeeDTO(Long id, String fullName, String nationalId, String phoneNumber, EmployeeStatus status, Gender gender, String email, LocalDate birthDate, Language preferredLanguage, GovernorateDTO governorate, CityDTO city, String homeAddress, LocalDateTime createdAt, String profileImage, WarehouseEmployeeDTO warehouse, RoleDTO role, List<PermissionResponse> permissions) {
+    public EmployeeDTO(Long id, String fullName, String nationalId, String phoneNumber, EmployeeStatus status, Gender gender, String email, LocalDate birthDate, Language preferredLanguage, GovernorateDTO governorate, CityDTO city, String homeAddress, LocalDateTime createdAt, String profileImage, WarehouseEmployeeDTO warehouse, RoleDTO role, List<PermissionResponse> permissions, String fcmToken) {
         this.id = id;
         this.fullName = fullName;
         this.nationalId = nationalId;
@@ -53,6 +54,8 @@ public class EmployeeDTO {
         this.warehouse = warehouse;
         this.role = role;
         this.permissions = permissions;
+        this.fcmToken = fcmToken;
+
     }
 
     public Long getId() {

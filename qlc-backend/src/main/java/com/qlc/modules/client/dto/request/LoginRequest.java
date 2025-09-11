@@ -15,6 +15,8 @@ public class LoginRequest {
     @NotNull(message = "{field.not_blank}")
     private String password;
 
+    private String fcmToken;
+
     public LoginRequest(String phoneNumber, String password) {
         this.phoneNumber = phoneNumber;
         this.password = password;
@@ -23,6 +25,13 @@ public class LoginRequest {
     public LoginRequest() {
     }
 
+    public String getFcmToken() {
+        return fcmToken;
+    }
+
+    public void setFcmToken(String fcmToken) {
+        this.fcmToken = fcmToken;
+    }
     public String getPhoneNumber() {
         return phoneNumber;
     }

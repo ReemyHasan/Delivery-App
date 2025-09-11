@@ -15,6 +15,16 @@ public class EmployeeLoginRequest {
     @NotNull(message = "{field.not_blank}")
     private String password;
 
+    private String fcmToken;
+
+    public String getFcmToken() {
+        return fcmToken;
+    }
+
+    public void setFcmToken(String fcmToken) {
+        this.fcmToken = fcmToken;
+    }
+
     protected EmployeeLoginRequest() {
     }
 

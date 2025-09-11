@@ -59,7 +59,8 @@ public class EmployeeMapper {
                 WarehouseMapper.toEmployeeDTO(employee.getWarehouse()),
                 employee.getRole() == null ? null : toRoleDTO(employee.getRole()),
 
-                mapRolePermissions(employee)
+                mapRolePermissions(employee),
+                employee.getFcmToken()
         );
     }
     public RoleDTO toRoleDTO(Role role){

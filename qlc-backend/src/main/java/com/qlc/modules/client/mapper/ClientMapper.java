@@ -34,7 +34,8 @@ public class ClientMapper {
 //                mediaService.getPublicUrl(client.getFrontViewNationalIdImage()),
 //                mediaService.getPublicUrl(client.getBackViewNationalIdImage()),
                 client.getComplete(),
-                client.getProfileReviewStatus()
+                client.getProfileReviewStatus(),
+                client.getFcmToken()
         );
     }
 }

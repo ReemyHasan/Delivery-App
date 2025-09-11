@@ -36,7 +36,9 @@ public class ClientDTO {
     private Boolean isComplete;
     private ProfileReviewStatus profileReviewStatus;
 
-    public ClientDTO(Long id, String fullName, String nationalId, String phoneNumber, ClientStatus status, Gender gender, String email, LocalDate birthDate, Language preferredLanguage, GovernorateDTO governorate, CityDTO city, String homeAddress, LocalDateTime createdAt, String profileImage, Boolean isComplete, ProfileReviewStatus profileReviewStatus) {
+    private String fcmToken;
+
+    public ClientDTO(Long id, String fullName, String nationalId, String phoneNumber, ClientStatus status, Gender gender, String email, LocalDate birthDate, Language preferredLanguage, GovernorateDTO governorate, CityDTO city, String homeAddress, LocalDateTime createdAt, String profileImage, Boolean isComplete, ProfileReviewStatus profileReviewStatus, String fcmToken) {
         this.id = id;
         this.fullName = fullName;
         this.nationalId = nationalId;
@@ -53,6 +55,7 @@ public class ClientDTO {
         this.profileImage = profileImage;
         this.isComplete = isComplete;
         this.profileReviewStatus = profileReviewStatus;
+        this.fcmToken = fcmToken;
     }
 
     public Long getId() {
@@ -167,11 +170,11 @@ public class ClientDTO {
         this.profileImage = profileImage;
     }
 
-    public Boolean getComplete() {
+    public Boolean getIsComplete() {
         return isComplete;
     }
 
-    public void setComplete(Boolean complete) {
+    public void setIsComplete(Boolean complete) {
         isComplete = complete;
     }
 
@@ -182,4 +185,14 @@ public class ClientDTO {
     public void setProfileReviewStatus(ProfileReviewStatus profileReviewStatus) {
         this.profileReviewStatus = profileReviewStatus;
     }
+
+    public String getFcmToken() {
+        return fcmToken;
+    }
+
+
+    public void setFcmToken(String fcmToken) {
+        this.fcmToken = fcmToken;
+    }
+
 }

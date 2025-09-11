@@ -102,6 +102,7 @@ public class AuthService {
                 .isComplete(false)
                 .isPhoneNumberVerified(false)
                 .profileReviewStatus(ProfileReviewStatus.PENDING)
+                .fcmToken((request.getFcmToken() != null && !request.getFcmToken().isBlank()) ? request.getFcmToken() : null)
                 .build();
 
         client = clientRepository.save(client);
@@ -186,6 +187,12 @@ public class AuthService {
 
         blockService.checkBlocked(BlockedScope.NATIONAL_ID, client.getNationalId());
 
+        if (request.getFcmToken() != null && !request.getFcmToken().isBlank()) {
+            System.out.println("request.getFcmToken(): "+request.getFcmToken());
+            client.setFcmToken(request.getFcmToken());
+            clientRepository.save(client);
+
+        }
         if (client.getStatus().equals(ClientStatus.PENDING)){
             otpService.sendOtp(request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.LOGIN, getMessage("otp.sent"), false);
             return loginResponse(client, null, null);
@@ -201,6 +208,8 @@ public class AuthService {
             throw new DeviceChangedException(getMessage("new_device.otp_verification_required"));
 
         }
+
+
 
 
         redisCacheService.put("client:currentDevice:" + client.getId(), fingerprint, Duration.ofDays(SAVED_DAYS_DEVICE_FINGERPRINT));

@@ -143,6 +143,12 @@ public class EmployeeAuthService {
 
         blockService.checkBlocked(BlockedScope.NATIONAL_ID, employee.getNationalId());
 
+
+        if (request.getFcmToken() != null && !request.getFcmToken().isBlank()) {
+            employee.setFcmToken(request.getFcmToken());
+            employeeRepository.save(employee);
+
+        }
         if (employee.getStatus().equals(EmployeeStatus.PENDING)){
             otpService.sendOtp(request.getPhoneNumber(),employee.getId(), UserType.EMPLOYEE,fingerprint, OtpType.LOGIN, getMessage("otp.sent"), false);
             return loginResponse(employee, null, null);
