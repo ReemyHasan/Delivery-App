@@ -10,19 +10,22 @@ import com.qlc.modules.employee.model.Role;
 import com.qlc.modules.shared.mapper.CityMapper;
 import com.qlc.modules.shared.mapper.GovernorateMapper;
 import com.qlc.modules.warehouse.mapper.WarehouseMapper;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
 import java.util.List;
 
 @Component
-@RequiredArgsConstructor
 public class EmployeeMapper {
 
 
     private final MediaService mediaService;
     private final WarehouseMapper warehouseMapper;
+
+    public EmployeeMapper(MediaService mediaService, WarehouseMapper warehouseMapper) {
+        this.mediaService = mediaService;
+        this.warehouseMapper = warehouseMapper;
+    }
 
     public List<PermissionResponse> mapRolePermissions(Employee employee) {
         if (employee.getRole() == null || employee.getRole().getPermissions() == null) {

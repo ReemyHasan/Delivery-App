@@ -3,79 +3,84 @@
 <head>
     <meta charset="UTF-8" />
     <style>
-        body {
-            font-family: ${fontFamily}, sans-serif;
-            direction: ${direction};
-            text-align: ${align};
-            font-size: 14px;
-            line-height: 1.6;
-            margin: 20px;
-        }
+        @page {
+           size: A4;
+           margin: 1cm;
+       }
 
-        .title {
-            font-size: 20px;
-            font-weight: bold;
-            margin-bottom: 10px;
-            text-align: center;
-            color: #333;
-        }
+       body {
+           font-family: ${fontFamily}, sans-serif;
+           direction: ${direction};
+           text-align: ${align};
+           font-size: 14px;
+           line-height: 1.6;
+           margin: 20px;
+       }
 
-        .card {
-            border: 1px solid #ccc;
-            padding: 10px;
-            margin-bottom: 10px;
-            border-radius: 8px;
-            background-color: #f9f9f9;
-        }
+       .title {
+           font-size: 20px;
+           font-weight: bold;
+           margin-bottom: 10px;
+           text-align: center;
+           color: #333;
+       }
 
-        .row {
-            display: flex;
-            align-items: center;
-            margin: 4px 0;
-        }
+       .card {
+           border: 1px solid #ccc;
+           padding: 10px;
+           margin-bottom: 10px;
+           border-radius: 8px;
+           background-color: #f9f9f9;
+       }
 
-        .label {
-            font-weight: bold;
-            min-width: 120px;
-            color: #555;
-            position: relative;
-        }
+       .row {
+           display: flex;
+           align-items: center;
+           margin: 4px 0;
+       }
 
-        .value {
-            color: #000;
-            flex: 1;
-        }
+       .label {
+           font-weight: bold;
+           min-width: 120px;
+           color: #555;
+           position: relative;
+       }
 
-        /* English: Label: Value */
-        html[lang="en"] .label::after {
-            content: ":";
-            margin-left: 4px;
-        }
+       .value {
+           color: #000;
+           flex: 1;
+       }
 
-        /* Arabic: Value :Label */
-        html[lang="ar"] .row {
-            flex-direction: row-reverse; /* Swap order */
-        }
+       /* English: Label: Value */
+       html[lang="en"] .label::after {
+           content: ":";
+           margin-left: 4px;
+       }
 
-        html[lang="ar"] .label::before {
-            content: ":";
-            margin: 0 4px;
-        }
+       /* Arabic: Value :Label */
+       html[lang="ar"] .row {
+           flex-direction: row-reverse; /* Swap order */
+       }
 
-        html[lang="ar"] .label {
-            min-width: auto;
-            margin-left: 0;
-            margin-right: 8px;
-        }
+       html[lang="ar"] .label::before {
+           content: ":";
+           margin: 0 4px;
+       }
 
-        html[lang="ar"] .value {
-            text-align: right;
-        }
+       html[lang="ar"] .label {
+           min-width: auto;
+           margin-left: 0;
+           margin-right: 8px;
+       }
 
-        .barcode {
-            margin-top: 10px;
-            display: block;
-        }
+       html[lang="ar"] .value {
+           text-align: right;
+       }
+
+       .barcode {
+           margin-top: 10px;
+           display: block;
+       }
     </style>
 </head>
 <body>

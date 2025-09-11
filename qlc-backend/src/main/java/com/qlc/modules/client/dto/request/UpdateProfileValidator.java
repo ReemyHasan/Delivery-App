@@ -5,17 +5,19 @@ import com.qlc.modules.client.repository.ClientRepository;
 import com.qlc.modules.shared.service.ResourcesService;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import jakarta.validation.constraints.Pattern;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 
 @Component
-@RequiredArgsConstructor
 public class UpdateProfileValidator implements ConstraintValidator<ValidateUpdateProfile, UpdateProfileRequest> {
 
     private final ClientRepository clientRepository;
     private final ResourcesService resourcesService;
+
+    public UpdateProfileValidator(ClientRepository clientRepository, ResourcesService resourcesService) {
+        this.clientRepository = clientRepository;
+        this.resourcesService = resourcesService;
+    }
 
     @Override
     public boolean isValid(UpdateProfileRequest req, ConstraintValidatorContext ctx) {

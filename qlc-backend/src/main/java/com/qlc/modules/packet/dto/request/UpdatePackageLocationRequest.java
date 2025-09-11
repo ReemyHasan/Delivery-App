@@ -1,10 +1,23 @@
 package com.qlc.modules.packet.dto.request;
 
-import com.qlc.modules.warehouse.model.Warehouse;
-import lombok.Data;
 
-@Data
 public class UpdatePackageLocationRequest {
     private Long currentWarehouseId;
     private Long nextWarehouseId;
+
+    public Long getCurrentWarehouseId() {
+        return currentWarehouseId;
+    }
+
+    public void setCurrentWarehouseId(Long currentWarehouseId) {
+        this.currentWarehouseId = currentWarehouseId;
+    }
+
+    public Long getNextWarehouseId() {
+        return nextWarehouseId;
+    }
+
+    public void setNextWarehouseId(Long nextWarehouseId) {
+        this.nextWarehouseId = nextWarehouseId;
+    }
 }

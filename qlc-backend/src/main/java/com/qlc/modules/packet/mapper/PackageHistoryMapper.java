@@ -7,7 +7,6 @@ import com.qlc.general.enums.LocationStatus;
 import com.qlc.general.exception.CustomException;
 import com.qlc.modules.packet.dto.response.PackageHistoryTrackDTO;
 import com.qlc.modules.packet.model.PackageHistory;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -15,7 +14,6 @@ import java.util.Map;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Component
-@RequiredArgsConstructor
 public class PackageHistoryMapper {
 
     public static PackageHistoryTrackDTO toDto(PackageHistory packageHistory){

@@ -11,16 +11,18 @@ import com.qlc.modules.payment.model.PaymentMethod;
 import com.qlc.modules.shared.model.City;
 import com.qlc.modules.shared.model.Governorate;
 import com.qlc.modules.warehouse.model.Warehouse;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import static com.qlc.general.utils.PublicFunctions.safeFloat;
 
 @Component
-@RequiredArgsConstructor
 public class PackageFactory {
 
     private final ReferenceResolver referenceResolver;
+
+    public PackageFactory(ReferenceResolver referenceResolver) {
+        this.referenceResolver = referenceResolver;
+    }
 
     public PackageEntity createFromRequest(
             CreatePackageRequest request,

@@ -1,14 +1,8 @@
 package com.qlc.general.response;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.util.Map;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
 public class ValidationErrorResponse {
     private boolean success = false;
     private String message = "Validation failed";
@@ -16,5 +10,38 @@ public class ValidationErrorResponse {
 
     public static ValidationErrorResponse of(String message, Map<String, String> errors) {
         return new ValidationErrorResponse(false, message, errors);
+    }
+
+    public ValidationErrorResponse() {
+    }
+
+    public ValidationErrorResponse(boolean success, String message, Map<String, String> errors) {
+        this.success = success;
+        this.message = message;
+        this.errors = errors;
+    }
+
+    public boolean isSuccess() {
+        return success;
+    }
+
+    public void setSuccess(boolean success) {
+        this.success = success;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
+
+    public Map<String, String> getErrors() {
+        return errors;
+    }
+
+    public void setErrors(Map<String, String> errors) {
+        this.errors = errors;
     }
 }

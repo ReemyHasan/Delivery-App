@@ -7,7 +7,6 @@ import com.qlc.modules.packet.model.PackageEntity;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
-import lombok.Data;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.DayOfWeek;
@@ -20,13 +19,35 @@ import java.util.List;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 
-@Data
 public class FilterPackagesList implements Filterable<PackageEntity> {
 
     private String dateRange;
     private String deliveryStatus;
     private String search;
 
+    public String getDateRange() {
+        return dateRange;
+    }
+
+    public void setDateRange(String dateRange) {
+        this.dateRange = dateRange;
+    }
+
+    public String getDeliveryStatus() {
+        return deliveryStatus;
+    }
+
+    public void setDeliveryStatus(String deliveryStatus) {
+        this.deliveryStatus = deliveryStatus;
+    }
+
+    public String getSearch() {
+        return search;
+    }
+
+    public void setSearch(String search) {
+        this.search = search;
+    }
 
     public enum DateRange {
         TODAY,

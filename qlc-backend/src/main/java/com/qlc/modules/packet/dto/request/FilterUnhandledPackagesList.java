@@ -1,13 +1,11 @@
 package com.qlc.modules.packet.dto.request;
 
-import com.qlc.general.enums.DeliveryStatus;
 import com.qlc.general.exception.CustomException;
 import com.qlc.general.utils.Filterable;
 import com.qlc.modules.packet.model.PackageEntity;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
-import lombok.Data;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.DayOfWeek;
@@ -21,11 +19,25 @@ import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 
 /// same as the {@link com.qlc.modules.packet.dto.request.FilterPackagesList FilterPackagesList} but without the delivery status
-@Data
 public class FilterUnhandledPackagesList implements Filterable<PackageEntity> {
     private String dateRange;
     private String search;
 
+    public String getDateRange() {
+        return dateRange;
+    }
+
+    public void setDateRange(String dateRange) {
+        this.dateRange = dateRange;
+    }
+
+    public String getSearch() {
+        return search;
+    }
+
+    public void setSearch(String search) {
+        this.search = search;
+    }
 
     public enum DateRange {
         TODAY,

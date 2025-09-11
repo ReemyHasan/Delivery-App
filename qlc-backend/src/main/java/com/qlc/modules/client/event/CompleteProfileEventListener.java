@@ -4,11 +4,9 @@ package com.qlc.modules.client.event;
 import com.qlc.general.enums.ActorType;
 import com.qlc.general.enums.NotificationFlag;
 import com.qlc.general.enums.NotificationType;
-import com.qlc.general.enums.UserType;
 import com.qlc.infrastructure.service.FirebaseNotificationService;
 import com.qlc.modules.shared.dto.response.NotificationDto;
 import com.qlc.modules.shared.service.NotificationService;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
@@ -18,7 +16,6 @@ import java.util.Map;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 
-@Slf4j
 @Component
 public class CompleteProfileEventListener {
 

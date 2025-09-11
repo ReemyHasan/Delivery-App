@@ -1,6 +1,5 @@
 package com.qlc.modules.packet.dto.request.PackageValidationRules;
 
-import com.qlc.general.enums.DeliveryType;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 

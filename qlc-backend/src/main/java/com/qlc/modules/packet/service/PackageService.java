@@ -18,8 +18,6 @@ import com.qlc.modules.shared.service.OtpService;
 import com.qlc.modules.shared.service.security.BlockService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.*;
@@ -34,9 +32,7 @@ import java.util.Map;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 import static com.qlc.general.utils.PublicFunctions.safeString;
 
-@Slf4j
 @Service
-@RequiredArgsConstructor
 public class PackageService {
 
     private final PackageRepository packageRepository;
@@ -50,6 +46,20 @@ public class PackageService {
     private final BlockService blockService;
     private final PackageHistoryService historyService;
     private final PdfService pdfService;
+
+    public PackageService(PackageRepository packageRepository, ClientDetailsService clientService, PackageMapper packageMapper, CustomPackageRepository customPackageRepository, PackagePreparationService packagePreparationService, BarcodeGenerator barcodeGenerator, PackageFactory packageFactory, OtpService otpService, BlockService blockService, PackageHistoryService historyService, PdfService pdfService) {
+        this.packageRepository = packageRepository;
+        this.clientService = clientService;
+        this.packageMapper = packageMapper;
+        this.customPackageRepository = customPackageRepository;
+        this.packagePreparationService = packagePreparationService;
+        this.barcodeGenerator = barcodeGenerator;
+        this.packageFactory = packageFactory;
+        this.otpService = otpService;
+        this.blockService = blockService;
+        this.historyService = historyService;
+        this.pdfService = pdfService;
+    }
 
     /// ////////////////////////////////////////////////////////////////////////
     public PackageBillDTO CheckPackageBill(CheckPackageBillRequest request, Client client) throws BadRequestException {

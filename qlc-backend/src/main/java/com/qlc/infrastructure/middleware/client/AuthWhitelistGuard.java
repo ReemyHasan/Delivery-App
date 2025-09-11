@@ -2,7 +2,6 @@ package com.qlc.infrastructure.middleware.client;
 
 import com.qlc.modules.client.model.ClientStatus;
 import com.qlc.modules.shared.service.AuthUser;
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Component;
 
@@ -12,10 +11,13 @@ import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 
 @Component
-@RequiredArgsConstructor
 public class AuthWhitelistGuard implements ClientRequestGuard {
 
     private final AuthWhitelist authWhitelist;
+
+    public AuthWhitelistGuard(AuthWhitelist authWhitelist) {
+        this.authWhitelist = authWhitelist;
+    }
 
     @Override
     public void check(AuthUser user, String path) {

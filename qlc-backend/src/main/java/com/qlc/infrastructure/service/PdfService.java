@@ -1,8 +1,6 @@
 package com.qlc.infrastructure.service;
 
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
-import com.qlc.modules.packet.dto.response.PackageDTO;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StreamUtils;
@@ -17,14 +15,12 @@ import java.util.Map;
 import static com.qlc.general.utils.PublicFunctions.*;
 
 @Service
-@RequiredArgsConstructor
 public class PdfService {
 
 
     @Value("${pdf.fonts.arabic}")
     private String arabicFont;
 
-    private final BarcodeGenerator barcodeGenerator;
 
     private boolean containsArabic(String text) {
         return text != null && text.matches(".*[\\u0600-\\u06FF]+.*");

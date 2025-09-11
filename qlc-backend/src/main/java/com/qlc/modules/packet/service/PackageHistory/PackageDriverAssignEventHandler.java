@@ -3,17 +3,19 @@ package com.qlc.modules.packet.service.PackageHistory;
 import com.qlc.general.enums.PackageEvent;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.PackageHistory;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.Map;
 
 @Component
-@RequiredArgsConstructor
 public class PackageDriverAssignEventHandler implements PackageEventHandler {
 
     private final PackageHistoryFactory factory;
+
+    public PackageDriverAssignEventHandler(PackageHistoryFactory factory) {
+        this.factory = factory;
+    }
 
     @Override
     public PackageEvent getEventType() {

@@ -21,8 +21,6 @@ import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
 import com.qlc.modules.warehouse.model.Warehouse;
 import com.qlc.modules.warehouse.repository.WarehouseRepository;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -36,9 +34,7 @@ import java.util.Map;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 
-@Slf4j
 @Service
-@RequiredArgsConstructor
 public class EmployeePackageService {
 
     private final PackageRepository packageRepository;
@@ -49,6 +45,17 @@ public class EmployeePackageService {
     private final PackageFactory packageFactory;
     private final PackageMapper packageMapper;
     private final WarehouseRepository warehouseRepository;
+
+    public EmployeePackageService(PackageRepository packageRepository, CustomPackageRepository customPackageRepository, PackageHistoryService historyService, EmployeeDetailsService employeeDetailsService, PackagePreparationService packagePreparationService, PackageFactory packageFactory, PackageMapper packageMapper, WarehouseRepository warehouseRepository) {
+        this.packageRepository = packageRepository;
+        this.customPackageRepository = customPackageRepository;
+        this.historyService = historyService;
+        this.employeeDetailsService = employeeDetailsService;
+        this.packagePreparationService = packagePreparationService;
+        this.packageFactory = packageFactory;
+        this.packageMapper = packageMapper;
+        this.warehouseRepository = warehouseRepository;
+    }
 
 
     @Transactional
@@ -221,7 +228,6 @@ public class EmployeePackageService {
             packageRepository.save(pkg);
             historyService.recordEvent(pkg, PackageEvent.REJECTED, employee.getId(), ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()), true,pkg.getSender().getFcmToken());
 
-            log.info("Package {} rejected by employee {}", pkg.getTrackingNumber(), employee.getId());
 
         } else {
             pkg.setDeliveryStatus(DeliveryStatus.VERIFIED_AND_APPROVED);
@@ -237,7 +243,6 @@ public class EmployeePackageService {
                             "nextWarehouseCity",warehouse.getCity().getNameEn()
                     ), true,pkg.getSender().getFcmToken());
 
-            log.info("Package {} verified by employee {}", pkg.getTrackingNumber(), employee.getId());
 
         }
 

@@ -7,7 +7,6 @@ import com.qlc.general.enums.Gender;
 import com.qlc.general.enums.Language;
 import com.qlc.general.enums.UserType;
 import jakarta.persistence.*;
-import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
@@ -22,10 +21,6 @@ import java.util.List;
 
 @Entity
 @Table(name = "clients")
-@Data
-@Builder
-@RequiredArgsConstructor
-@AllArgsConstructor
 @SQLRestriction("deleted_at IS NULL")
 @SQLDelete(sql = "UPDATE packages SET deleted_at = NOW() WHERE id = ?")
 public class Client implements AuthUser {
@@ -97,6 +92,373 @@ public class Client implements AuthUser {
 
     protected LocalDateTime deletedAt;
 
+    protected Client(){
+
+    }
+    private Client(Builder builder){
+        this.status = builder.status;
+        this.fullName = builder.fullName;
+        this.nationalId = builder.nationalId;
+        this.phoneNumber = builder.phoneNumber;
+        this.password = builder.password;
+        this.gender = builder.gender;
+        this.email = builder.email;
+        this.birthDate = builder.birthDate;
+        this.preferredLanguage = builder.preferredLanguage;
+        this.tempDeviceFingerprint = builder.tempDeviceFingerprint;
+        this.deviceFingerprint = builder.deviceFingerprint;
+        this.profileImage = builder.profileImage;
+        this.governorate = builder.governorate;
+        this.city = builder.city;
+        this.homeAddress = builder.homeAddress;
+        this.frontViewNationalIdImage = builder.frontViewNationalIdImage;
+        this.backViewNationalIdImage = builder.backViewNationalIdImage;
+        this.isComplete = builder.isComplete;
+        this.isPhoneNumberVerified = builder.isPhoneNumberVerified;
+        this.profileReviewStatus = builder.profileReviewStatus;
+        this.fcmToken = builder.fcmToken;
+        this.createdAt = builder.createdAt;
+        this.updatedAt = builder.updatedAt;
+        this.deletedAt = builder.deletedAt;
+    }
+
+    @Override
+    public Long getId() {
+        return id;
+    }
+
+    public ClientStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ClientStatus status) {
+        this.status = status;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    public String getNationalId() {
+        return nationalId;
+    }
+
+    public void setNationalId(String nationalId) {
+        this.nationalId = nationalId;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+
+    @Override
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public Gender getGender() {
+        return gender;
+    }
+
+    public void setGender(Gender gender) {
+        this.gender = gender;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public LocalDate getBirthDate() {
+        return birthDate;
+    }
+
+    public void setBirthDate(LocalDate birthDate) {
+        this.birthDate = birthDate;
+    }
+
+    public Language getPreferredLanguage() {
+        return preferredLanguage;
+    }
+
+    public void setPreferredLanguage(Language preferredLanguage) {
+        this.preferredLanguage = preferredLanguage;
+    }
+
+    public String getTempDeviceFingerprint() {
+        return tempDeviceFingerprint;
+    }
+
+    public void setTempDeviceFingerprint(String tempDeviceFingerprint) {
+        this.tempDeviceFingerprint = tempDeviceFingerprint;
+    }
+
+    public String getDeviceFingerprint() {
+        return deviceFingerprint;
+    }
+
+    public void setDeviceFingerprint(String deviceFingerprint) {
+        this.deviceFingerprint = deviceFingerprint;
+    }
+
+    public String getProfileImage() {
+        return profileImage;
+    }
+
+    public void setProfileImage(String profileImage) {
+        this.profileImage = profileImage;
+    }
+
+    public Governorate getGovernorate() {
+        return governorate;
+    }
+
+    public void setGovernorate(Governorate governorate) {
+        this.governorate = governorate;
+    }
+
+    public City getCity() {
+        return city;
+    }
+
+    public void setCity(City city) {
+        this.city = city;
+    }
+
+    public String getHomeAddress() {
+        return homeAddress;
+    }
+
+    public void setHomeAddress(String homeAddress) {
+        this.homeAddress = homeAddress;
+    }
+
+    public String getFrontViewNationalIdImage() {
+        return frontViewNationalIdImage;
+    }
+
+    public void setFrontViewNationalIdImage(String frontViewNationalIdImage) {
+        this.frontViewNationalIdImage = frontViewNationalIdImage;
+    }
+
+    public String getBackViewNationalIdImage() {
+        return backViewNationalIdImage;
+    }
+
+    public void setBackViewNationalIdImage(String backViewNationalIdImage) {
+        this.backViewNationalIdImage = backViewNationalIdImage;
+    }
+
+    public Boolean getComplete() {
+        return isComplete;
+    }
+
+    public void setComplete(Boolean complete) {
+        isComplete = complete;
+    }
+
+    public Boolean getPhoneNumberVerified() {
+        return isPhoneNumberVerified;
+    }
+
+    public void setPhoneNumberVerified(Boolean phoneNumberVerified) {
+        isPhoneNumberVerified = phoneNumberVerified;
+    }
+
+    public ProfileReviewStatus getProfileReviewStatus() {
+        return profileReviewStatus;
+    }
+
+    public void setProfileReviewStatus(ProfileReviewStatus profileReviewStatus) {
+        this.profileReviewStatus = profileReviewStatus;
+    }
+
+    public String getFcmToken() {
+        return fcmToken;
+    }
+
+    public void setFcmToken(String fcmToken) {
+        this.fcmToken = fcmToken;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
+
+    public static class Builder {
+        private ClientStatus status;
+        private String fullName;
+        private String nationalId;
+        private String phoneNumber;
+        private String password;
+        private Gender gender;
+        private String email;
+        private LocalDate birthDate;
+        private Language preferredLanguage;
+        private String tempDeviceFingerprint;
+        private String deviceFingerprint;
+        private String profileImage;
+        private Governorate governorate;
+        private City city;
+        private String homeAddress;
+        private String frontViewNationalIdImage;
+        private String backViewNationalIdImage;
+        private Boolean isComplete;
+        private Boolean isPhoneNumberVerified;
+        private ProfileReviewStatus profileReviewStatus;
+        private String fcmToken;
+        private LocalDateTime createdAt;
+        private LocalDateTime updatedAt;
+        private LocalDateTime deletedAt;
+
+        public Builder status(ClientStatus status) {
+            this.status = status;
+            return this;
+        }
+
+        public Builder fullName(String fullName) {
+            this.fullName = fullName;
+            return this;
+        }
+
+        public Builder nationalId(String nationalId) {
+            this.nationalId = nationalId;
+            return this;
+        }
+
+        public Builder phoneNumber(String phoneNumber) {
+            this.phoneNumber = phoneNumber;
+            return this;
+        }
+
+        public Builder password(String password) {
+            this.password = password;
+            return this;
+        }
+
+        public Builder gender(Gender gender) {
+            this.gender = gender;
+            return this;
+        }
+
+        public Builder email(String email) {
+            this.email = email;
+            return this;
+        }
+
+        public Builder birthDate(LocalDate birthDate) {
+            this.birthDate = birthDate;
+            return this;
+        }
+
+        public Builder preferredLanguage(Language preferredLanguage) {
+            this.preferredLanguage = preferredLanguage;
+            return this;
+        }
+
+        public Builder tempDeviceFingerprint(String tempDeviceFingerprint) {
+            this.tempDeviceFingerprint = tempDeviceFingerprint;
+            return this;
+        }
+
+        public Builder deviceFingerprint(String deviceFingerprint) {
+            this.deviceFingerprint = deviceFingerprint;
+            return this;
+        }
+
+        public Builder profileImage(String profileImage) {
+            this.profileImage = profileImage;
+            return this;
+        }
+
+        public Builder governorate(Governorate governorate) {
+            this.governorate = governorate;
+            return this;
+        }
+
+        public Builder city(City city) {
+            this.city = city;
+            return this;
+        }
+
+        public Builder homeAddress(String homeAddress) {
+            this.homeAddress = homeAddress;
+            return this;
+        }
+
+        public Builder frontViewNationalIdImage(String frontViewNationalIdImage) {
+            this.frontViewNationalIdImage = frontViewNationalIdImage;
+            return this;
+        }
+
+        public Builder backViewNationalIdImage(String backViewNationalIdImage) {
+            this.backViewNationalIdImage = backViewNationalIdImage;
+            return this;
+        }
+
+        public Builder isComplete(Boolean complete) {
+            isComplete = complete;
+            return this;
+        }
+
+        public Builder isPhoneNumberVerified(Boolean phoneNumberVerified) {
+            isPhoneNumberVerified = phoneNumberVerified;
+            return this;
+        }
+
+        public Builder profileReviewStatus(ProfileReviewStatus profileReviewStatus) {
+            this.profileReviewStatus = profileReviewStatus;
+            return this;
+        }
+
+        public Builder fcmToken(String fcmToken) {
+            this.fcmToken = fcmToken;
+            return this;
+        }
+
+        public Client build() {
+            return new Client(this);
+        }
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
 
     public boolean hasCompletedProfile() {
         return fullName != null &&
@@ -138,11 +500,11 @@ public class Client implements AuthUser {
     public LocalDateTime getDeletedStatus() { return this.getDeletedAt(); }
 
     @Override
-    public Boolean getCompleteProfile() { return this.getIsComplete(); }
+    public Boolean getCompleteProfile() { return this.getComplete(); }
 
     @Override
     public Boolean getPhoneVerified() {
-        return this.getIsPhoneNumberVerified();
+        return this.getPhoneNumberVerified();
     }
 
 }

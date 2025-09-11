@@ -7,7 +7,6 @@ import com.qlc.general.constants.RouteConstants;
 import com.qlc.general.response.ApiResponse;
 import com.qlc.modules.shared.dto.request.ResetPasswordRequest;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
@@ -19,11 +18,14 @@ import org.springframework.web.bind.annotation.RestController;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @RestController
-@RequiredArgsConstructor
 @Validated
 public class PasswordController {
 
     private final PasswordService passwordService;
+
+    public PasswordController(PasswordService passwordService) {
+        this.passwordService = passwordService;
+    }
 
 
     @PostMapping(RouteConstants.CLientAuth.CHANGE_PASSWORD)

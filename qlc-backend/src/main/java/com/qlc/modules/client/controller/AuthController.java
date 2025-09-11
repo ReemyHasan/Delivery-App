@@ -14,7 +14,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
@@ -30,11 +29,14 @@ import static com.qlc.general.utils.PublicFunctions.*;
 
 @Slf4j
 @RestController
-@RequiredArgsConstructor
 @Validated
 public class AuthController {
 
     private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
 
     @PostMapping(RouteConstants.CLientAuth.REGISTER)
     public ResponseEntity<ApiResponse<AuthResponse>> register(@RequestHeader(name = "X-Device-Id", required = true) String deviceId,

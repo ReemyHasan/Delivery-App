@@ -9,7 +9,6 @@ import com.qlc.modules.packet.dto.response.HandledPackagesSummaryRecord;
 import com.qlc.modules.packet.dto.response.PackageDTO;
 import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.service.EmployeePackageService;
-import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -23,10 +22,13 @@ import static com.qlc.general.constants.Constants.DEFAULT_PAGE_SIZE;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @RestController
-@RequiredArgsConstructor
 public class EmployeePackageController {
 
     private final EmployeePackageService verificationService;
+
+    public EmployeePackageController(EmployeePackageService verificationService) {
+        this.verificationService = verificationService;
+    }
 
     @PostMapping(RouteConstants.EmployeePackage.APPROVE_PACKAGE)
     public ResponseEntity<ApiResponse<Void>> verifyPackage(@AuthenticationPrincipal Employee employee,

@@ -12,7 +12,6 @@ import com.qlc.modules.client.dto.response.ClientDTO;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.client.service.ClientDetailsService;
 import com.qlc.general.constants.RouteConstants;
-import com.qlc.modules.shared.dto.response.GroupedNotificationsDto;
 import com.qlc.modules.shared.dto.response.NotificationDto;
 import com.qlc.modules.shared.dto.response.ProfileImageDTO;
 import com.qlc.general.response.ApiResponse;
@@ -21,18 +20,15 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
 import jakarta.validation.Validator;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -44,7 +40,6 @@ import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Slf4j
 @RestController
-@RequiredArgsConstructor
 @Validated
 public class ProfileController {
 
@@ -53,6 +48,11 @@ public class ProfileController {
 
     @Autowired
     private Validator validator;
+
+    public ProfileController(ClientDetailsService clientDetailsService, NotificationPreferenceService notificationPreferenceService) {
+        this.clientDetailsService = clientDetailsService;
+        this.notificationPreferenceService = notificationPreferenceService;
+    }
 
 
     @GetMapping(value = RouteConstants.CLientAuth.GET_PROFILE)
