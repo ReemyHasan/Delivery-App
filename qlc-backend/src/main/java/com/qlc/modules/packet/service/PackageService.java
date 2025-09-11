@@ -6,7 +6,6 @@ import com.qlc.general.utils.GenericSpecification;
 import com.qlc.infrastructure.service.BarcodeGenerator;
 import com.qlc.infrastructure.service.PdfService;
 import com.qlc.modules.client.model.Client;
-import com.qlc.modules.client.repository.ClientRepository;
 import com.qlc.modules.client.service.ClientDetailsService;
 import com.qlc.modules.packet.dto.request.*;
 import com.qlc.modules.packet.dto.response.*;
@@ -28,11 +27,12 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
-import java.io.ByteArrayOutputStream;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
+import static com.qlc.general.utils.PublicFunctions.safeString;
 
 @Slf4j
 @Service
@@ -49,7 +49,6 @@ public class PackageService {
     private final OtpService otpService;
     private final BlockService blockService;
     private final PackageHistoryService historyService;
-    private final ClientRepository clientRepository;
     private final PdfService pdfService;
 
     /// ////////////////////////////////////////////////////////////////////////
@@ -257,16 +256,46 @@ public class PackageService {
     }
 
 
-    public byte[] generatePackageBillPdf(Long packageId, Client client) {
-        PackageEntity pkg = packageRepository.findById(packageId)
+    public byte[] generatePackageBillPdf(Long packageId, Client client) throws BadRequestException {
+        PackageEntity data = packageRepository.findById(packageId)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
-        PackageDTO packageDTO = packageMapper.toDto(pkg);
-        boolean isApproved = pkg.getApprovedBy() != null &&
-                pkg.getDeliveryStatus() != DeliveryStatus.REJECTED &&
-                pkg.getDeliveryStatus() != DeliveryStatus.CANCELLED;
+        boolean isApproved = data.getApprovedBy() != null &&
+                data.getDeliveryStatus() != DeliveryStatus.REJECTED &&
+                data.getDeliveryStatus() != DeliveryStatus.CANCELLED;
 
-        return pdfService.createPackageBillPdf(packageDTO, LocaleContextHolder.getLocale(), isApproved);
+        String price = isApproved ? safeString(data.getActualFee()) : safeString(data.getEstimatedFee());
+
+        String barcodeBase64 = barcodeGenerator.generateBarcodeBase64(data.getTrackingNumber());
+
+        Map<String, String> placeholders = new HashMap<>(Map.of(
+                "title", getMessage("details_receipt"),
+                "senderLabel", getMessage("sender_name"),
+                "senderName", data.getSenderFullName(),
+                "senderPhoneLabel", getMessage("phone"),
+                "senderPhone", data.getSenderMobile(),
+                "senderAddressLabel", getMessage("address"),
+                "senderAddress", data.getSenderAddress(),
+                "receiverLabel", getMessage("receiver_name"),
+                "receiverName", data.getReceiverFullName(),
+                "receiverPhoneLabel", getMessage("phone")
+        ));
+        Map<String, String> extra = Map.of(
+                "receiverPhone", data.getReceiverMobile(),
+                "receiverAddressLabel", getMessage("address"),
+                "receiverAddress", data.getReceiverAddress(),
+                "priceLabel", getMessage("price"),
+                "price", price,
+                "trackingLabel", getMessage("track_id"),
+                "tracking", data.getTrackingNumber(),
+                "statusLabel", getMessage("status"),
+                "status", data.getDeliveryStatus().name(),
+                "barcodeImage", barcodeBase64
+        );
+        placeholders.putAll(
+                extra
+        );
+        return pdfService.generatePdf("package-bill.html",placeholders, LocaleContextHolder.getLocale());
     }
 
 }

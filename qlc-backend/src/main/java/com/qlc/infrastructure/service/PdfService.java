@@ -12,6 +12,7 @@ import java.io.File;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Map;
 
 import static com.qlc.general.utils.PublicFunctions.*;
 
@@ -25,80 +26,72 @@ public class PdfService {
 
     private final BarcodeGenerator barcodeGenerator;
 
-    private String localizeText(String text, Locale locale) {
-        return locale.getLanguage().equals("ar") ? reshapeArabic(safeString(text)) : safeString(text);
+    private boolean containsArabic(String text) {
+        return text != null && text.matches(".*[\\u0600-\\u06FF]+.*");
     }
-    public byte[] createPackageBillPdf(PackageDTO data, Locale locale, boolean isApproved) {
+
+    private String fixMixedLanguageText(String text) {
+        if (text == null || text.isEmpty()) return "";
+
+        StringBuilder result = new StringBuilder();
+        String[] words = text.split(" ");
+
+        for (String word : words) {
+            String cleanWord = word.replaceAll("[^\\p{L}\\p{N}]", "");
+            if (cleanWord.matches(".*[\\u0600-\\u06FF]+.*")) {
+                result.append(reshapeArabic(word)).append(" ");
+            } else {
+                result.append(word).append(" ");
+            }
+        }
+        return result.toString().trim();
+    }
+
+    private String localizeText(String text, Locale locale) {
+        String safe = safeString(text);
+        if (locale.getLanguage().equals("ar")) {
+            return reshapeArabic(safe);
+        }
+        return fixMixedLanguageText(safe);
+    }
+
+
+    public byte[] generatePdf(String templateFileName, Map<String, String> data, Locale locale) {
         try {
-            // Load template
-            InputStream templateStream = getClass().getResourceAsStream("/templates/package-bill.html");
+            InputStream templateStream = getClass().getResourceAsStream("/templates/"+templateFileName);
+
             String template = StreamUtils.copyToString(templateStream, StandardCharsets.UTF_8);
 
-            // Localization & direction
+            for (Map.Entry<String, String> entry : data.entrySet()) {
+                String value = localizeText(entry.getValue(), locale);
+                template = template.replace("${" + entry.getKey() + "}", value);
+            }
+
             String direction = locale.getLanguage().equals("ar") ? "rtl" : "ltr";
             String align = locale.getLanguage().equals("ar") ? "right" : "left";
 
-            // Actual or estimated price
-            String price = isApproved
-                    ? safeString(data.getActualFee())
-                    : safeString(data.getEstimatedFee());
-
-            String barcodeBase64 = barcodeGenerator.generateBarcodeBase64(data.getTrackingNumber());
-
-
-            // Fill placeholders
-            template = template
-                    .replace("${lang}", locale.getLanguage())
-                    .replace("${direction}", direction)
+            template = template.replace("${direction}", direction)
                     .replace("${align}", align)
-                    .replace("${title}", localizeText(getMessage("details_receipt"), locale))
-                    .replace("${senderLabel}", localizeText(getMessage("sender_name"), locale))
-                    .replace("${senderName}", localizeText(data.getSenderFullName(), locale))
-                    .replace("${senderPhoneLabel}", localizeText(getMessage("phone"), locale))
-                    .replace("${senderPhone}", localizeText(data.getSenderMobile(), locale))
-                    .replace("${senderAddressLabel}", localizeText(getMessage("address"), locale))
-                    .replace("${senderAddress}", localizeText(data.getSenderAddress(), locale))
-                    .replace("${receiverLabel}", localizeText(getMessage("receiver_name"), locale))
-                    .replace("${receiverName}", localizeText(data.getReceiverFullName(), locale))
-                    .replace("${receiverPhoneLabel}", localizeText(getMessage("phone"), locale))
-                    .replace("${receiverPhone}", localizeText(data.getReceiverMobile(), locale))
-                    .replace("${receiverAddressLabel}", localizeText(getMessage("address"), locale))
-                    .replace("${receiverAddress}", localizeText(data.getReceiverAddress(), locale))
-                    .replace("${priceLabel}", localizeText(getMessage("price"), locale))
-                    .replace("${price}", price)
-                    .replace("${trackingLabel}", localizeText(getMessage("track_id"), locale))
-                    .replace("${tracking}", localizeText(data.getTrackingNumber(), locale))
-                    .replace("${statusLabel}", localizeText(getMessage("status"), locale))
-                    .replace("${status}", localizeText(data.getDeliveryStatus(), locale))
-                    .replace("${barcodeImage}", barcodeBase64);
+                    .replace("${lang}", locale.getLanguage());
+
+            template = template.replace("${fontFamily}", "Noto Arabic");
 
 
-            // Generate PDF
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             PdfRendererBuilder builder = new PdfRendererBuilder();
             builder.useFastMode();
-            builder.withHtmlContent(template, null);
             builder.toStream(out);
 
+            builder.useFont(new File(arabicFont), "Noto Arabic");
 
-            if(locale.getLanguage().equals("ar")) {
-                builder.useFont(new File(arabicFont), "Noto Arabic");
 
-                template = template.replace("${fontFamily}", "Noto Arabic");
-            } else {
-
-                template = template.replace("${fontFamily}", "DejaVu Sans");
-            }
             builder.withHtmlContent(template, null);
-
-
             builder.run();
 
             return out.toByteArray();
+
         } catch (Exception e) {
             throw new RuntimeException("Error generating PDF", e);
         }
     }
-
-
 }

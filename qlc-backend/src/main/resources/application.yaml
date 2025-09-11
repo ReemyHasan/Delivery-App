@@ -67,6 +67,7 @@ management:
 
 logging:
   level:
+    com.openhtmltopdf: WARN
     org.springframework.security: DEBUG
     org:
       hibernate:
