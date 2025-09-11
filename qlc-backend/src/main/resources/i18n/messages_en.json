@@ -158,5 +158,26 @@
   "sender_name" :"Sender Name",
   "receiver_name" :"Receiver Name",
 
-  "error.generating_pdf": "Fehler beim Erstellen der PDF"
+  "error.generating_pdf":"Error Generating PDF",
+
+  "height_required":"Height is required",
+  "height_must_be_positive":"Height must be greater than zero",
+
+
+  "width_required":"Width is required",
+  "width_must_be_positive":"Width must be greater than zero",
+
+
+  "length_required":"Length is required",
+  "length_must_be_positive":"Length must be greater than zero",
+
+
+
+  "radius_required":"Radius is required",
+  "radius_must_be_positive":"Radius must be greater than zero",
+
+
+  "weight_required":"Weight is required",
+  "weight_must_be_positive":"Weight must be greater than zero"
+
 }

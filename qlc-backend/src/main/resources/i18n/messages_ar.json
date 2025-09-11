@@ -152,6 +152,27 @@
   "track_id": "معرف تتبع الحالة",
   "status": "الحالة",
 
-  "error.generating_pdf": "خطأ في إنشاء ملف PDF"
+  "error.generating_pdf": "خطأ في إنشاء ملف PDF",
 
+
+
+  "height_required":"الارتفاع مطلوب",
+  "height_must_be_positive":"الارتفاع يجب أن يكون قيمة موجبة",
+
+
+  "width_required":"العرض مطلوب",
+  "width_must_be_positive":"العرض يجب أن يكون قيمة موجبة",
+
+
+  "length_required":"الطول مطلوب",
+  "length_must_be_positive":"الطول يجب أن يكون قيمة موجبة",
+
+
+
+  "radius_required":"نصف القطر مطلوب",
+  "radius_must_be_positive":"نصف القطر يجب أن يكون قيمة موجبة",
+
+
+  "weight_required":"الوزن مطلوب",
+  "weight_must_be_positive":"الوزن يجب أن يكون قيمة موجبة"
 }

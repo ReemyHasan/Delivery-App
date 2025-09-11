@@ -20,37 +20,67 @@ public class PackageDimensionsValidator implements ConstraintValidator<ValidPack
 
         String shape = pkg.getPackageShape();
 
-        if (PackageShape.BOX.name().equalsIgnoreCase(pkg.getPackageShape())) {
-            if (pkg.getHeight() == null || pkg.getWidth() == null || pkg.getLength() == null
-                    || pkg.getHeight() <= 0 || pkg.getWidth() <= 0 || pkg.getLength() <= 0) {
-                context.buildConstraintViolationWithTemplate(getMessage("dimensions_required_for_box_packages"))
-                        .addPropertyNode("width")
-                        .addConstraintViolation();
-
+        if (PackageShape.BOX.name().equalsIgnoreCase(shape)) {
+            // Individual field checks for Box
+            if (pkg.getHeight() == null) {
+                addViolation(context, "height", getMessage("height_required"));
+                valid = false;
+            } else if (pkg.getHeight() <= 0) {
+                addViolation(context, "height", getMessage("height_must_be_positive"));
                 valid = false;
             }
-        } else if (PackageShape.CYLINDRICAL.name().equalsIgnoreCase(pkg.getPackageShape())) {
-            if (pkg.getRadius() == null || pkg.getHeight() == null
-                    || pkg.getRadius() <= 0 || pkg.getHeight() <= 0) {
-                context.buildConstraintViolationWithTemplate(getMessage("dimensions_required_for_cylindrical_packages"))
-                        .addPropertyNode("radius")
-                        .addConstraintViolation();
 
+            if (pkg.getWidth() == null) {
+                addViolation(context, "width", getMessage("width_required"));
                 valid = false;
+            } else if (pkg.getWidth() <= 0) {
+                addViolation(context, "width", getMessage("width_must_be_positive"));
+                valid = false;
+            }
 
+            if (pkg.getLength() == null) {
+                addViolation(context, "length", getMessage("length_required"));
+                valid = false;
+            } else if (pkg.getLength() <= 0) {
+                addViolation(context, "length", getMessage("length_must_be_positive"));
+                valid = false;
+            }
+        }
+        else if (PackageShape.CYLINDRICAL.name().equalsIgnoreCase(shape)) {
+            // Individual field checks for Cylindrical
+            if (pkg.getRadius() == null) {
+                addViolation(context, "radius", getMessage("radius_required"));
+                valid = false;
+            } else if (pkg.getRadius() <= 0) {
+                addViolation(context, "radius", getMessage("radius_must_be_positive"));
+                valid = false;
+            }
+
+            if (pkg.getHeight() == null) {
+                addViolation(context, "height", getMessage("height_required"));
+                valid = false;
+            } else if (pkg.getHeight() <= 0) {
+                addViolation(context, "height", getMessage("height_must_be_positive"));
+                valid = false;
             }
         }
 
-        // Validate weight
-        if (pkg.getWeight() == null || pkg.getWeight() <= 0) {
-            context.buildConstraintViolationWithTemplate(getMessage("weight_must_provided_and_positive"))
-                    .addPropertyNode("weight")
-                    .addConstraintViolation();
+        // Weight check for all packages
+        if (pkg.getWeight() == null) {
+            addViolation(context, "weight", getMessage("weight_required"));
             valid = false;
-
+        } else if (pkg.getWeight() <= 0) {
+            addViolation(context, "weight", getMessage("weight_must_be_positive"));
+            valid = false;
         }
 
 
         return valid;
+    }
+
+    private void addViolation(ConstraintValidatorContext context, String field, String message) {
+        context.buildConstraintViolationWithTemplate(message)
+                .addPropertyNode(field)
+                .addConstraintViolation();
     }
 }
