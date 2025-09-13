@@ -11,7 +11,6 @@ import com.qlc.modules.shared.repository.CityRepository;
 import com.qlc.modules.shared.repository.GovernorateRepository;
 import com.qlc.modules.shared.repository.OnboardingRepository;
 import jakarta.persistence.EntityNotFoundException;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -21,7 +20,6 @@ import java.util.Locale;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
-@Slf4j
 @Service
 public class ResourcesService {
     private final GovernorateRepository governorateRepository;

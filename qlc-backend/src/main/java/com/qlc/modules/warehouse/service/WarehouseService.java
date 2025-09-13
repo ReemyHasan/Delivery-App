@@ -1,7 +1,9 @@
 package com.qlc.modules.warehouse.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.qlc.general.enums.WarehouseStatus;
 import com.qlc.general.utils.GenericSpecification;
+import com.qlc.infrastructure.service.RedisCacheService;
 import com.qlc.modules.warehouse.dto.request.FilterWarehousesList;
 import com.qlc.modules.warehouse.dto.response.WarehouseClientDTO;
 import com.qlc.modules.warehouse.dto.response.WarehouseEmployeeDTO;
@@ -13,6 +15,7 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,18 +26,32 @@ public class WarehouseService {
 
     private final CustomWarehouseRepository customWarehouseRepository;
     private final WarehouseRepository warehouseRepository;
+    private final RedisCacheService redisCacheService;
 
-    public WarehouseService(CustomWarehouseRepository customWarehouseRepository, WarehouseRepository warehouseRepository) {
+    public WarehouseService(CustomWarehouseRepository customWarehouseRepository, WarehouseRepository warehouseRepository, RedisCacheService redisCacheService) {
         this.customWarehouseRepository = customWarehouseRepository;
         this.warehouseRepository = warehouseRepository;
+        this.redisCacheService = redisCacheService;
     }
-//    private final RedisCacheService redisCacheService;
 //
-//    private static final String WAREHOUSE_LIST_KEY = "warehouses:all";
+    private static final String WAREHOUSE_LIST_KEY = "warehouses:";
 //    private static final String WAREHOUSE_KEY_PREFIX = "warehouse:"; // warehouse:123
-//    private static final int SAVED_DATA_IN_MINUTES = 60;
+    private static final int SAVED_DATA_IN_MINUTES = 60;
 
     public List<WarehouseClientDTO> getSuggestedWarehouses(FilterWarehousesList filters) {
+        String cacheKey = WAREHOUSE_LIST_KEY;
+        if (filters != null && filters.getGovernorateId() != null) {
+            cacheKey += ":gov:" + filters.getGovernorateId();
+            if(filters.getCityId()!=null){
+                cacheKey += ":city:" + filters.getCityId();
+            }
+        }
+
+        List<WarehouseClientDTO> cached = redisCacheService.get(cacheKey, new TypeReference<>() {});
+        if (cached != null) {
+            return cached;
+        }
+
         Specification<Warehouse> base = GenericSpecification.equalsIgnoreNull("status", WarehouseStatus.ACTIVE);
 
         Specification<Warehouse> extra = null;
@@ -43,12 +60,26 @@ public class WarehouseService {
         }
 
         Specification<Warehouse> spec = (extra != null) ? base.and(extra) : base;
+        List<WarehouseClientDTO> results = customWarehouseRepository.findSummaries(spec);
+        redisCacheService.put(cacheKey, results, Duration.ofMinutes(SAVED_DATA_IN_MINUTES));
 
-        return customWarehouseRepository.findSummaries(spec);
+        return results;
     }
 
 
     public List<WarehouseEmployeeDTO> getEmployeeSuggestedWarehouses(FilterWarehousesList filters) {
+        String cacheKey = WAREHOUSE_LIST_KEY+":employee";
+        if (filters != null && filters.getGovernorateId() != null) {
+            cacheKey += ":gov:" + filters.getGovernorateId();
+            if(filters.getCityId()!=null){
+                cacheKey += ":city:" + filters.getCityId();
+            }
+        }
+        List<WarehouseEmployeeDTO> cached = redisCacheService.get(cacheKey, new TypeReference<>() {});
+        if (cached != null) {
+            return cached;
+        }
+
         Specification<Warehouse> base = GenericSpecification.equalsIgnoreNull("status", WarehouseStatus.ACTIVE);
 
         Specification<Warehouse> extra = null;
@@ -57,8 +88,10 @@ public class WarehouseService {
         }
 
         Specification<Warehouse> spec = (extra != null) ? base.and(extra) : base;
+        List<WarehouseEmployeeDTO> results =  warehouseRepository.findAll(spec).stream().map(WarehouseMapper::toEmployeeDTO).toList();
+        redisCacheService.put(cacheKey, results, Duration.ofMinutes(SAVED_DATA_IN_MINUTES));
 
-        return warehouseRepository.findAll(spec).stream().map(WarehouseMapper::toEmployeeDTO).toList();
+        return results;
     }
 
     public Warehouse validateWarehouseBelongsToLocation(Long warehouseId, Long cityId, Long governorateId) {

@@ -178,6 +178,46 @@
 
 
   "weight_required":"Weight is required",
-  "weight_must_be_positive":"Weight must be greater than zero"
+  "weight_must_be_positive":"Weight must be greater than zero",
 
+  "PENDING": "Pending",
+  "VERIFIED_AND_APPROVED": "Verified and Approved",
+  "AWAITING_PICKUP": "Awaiting Pickup",
+  "IN_TRANSIT": "In Transit",
+  "TIMED_OUT": "Timed Out",
+
+  "LOST": "Package lost",
+  "LOCATION_STATUS_CHANGE": "Location status updated",
+  "GROUP_ASSIGNMENT_CHANGE": "Group assignment changed",
+  "DRIVER_ASSIGNMENT": "Driver assigned",
+  "UPDATE_PACKAGE_BY_EMPLOYEE": "Package updated by employee",
+  "CANCELLED": "Order cancelled",
+  "REJECTED": "Order rejected",
+  "RETURNED": "Package returned",
+  "APPROVED": "Order approved",
+  "DELIVERED": "Package delivered",
+
+  "AT_SOURCE_LOCATION": "Package received at source location",
+  "AT_SOURCE_PACKET_SHOP": "Package at source packet shop",
+  "IN_TRANSIT_TO_SOURCE_GOVERNORATE_HUB": "On the way to source governorate hub",
+  "AT_SOURCE_GOVERNORATE_HUB": "Arrived at source governorate hub",
+  "IN_TRANSIT_TO_SOURCE_MAIN_HUB": "On the way to source main hub",
+  "AT_SOURCE_MAIN_HUB": "Arrived at source main hub",
+  "IN_TRANSIT_TO_DEST_MAIN_HUB": "On the way to destination main hub",
+  "AT_DEST_MAIN_HUB": "Arrived at destination main hub",
+  "IN_TRANSIT_TO_DEST_GOVERNORATE_HUB": "On the way to destination governorate hub",
+  "AT_DEST_GOVERNORATE_HUB": "Arrived at destination governorate hub",
+  "IN_TRANSIT_TO_FINAL_DESTINATION": "On the way to final destination",
+  "FINAL_DESTINATION": "Delivered to final destination",
+
+  "PAID": "Payment completed",
+  "UNPAID": "Payment pending",
+
+  "WAREHOUSE_PICKUP": "Warehouse-to-warehouse delivery",
+  "DOOR_TO_DOOR": "Direct door-to-door delivery",
+  "SENDER_TO_DOOR": "Pickup from sender, drop-off at warehouse",
+  "RECEIVER_TO_DOOR": "Delivery from warehouse to receiver’s door",
+
+  "LAND": "Land shipping",
+  "AIR": "Air shipping"
 }

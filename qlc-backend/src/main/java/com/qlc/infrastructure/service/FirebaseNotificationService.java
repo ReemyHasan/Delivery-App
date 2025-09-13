@@ -1,6 +1,5 @@
 package com.qlc.infrastructure.service;
 
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -8,7 +7,6 @@ import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.Message;
 import com.google.firebase.messaging.Notification;
 
-@Slf4j
 @Service
 public class FirebaseNotificationService {
 
@@ -25,10 +23,10 @@ public class FirebaseNotificationService {
                     .build();
 
             String response = FirebaseMessaging.getInstance().send(msg);
-            log.info("Firebase notification sent successfully: {}", response);
+//            log.info("Firebase notification sent successfully: {}", response);
 
         } catch (Exception e) {
-            log.error("Failed to send Firebase notification", e);
+//            log.error("Failed to send Firebase notification", e);
         }
     }
 }

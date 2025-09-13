@@ -20,7 +20,6 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
 import jakarta.validation.Validator;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -38,7 +37,6 @@ import java.util.Set;
 import static com.qlc.general.constants.Constants.DEFAULT_PAGE_SIZE;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
-@Slf4j
 @RestController
 @Validated
 public class ProfileController {

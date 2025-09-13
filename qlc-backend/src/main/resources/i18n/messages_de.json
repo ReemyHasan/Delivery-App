@@ -161,5 +161,46 @@
 
 
   "weight_required":"Weight is required",
-  "weight_must_be_positive":"Weight must be greater than zero"
+  "weight_must_be_positive":"Weight must be greater than zero",
+
+  "PENDING": "Ausstehend",
+  "VERIFIED_AND_APPROVED": "Geprüft und Genehmigt",
+  "AWAITING_PICKUP": "Abholung ausstehend",
+  "IN_TRANSIT": "Unterwegs",
+  "TIMED_OUT": "Zeitüberschreitung",
+
+  "LOST": "Paket verloren",
+  "LOCATION_STATUS_CHANGE": "Standortstatus aktualisiert",
+  "GROUP_ASSIGNMENT_CHANGE": "Gruppenzuweisung geändert",
+  "DRIVER_ASSIGNMENT": "Fahrer zugewiesen",
+  "UPDATE_PACKAGE_BY_EMPLOYEE": "Paket durch Mitarbeiter aktualisiert",
+  "CANCELLED": "Bestellung storniert",
+  "REJECTED": "Bestellung abgelehnt",
+  "RETURNED": "Paket zurückgesendet",
+  "APPROVED": "Bestellung genehmigt",
+  "DELIVERED": "Paket zugestellt",
+
+  "AT_SOURCE_LOCATION": "Paket am Ursprungsort erhalten",
+  "AT_SOURCE_PACKET_SHOP": "Paket im Abholshop am Ursprungsort",
+  "IN_TRANSIT_TO_SOURCE_GOVERNORATE_HUB": "Unterwegs zum Provinz-Hub am Ursprungsort",
+  "AT_SOURCE_GOVERNORATE_HUB": "Am Provinz-Hub am Ursprungsort angekommen",
+  "IN_TRANSIT_TO_SOURCE_MAIN_HUB": "Unterwegs zum Haupt-Hub am Ursprungsort",
+  "AT_SOURCE_MAIN_HUB": "Am Haupt-Hub am Ursprungsort angekommen",
+  "IN_TRANSIT_TO_DEST_MAIN_HUB": "Unterwegs zum Haupt-Hub am Zielort",
+  "AT_DEST_MAIN_HUB": "Am Haupt-Hub am Zielort angekommen",
+  "IN_TRANSIT_TO_DEST_GOVERNORATE_HUB": "Unterwegs zum Provinz-Hub am Zielort",
+  "AT_DEST_GOVERNORATE_HUB": "Am Provinz-Hub am Zielort angekommen",
+  "IN_TRANSIT_TO_FINAL_DESTINATION": "Unterwegs zum Endziel",
+  "FINAL_DESTINATION": "An das Endziel zugestellt",
+
+  "PAID": "Zahlung abgeschlossen",
+  "UNPAID": "Zahlung ausstehend",
+
+  "WAREHOUSE_PICKUP": "Lieferung von Lager zu Lager",
+  "DOOR_TO_DOOR": "Direkte Haustür-zu-Haustür Lieferung",
+  "SENDER_TO_DOOR": "Abholung beim Absender, Ablieferung im Lager",
+  "RECEIVER_TO_DOOR": "Lieferung vom Lager bis zur Haustür des Empfängers",
+
+  "LAND": "Landversand",
+  "AIR": "Luftversand"
 }
