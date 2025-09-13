@@ -7,14 +7,11 @@ import com.qlc.modules.shared.dto.response.CityDTO;
 import com.qlc.modules.shared.dto.response.GovernorateDTO;
 import com.qlc.modules.shared.dto.response.OnboardingDTO;
 import com.qlc.modules.shared.model.City;
-import com.qlc.modules.shared.model.Onboarding;
 import com.qlc.modules.shared.repository.CityRepository;
 import com.qlc.modules.shared.repository.GovernorateRepository;
 import com.qlc.modules.shared.repository.OnboardingRepository;
 import jakarta.persistence.EntityNotFoundException;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.coyote.BadRequestException;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -26,7 +23,6 @@ import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class ResourcesService {
     private final GovernorateRepository governorateRepository;
     private final CityRepository cityRepository;
@@ -39,6 +35,13 @@ public class ResourcesService {
     private static final String GOVERNORATE_LIST_KEY = "governorates:all";
     private static final String ONBOARDING_LIST_KEY_PREFIX = "onboardings:locale:";
     private static final int SAVED_DATA_IN_MINUTES = 60;
+
+    public ResourcesService(GovernorateRepository governorateRepository, CityRepository cityRepository, OnboardingRepository onboardingRepository, RedisCacheService redisCacheService) {
+        this.governorateRepository = governorateRepository;
+        this.cityRepository = cityRepository;
+        this.onboardingRepository = onboardingRepository;
+        this.redisCacheService = redisCacheService;
+    }
 
 
     public List<GovernorateDTO> getAllGovernorates() {

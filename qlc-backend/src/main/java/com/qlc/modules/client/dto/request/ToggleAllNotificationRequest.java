@@ -14,7 +14,4 @@ public class ToggleAllNotificationRequest {
         return toggleOff;
     }
 
-    public void setToggleOff(Boolean toggleOff) {
-        this.toggleOff = toggleOff;
-    }
 }

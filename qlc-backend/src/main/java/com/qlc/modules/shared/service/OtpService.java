@@ -9,7 +9,6 @@ import com.qlc.modules.shared.repository.OtpRepository;
 import com.qlc.modules.shared.service.security.BlockService;
 import com.qlc.modules.shared.service.security.FailureContext;
 import com.qlc.modules.shared.service.security.FailureHandlerService;
-import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -23,7 +22,6 @@ import java.util.Optional;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
-@RequiredArgsConstructor
 public class OtpService {
 
     private final OtpRepository otpRepository;
@@ -34,6 +32,13 @@ public class OtpService {
 
     @Value(Constants.OTP_DEFAULT_EXPIRATION_MINUTES)
     private int otpExpiryMinutes;
+
+    public OtpService(OtpRepository otpRepository, SmsService smsService, BlockService blockService, FailureHandlerService failureHandlerService) {
+        this.otpRepository = otpRepository;
+        this.smsService = smsService;
+        this.blockService = blockService;
+        this.failureHandlerService = failureHandlerService;
+    }
 
 
     public void sendOtp(String phone, Long userId, UserType userType, String fingerprint, OtpType otpType, String message, boolean throwError) {

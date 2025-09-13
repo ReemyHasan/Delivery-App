@@ -3,12 +3,6 @@ package com.qlc.modules.packet.dto.response;
 import com.qlc.modules.payment.dto.response.PaymentMethodDTO;
 import com.qlc.modules.shared.dto.response.CityDTO;
 import com.qlc.modules.shared.dto.response.GovernorateDTO;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class PackageDTO {

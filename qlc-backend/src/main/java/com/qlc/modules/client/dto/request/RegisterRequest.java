@@ -53,9 +53,6 @@ public class RegisterRequest {
         return fcmToken;
     }
 
-    public void setFcmToken(String fcmToken) {
-        this.fcmToken = fcmToken;
-    }
 
     public RegisterRequest(String phoneNumber, String password, String passwordConfirmation) {
         this.phoneNumber = phoneNumber;
@@ -70,23 +67,12 @@ public class RegisterRequest {
         return phoneNumber;
     }
 
-    public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
-    }
-
     public String getPassword() {
         return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
     }
 
     public String getPasswordConfirmation() {
         return passwordConfirmation;
     }
 
-    public void setPasswordConfirmation(String passwordConfirmation) {
-        this.passwordConfirmation = passwordConfirmation;
-    }
 }

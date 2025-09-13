@@ -6,16 +6,18 @@ import com.qlc.general.exception.CustomException;
 import com.qlc.modules.payment.model.PricingConfiguration;
 import com.qlc.modules.payment.model.WeightFee;
 import com.qlc.modules.payment.repository.WeightFeeRepo;
-import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.stereotype.Component;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
-@RequiredArgsConstructor
 @Component("Dimensional Weight")
 public class DimensionalWeightStrategy implements PricingStrategy {
     private final WeightFeeRepo weightFeeRepository;
+
+    public DimensionalWeightStrategy(WeightFeeRepo weightFeeRepository) {
+        this.weightFeeRepository = weightFeeRepository;
+    }
 
     @Override
     public double calculateBillableWeight(double size, double weight,

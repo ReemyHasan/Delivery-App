@@ -1,9 +1,7 @@
 package com.qlc.modules.warehouse.service;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.qlc.general.enums.WarehouseStatus;
 import com.qlc.general.utils.GenericSpecification;
-import com.qlc.infrastructure.service.RedisCacheService;
 import com.qlc.modules.warehouse.dto.request.FilterWarehousesList;
 import com.qlc.modules.warehouse.dto.response.WarehouseClientDTO;
 import com.qlc.modules.warehouse.dto.response.WarehouseEmployeeDTO;
@@ -12,22 +10,24 @@ import com.qlc.modules.warehouse.model.Warehouse;
 import com.qlc.modules.warehouse.repository.CustomWarehouseRepository;
 import com.qlc.modules.warehouse.repository.WarehouseRepository;
 import jakarta.persistence.EntityNotFoundException;
-import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
-import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
-@RequiredArgsConstructor
 public class WarehouseService {
 
     private final CustomWarehouseRepository customWarehouseRepository;
     private final WarehouseRepository warehouseRepository;
+
+    public WarehouseService(CustomWarehouseRepository customWarehouseRepository, WarehouseRepository warehouseRepository) {
+        this.customWarehouseRepository = customWarehouseRepository;
+        this.warehouseRepository = warehouseRepository;
+    }
 //    private final RedisCacheService redisCacheService;
 //
 //    private static final String WAREHOUSE_LIST_KEY = "warehouses:all";

@@ -38,56 +38,28 @@ public class UpdateProfileRequest {
         return full_name;
     }
 
-    public void setFull_name(String full_name) {
-        this.full_name = full_name;
-    }
-
     public String getGender() {
         return gender;
-    }
-
-    public void setGender(String gender) {
-        this.gender = gender;
     }
 
     public LocalDate getBirth_date() {
         return birth_date;
     }
 
-    public void setBirth_date(LocalDate birth_date) {
-        this.birth_date = birth_date;
-    }
-
     public String getEmail() {
         return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
     }
 
     public Long getGovernorateId() {
         return governorateId;
     }
 
-    public void setGovernorateId(Long governorateId) {
-        this.governorateId = governorateId;
-    }
-
     public Long getCityId() {
         return cityId;
     }
 
-    public void setCityId(Long cityId) {
-        this.cityId = cityId;
-    }
-
     public String getHomeAddress() {
         return homeAddress;
-    }
-
-    public void setHomeAddress(String homeAddress) {
-        this.homeAddress = homeAddress;
     }
 
     public Long getClientId() {

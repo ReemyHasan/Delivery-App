@@ -3,23 +3,34 @@ package com.qlc.modules.warehouse.dto.request;
 import com.qlc.general.utils.Filterable;
 import com.qlc.modules.warehouse.model.Warehouse;
 import jakarta.persistence.criteria.Predicate;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Data
 public class FilterWarehousesList  implements Filterable<Warehouse> {
 
     @NotNull(message = "{field.is_required}")
     private Long governorateId;
     private Long cityId;
 
+
+    public Long getGovernorateId() {
+        return governorateId;
+    }
+
+    public void setGovernorateId(Long governorateId) {
+        this.governorateId = governorateId;
+    }
+
+    public Long getCityId() {
+        return cityId;
+    }
+
+    public void setCityId(Long cityId) {
+        this.cityId = cityId;
+    }
 
     @Override
     public Specification<Warehouse> toSpecification() {

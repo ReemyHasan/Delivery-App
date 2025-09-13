@@ -2,18 +2,21 @@ package com.qlc.modules.shared.service.security;
 
 import com.qlc.general.enums.BlockedScope;
 import com.qlc.general.exception.AttemptLimitExceededException;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
-@RequiredArgsConstructor
 public class FailureHandlerService {
 
 
     private final AttemptTrackerService attemptTrackerService;
     private final BlockService blockService;
+
+    public FailureHandlerService(AttemptTrackerService attemptTrackerService, BlockService blockService) {
+        this.attemptTrackerService = attemptTrackerService;
+        this.blockService = blockService;
+    }
 
 
     public void handleFailure(String scopeKey, FailureContext context,String message, boolean throwError) {

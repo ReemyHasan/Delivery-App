@@ -1,12 +1,24 @@
 package com.qlc.modules.shared.dto.response;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
 
-@Data
-@AllArgsConstructor
 public class ProfileImageDTO {
 
     private String profileImagePath;
 
+
+    public ProfileImageDTO() {
+
+    }
+
+    public ProfileImageDTO(String profileImagePath) {
+        this.profileImagePath = profileImagePath;
+    }
+
+    public String getProfileImagePath() {
+        return profileImagePath;
+    }
+
+    public void setProfileImagePath(String profileImagePath) {
+        this.profileImagePath = profileImagePath;
+    }
 }

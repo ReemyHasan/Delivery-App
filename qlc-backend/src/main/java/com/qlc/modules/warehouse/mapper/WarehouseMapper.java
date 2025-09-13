@@ -6,11 +6,9 @@ import com.qlc.modules.shared.mapper.GovernorateMapper;
 import com.qlc.modules.warehouse.dto.response.WarehouseClientDTO;
 import com.qlc.modules.warehouse.dto.response.WarehouseEmployeeDTO;
 import com.qlc.modules.warehouse.model.Warehouse;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
-@RequiredArgsConstructor
 public class WarehouseMapper {
 
     public static WarehouseEmployeeDTO toEmployeeDTO(Warehouse warehouse) {

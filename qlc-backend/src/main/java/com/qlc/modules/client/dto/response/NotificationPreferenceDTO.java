@@ -17,23 +17,12 @@ public class NotificationPreferenceDTO {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public NotificationType getType() {
         return type;
-    }
-
-    public void setType(NotificationType type) {
-        this.type = type;
     }
 
     public boolean isEnabled() {
         return isEnabled;
     }
 
-    public void setEnabled(boolean enabled) {
-        isEnabled = enabled;
-    }
 }

@@ -6,7 +6,6 @@ import com.qlc.modules.shared.dto.response.GovernorateDTO;
 import com.qlc.general.response.ApiResponse;
 import com.qlc.modules.shared.dto.response.OnboardingDTO;
 import com.qlc.modules.shared.service.ResourcesService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,10 +14,13 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequiredArgsConstructor
 public class ResourcesController {
 
     private final ResourcesService resourcesService;
+
+    public ResourcesController(ResourcesService resourcesService) {
+        this.resourcesService = resourcesService;
+    }
 
     @GetMapping(RouteConstants.StaticData.GOVERNORATES)
     public ResponseEntity<ApiResponse<List<GovernorateDTO>>> getAllGovernorates() {

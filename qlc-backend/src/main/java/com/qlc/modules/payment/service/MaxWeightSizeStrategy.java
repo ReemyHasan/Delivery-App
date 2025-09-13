@@ -1,24 +1,25 @@
 package com.qlc.modules.payment.service;
 
-import com.qlc.general.enums.DeliveryType;
 import com.qlc.general.exception.CustomException;
 import com.qlc.modules.payment.model.PricingConfiguration;
 import com.qlc.modules.payment.model.SizeFee;
 import com.qlc.modules.payment.model.WeightFee;
 import com.qlc.modules.payment.repository.SizeFeeRepo;
 import com.qlc.modules.payment.repository.WeightFeeRepo;
-import lombok.RequiredArgsConstructor;
-import org.apache.coyote.BadRequestException;
 import org.springframework.stereotype.Component;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Component("Max Weight Size")
-@RequiredArgsConstructor
 public class MaxWeightSizeStrategy implements PricingStrategy {
 
     private final SizeFeeRepo sizeFeeRepository;
     private final WeightFeeRepo weightFeeRepository;
+
+    public MaxWeightSizeStrategy(SizeFeeRepo sizeFeeRepository, WeightFeeRepo weightFeeRepository) {
+        this.sizeFeeRepository = sizeFeeRepository;
+        this.weightFeeRepository = weightFeeRepository;
+    }
 
     @Override
     public double calculateBillableWeight(double size, double weight,
