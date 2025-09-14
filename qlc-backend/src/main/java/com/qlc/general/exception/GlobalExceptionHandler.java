@@ -38,6 +38,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(ApiResponse.error(ex.getMessage()));
     }
 
+    @ExceptionHandler(RefreshTokenException.class)
+    public ResponseEntity<ApiResponse<?>> handleRefreshTokenException(RefreshTokenException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiResponse.error(ex.getMessage()));
+    }
+
 
     @ExceptionHandler(AttemptLimitExceededException.class)
     public ResponseEntity<ApiResponse<?>> handleAttemptLimitExceededException(AttemptLimitExceededException ex) {
