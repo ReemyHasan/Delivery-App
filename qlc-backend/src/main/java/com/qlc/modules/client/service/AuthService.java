@@ -2,6 +2,7 @@ package com.qlc.modules.client.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.qlc.general.exception.DeviceChangedException;
+import com.qlc.general.exception.RefreshTokenException;
 import com.qlc.general.exception.UnauthorizedException;
 import com.qlc.infrastructure.service.JwtService;
 import com.qlc.infrastructure.service.RedisCacheService;
@@ -277,15 +278,12 @@ public class AuthService {
     public AuthResponse refreshToken(String refreshToken){
 
         if (tokenBlacklistService.isTokenBlacklisted(refreshToken)) {
-            throw new UnauthorizedException("Refresh token is blacklisted or expired");
+            throw new RefreshTokenException("Refresh token is blacklisted or expired");
         }
 
         String username = extractUsername(refreshToken, UserType.CLIENT);
         Client client = clientRepository.findByPhoneNumberAndDeletedAtIsNull(username)
-                .orElseThrow(() -> new UsernameNotFoundException(getMessage("client.not_found")));
-
-        System.out.println("isTokenValid: " + jwtService.isRefreshToken(refreshToken, UserType.CLIENT));
-        System.out.println("isRefreshToken: " + jwtService.isTokenValid(refreshToken, client, UserType.CLIENT));
+                .orElseThrow(() -> new RefreshTokenException(getMessage("client.not_found")));
 
         if (!jwtService.isTokenValid(refreshToken, client, UserType.CLIENT)
             || !jwtService.isRefreshToken(refreshToken, UserType.CLIENT)){
