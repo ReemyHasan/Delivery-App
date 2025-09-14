@@ -7,23 +7,23 @@ import com.qlc.modules.shared.dto.response.NotificationDto;
 import com.qlc.modules.shared.mapper.NotificationMapper;
 import com.qlc.modules.shared.model.Notification;
 import com.qlc.modules.shared.repository.NotificationRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 
 @Service
-@RequiredArgsConstructor
 public class NotificationService {
 
     private final NotificationRepository notificationRepository;
+
+    public NotificationService(NotificationRepository notificationRepository) {
+        this.notificationRepository = notificationRepository;
+    }
 
     public NotificationDto createNotification(Long actorId, ActorType actorType, String title, String message, NotificationType notificationType) {
         Notification notification = Notification.builder().notificationType(notificationType)

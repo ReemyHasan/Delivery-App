@@ -174,5 +174,47 @@
 
 
   "weight_required":"الوزن مطلوب",
-  "weight_must_be_positive":"الوزن يجب أن يكون قيمة موجبة"
+  "weight_must_be_positive":"الوزن يجب أن يكون قيمة موجبة",
+
+  "PENDING": "قيد الانتظار",
+  "VERIFIED_AND_APPROVED": "تم التحقق والموافقة",
+  "AWAITING_PICKUP": "في انتظار الاستلام",
+  "IN_TRANSIT": "قيد النقل",
+  "TIMED_OUT": "انتهت المهلة",
+
+  "LOST": "الطرد مفقود",
+  "LOCATION_STATUS_CHANGE": "تم تحديث حالة الموقع",
+  "GROUP_ASSIGNMENT_CHANGE": "تم تغيير تعيين المجموعة",
+  "DRIVER_ASSIGNMENT": "تم تعيين السائق",
+  "UPDATE_PACKAGE_BY_EMPLOYEE": "تم تحديث الطرد بواسطة الموظف",
+  "CANCELLED": "تم إلغاء الطلب",
+  "REJECTED": "تم رفض الطلب",
+  "RETURNED": "تم إرجاع الطرد",
+  "APPROVED": "تمت الموافقة على الطلب",
+  "DELIVERED": "تم تسليم الطرد",
+
+  "AT_SOURCE_LOCATION": "تم استلام الطرد في موقع المصدر",
+  "AT_SOURCE_PACKET_SHOP": "الطرد في متجر الاستلام بالمصدر",
+  "IN_TRANSIT_TO_SOURCE_GOVERNORATE_HUB": "في الطريق إلى مركز المحافظة بالمصدر",
+  "AT_SOURCE_GOVERNORATE_HUB": "وصل إلى مركز المحافظة بالمصدر",
+  "IN_TRANSIT_TO_SOURCE_MAIN_HUB": "في الطريق إلى المركز الرئيسي بالمصدر",
+  "AT_SOURCE_MAIN_HUB": "وصل إلى المركز الرئيسي بالمصدر",
+  "IN_TRANSIT_TO_DEST_MAIN_HUB": "في الطريق إلى المركز الرئيسي بالوجهة",
+  "AT_DEST_MAIN_HUB": "وصل إلى المركز الرئيسي بالوجهة",
+  "IN_TRANSIT_TO_DEST_GOVERNORATE_HUB": "في الطريق إلى مركز المحافظة بالوجهة",
+  "AT_DEST_GOVERNORATE_HUB": "وصل إلى مركز المحافظة بالوجهة",
+  "IN_TRANSIT_TO_FINAL_DESTINATION": "في الطريق إلى الوجهة النهائية",
+  "FINAL_DESTINATION": "تم التسليم إلى الوجهة النهائية",
+
+  "PAID": "تم الدفع",
+  "UNPAID": "لم يتم الدفع",
+
+  "WAREHOUSE_PICKUP": "توصيل من مستودع إلى مستودع",
+  "DOOR_TO_DOOR": "توصيل مباشر من الباب إلى الباب",
+  "SENDER_TO_DOOR": "استلام من المرسل وتسليم إلى المستودع",
+  "RECEIVER_TO_DOOR": "توصيل من المستودع إلى باب المستلم",
+
+  "LAND": "شحن بري",
+  "AIR": "شحن جوي"
+
 }

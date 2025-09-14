@@ -7,7 +7,6 @@ import com.qlc.modules.warehouse.dto.response.WarehouseClientDTO;
 import com.qlc.modules.warehouse.dto.response.WarehouseEmployeeDTO;
 import com.qlc.modules.warehouse.service.WarehouseService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -16,11 +15,14 @@ import java.util.List;
 
 
 @RestController
-@RequiredArgsConstructor
 @Validated
 public class WarehouseController {
 
     private final WarehouseService warehouseService;
+
+    public WarehouseController(WarehouseService warehouseService) {
+        this.warehouseService = warehouseService;
+    }
 
     @GetMapping(RouteConstants.ClientWarehouse.WAREHOUSES)
     public ResponseEntity<ApiResponse<List<WarehouseClientDTO>>> clientWarehouses(

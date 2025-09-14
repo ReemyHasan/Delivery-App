@@ -8,24 +8,28 @@ import com.qlc.modules.payment.model.PricingConfiguration;
 import com.qlc.modules.payment.repository.AdditionalDistanceFeeRepo;
 import com.qlc.modules.payment.repository.GovernorateFeeRepo;
 import com.qlc.modules.payment.repository.PricingConfigurationRepository;
-import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 @Service
-@RequiredArgsConstructor
 public class FeeCalculatorService {
 
     private final GovernorateFeeRepo governorateFeeRepo;
     private final PricingConfigurationRepository pricingConfigRepo;
     private final PricingStrategyResolver strategyResolver;
     private final AdditionalDistanceFeeRepo additionalDistanceFeeRepo;
+
+    public FeeCalculatorService(GovernorateFeeRepo governorateFeeRepo, PricingConfigurationRepository pricingConfigRepo, PricingStrategyResolver strategyResolver, AdditionalDistanceFeeRepo additionalDistanceFeeRepo) {
+        this.governorateFeeRepo = governorateFeeRepo;
+        this.pricingConfigRepo = pricingConfigRepo;
+        this.strategyResolver = strategyResolver;
+        this.additionalDistanceFeeRepo = additionalDistanceFeeRepo;
+    }
 
     public PackageBillDTO calculateTotalBill(Long fromGovernorateId,
                                      Long toGovernorateId,

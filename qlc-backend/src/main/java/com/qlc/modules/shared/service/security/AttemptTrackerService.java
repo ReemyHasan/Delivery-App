@@ -3,18 +3,20 @@ package com.qlc.modules.shared.service.security;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.qlc.infrastructure.service.RedisCacheService;
 import com.qlc.general.constants.Constants;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 
 @Service
-@RequiredArgsConstructor
 public class AttemptTrackerService {
 
     private final RedisCacheService redisCacheService;
 
     private static final Duration ATTEMPT_EXPIRY = Duration.ofMinutes(Constants.ATTEMPT_EXPIRY);
+
+    public AttemptTrackerService(RedisCacheService redisCacheService) {
+        this.redisCacheService = redisCacheService;
+    }
 
     public int increment(String key) {
         Integer count = redisCacheService.get(key, new TypeReference<Integer>() {});

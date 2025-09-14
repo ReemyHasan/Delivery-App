@@ -10,11 +10,8 @@ import com.qlc.modules.client.service.AuthService;
 import com.qlc.general.constants.RouteConstants;
 import com.qlc.general.enums.OtpType;
 import com.qlc.general.response.ApiResponse;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,7 +24,6 @@ import java.util.Map;
 import static com.qlc.general.utils.PublicFunctions.*;
 
 
-@Slf4j
 @RestController
 @Validated
 public class AuthController {

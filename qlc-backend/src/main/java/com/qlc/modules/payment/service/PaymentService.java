@@ -7,9 +7,7 @@ import com.qlc.modules.payment.mapper.PaymentMethodMapper;
 import com.qlc.modules.payment.model.PricingConfiguration;
 import com.qlc.modules.payment.repository.PaymentMethodRepository;
 import com.qlc.modules.payment.repository.PricingConfigurationRepository;
-import com.qlc.modules.shared.dto.response.GovernorateDTO;
 import jakarta.persistence.EntityNotFoundException;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -18,7 +16,6 @@ import java.util.List;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
-@RequiredArgsConstructor
 public class PaymentService {
 
     private final RedisCacheService redisCacheService;
@@ -27,6 +24,12 @@ public class PaymentService {
 
     private static final String ACTIVE_PAYMENT_METHODS = "payment_methods:active";
     private static final int SAVED_DATA_IN_MINUTES = 60;
+
+    public PaymentService(RedisCacheService redisCacheService, PaymentMethodRepository paymentMethodRepository, PricingConfigurationRepository pricingConfigurationRepository) {
+        this.redisCacheService = redisCacheService;
+        this.paymentMethodRepository = paymentMethodRepository;
+        this.pricingConfigurationRepository = pricingConfigurationRepository;
+    }
 
 
     public List<PaymentMethodDTO> getActivePaymentMethods() {

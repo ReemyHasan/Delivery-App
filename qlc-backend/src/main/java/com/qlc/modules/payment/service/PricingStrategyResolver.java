@@ -1,15 +1,17 @@
 package com.qlc.modules.payment.service;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
 @Component
-@RequiredArgsConstructor
 public class PricingStrategyResolver {
 
     private final Map<String, PricingStrategy> strategies;
+
+    public PricingStrategyResolver(Map<String, PricingStrategy> strategies) {
+        this.strategies = strategies;
+    }
 
     public PricingStrategy resolve(String strategyName) {
         PricingStrategy strategy = strategies.get(strategyName);

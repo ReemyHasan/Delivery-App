@@ -5,7 +5,6 @@ import com.qlc.general.enums.BlockedScope;
 import com.qlc.general.exception.UserBlockedException;
 import com.qlc.modules.shared.model.BlockedSource;
 import com.qlc.modules.shared.repository.BlockedSourceRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -14,10 +13,13 @@ import java.time.LocalDateTime;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
-@RequiredArgsConstructor
 public class BlockService {
 
     private final BlockedSourceRepository blockedSourceRepository;
+
+    public BlockService(BlockedSourceRepository blockedSourceRepository) {
+        this.blockedSourceRepository = blockedSourceRepository;
+    }
 
     public void checkBlocked(BlockedScope scope, String scopeKey) {
         if (isBlocked(scope, scopeKey)) {

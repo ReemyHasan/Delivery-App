@@ -299,7 +299,7 @@ public class PackageService {
                 "trackingLabel", getMessage("track_id"),
                 "tracking", data.getTrackingNumber(),
                 "statusLabel", getMessage("status"),
-                "status", data.getDeliveryStatus().name(),
+                "status", getMessage(data.getDeliveryStatus().name()),
                 "barcodeImage", barcodeBase64
         );
         placeholders.putAll(

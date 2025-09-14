@@ -9,7 +9,6 @@ import com.qlc.modules.shared.dto.request.ChangeLanguageRequest;
 import com.qlc.modules.shared.dto.request.ProfileImageRequest;
 import com.qlc.modules.shared.dto.response.ProfileImageDTO;
 import jakarta.validation.Valid;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -21,7 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
-@Slf4j
 @RestController
 @Validated
 public class EmployeeProfileController {

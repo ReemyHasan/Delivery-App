@@ -12,7 +12,6 @@ import com.qlc.modules.client.mapper.NotificationPreferenceMapper;
 import com.qlc.modules.shared.model.NotificationPreference;
 import com.qlc.modules.shared.repository.NotificationPreferenceRepository;
 import com.qlc.modules.shared.service.notifications.NotificationPreferenceRule;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,7 +22,6 @@ import java.util.stream.Collectors;
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @Service
-@RequiredArgsConstructor
 public class NotificationPreferenceService {
 
 
@@ -35,6 +33,11 @@ public class NotificationPreferenceService {
     private static final int SAVED_DATA_IN_MINUTES = 60;
 
     private final List<NotificationPreferenceRule> preferenceRules;
+
+    public NotificationPreferenceService(RedisCacheService redisCacheService, List<NotificationPreferenceRule> preferenceRules) {
+        this.redisCacheService = redisCacheService;
+        this.preferenceRules = preferenceRules;
+    }
 
     private Set<NotificationType> getAllowedTypesFor(UserType userType) {
         return preferenceRules.stream()

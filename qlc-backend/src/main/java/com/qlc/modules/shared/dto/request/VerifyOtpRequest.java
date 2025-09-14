@@ -6,13 +6,7 @@ import com.qlc.general.utils.validation.EnumValue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
 public class VerifyOtpRequest {
 
     @NotNull(message = "{field.not_blank}")
@@ -29,4 +23,37 @@ public class VerifyOtpRequest {
 
     @NotBlank(message = "{field.not_blank}")
     private String code;
+
+    public VerifyOtpRequest() {
+    }
+
+    public VerifyOtpRequest(String phoneNumber, String type, String code) {
+        this.phoneNumber = phoneNumber;
+        this.type = type;
+        this.code = code;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
 }

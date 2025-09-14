@@ -6,16 +6,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 
 @MatchFields(first = "newPassword", second = "newPasswordConfirmation", message = "{password_confirmation.mismatch}")
-
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
 public class ResetPasswordRequest {
 
     @Pattern(
@@ -30,4 +23,28 @@ public class ResetPasswordRequest {
     @NotNull(message = "{field.not_blank}")
     @NotBlank(message = "{field.not_blank}")
     private String newPasswordConfirmation;
+
+    public ResetPasswordRequest() {
+    }
+
+    public ResetPasswordRequest(String newPassword, String newPasswordConfirmation) {
+        this.newPassword = newPassword;
+        this.newPasswordConfirmation = newPasswordConfirmation;
+    }
+
+    public String getNewPassword() {
+        return newPassword;
+    }
+
+    public void setNewPassword(String newPassword) {
+        this.newPassword = newPassword;
+    }
+
+    public String getNewPasswordConfirmation() {
+        return newPasswordConfirmation;
+    }
+
+    public void setNewPasswordConfirmation(String newPasswordConfirmation) {
+        this.newPasswordConfirmation = newPasswordConfirmation;
+    }
 }

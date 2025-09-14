@@ -2,7 +2,6 @@ package com.qlc.infrastructure.service;
 
 
 import com.qlc.config.MediaStorageProperties;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 

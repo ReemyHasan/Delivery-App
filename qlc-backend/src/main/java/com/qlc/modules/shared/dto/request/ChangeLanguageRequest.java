@@ -5,13 +5,7 @@ import com.qlc.general.enums.Language;
 import com.qlc.general.utils.validation.EnumValue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
 public class ChangeLanguageRequest {
 
 
@@ -19,4 +13,19 @@ public class ChangeLanguageRequest {
     @EnumValue(enumClass = Language.class)
     @NotBlank(message = "{field.not_blank}")
     private String preferredLanguage;
+
+    public ChangeLanguageRequest() {
+    }
+
+    public ChangeLanguageRequest(String preferredLanguage) {
+        this.preferredLanguage = preferredLanguage;
+    }
+
+    public String getPreferredLanguage() {
+        return preferredLanguage;
+    }
+
+    public void setPreferredLanguage(String preferredLanguage) {
+        this.preferredLanguage = preferredLanguage;
+    }
 }

@@ -5,13 +5,7 @@ import com.qlc.general.utils.validation.EnumValue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
 public class ResendOtpRequest {
 
     @NotNull(message = "{field.not_blank}")
@@ -26,5 +20,27 @@ public class ResendOtpRequest {
     @NotBlank(message = "{field.not_blank}")
     private String type;
 
+    public ResendOtpRequest() {
+    }
 
+    public ResendOtpRequest(String phoneNumber, String type) {
+        this.phoneNumber = phoneNumber;
+        this.type = type;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
 }
