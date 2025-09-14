@@ -7,9 +7,6 @@ import jakarta.validation.constraints.NotNull;
 
 public class ToggleNotificationRequest {
 
-    @NotNull(message = "{field.not_blank}")
-    private Long id;
-
 
     @NotNull(message = "{field.not_blank}")
     @EnumValue(enumClass = NotificationType.class)
@@ -17,15 +14,11 @@ public class ToggleNotificationRequest {
     private String type;
     private boolean isEnabled = false;
 
-    public ToggleNotificationRequest(Long id, String type, boolean isEnabled) {
-        this.id = id;
+    public ToggleNotificationRequest(String type, boolean isEnabled) {
         this.type = type;
         this.isEnabled = isEnabled;
     }
 
-    public Long getId() {
-        return id;
-    }
 
     public String getType() {
         return type;

@@ -102,13 +102,47 @@ public class NotificationPreferenceService {
 
     }
 
-    public NotificationPreferenceDTO togglePreference(ToggleNotificationRequest request, AuthUser user) {
-        redisCacheService.evict(Preferences_KEY_PREFIX+user.getType()+":"+user.getId());
-        redisCacheService.evict(Preferences_KEY_PREFIX+user.getType()+":"+user.getId()+":"+request.getType());
 
-        NotificationPreferenceDTO dto = NotificationPreferenceMapper.toDto(request);
-        NotificationPreference preference = NotificationPreferenceMapper.toEntity(dto,user);
-        return  NotificationPreferenceMapper.toDto(notificationPreferenceRepository.save(preference));
+    private Long findExistingPreferenceId(String cacheKey, String type, AuthUser user) {
+        List<NotificationPreferenceDTO> cachedPreferences = redisCacheService.get(cacheKey, new TypeReference<>() {});
+        if (cachedPreferences != null) {
+            return cachedPreferences.stream()
+                    .filter(p -> p.getType().name().equals(type))
+                    .map(NotificationPreferenceDTO::getId)
+                    .findFirst()
+                    .orElseGet(() -> findIdInDb(type, user));
+        }
+        return findIdInDb(type, user);
+    }
+
+    private Long findIdInDb(String type, AuthUser user) {
+        return notificationPreferenceRepository
+                .findByActorIdAndActorTypeAndNotificationType(
+                        user.getId(),
+                        user.getType(),
+                        NotificationType.valueOf(type)
+                )
+                .map(NotificationPreference::getId)
+                .orElse(null);
+    }
+
+    public NotificationPreferenceDTO togglePreference(ToggleNotificationRequest request, AuthUser user) {
+        String cacheKey = Preferences_KEY_PREFIX + user.getType() + ":" + user.getId();
+        redisCacheService.evict(cacheKey);
+        redisCacheService.evict(cacheKey + ":" + request.getType());
+
+        Long existingId = findExistingPreferenceId(cacheKey, request.getType(), user);
+
+        NotificationPreferenceDTO dto =new NotificationPreferenceDTO(
+                existingId,
+                NotificationType.valueOf(request.getType()),
+                request.isEnabled()
+        );
+
+        NotificationPreference preference = NotificationPreferenceMapper.toEntity(dto, user);
+        NotificationPreference saved = notificationPreferenceRepository.save(preference);
+
+        return NotificationPreferenceMapper.toDto(saved);
     }
 
     public List<NotificationPreferenceDTO> toggleAllNotifications(ToggleAllNotificationRequest request, AuthUser user) {

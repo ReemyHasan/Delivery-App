@@ -21,14 +21,6 @@ public class NotificationPreferenceMapper {
         );
     }
 
-    public static NotificationPreferenceDTO toDto(ToggleNotificationRequest request) {
-        return new NotificationPreferenceDTO(
-                request.getId(),
-                NotificationType.valueOf(request.getType()),
-                request.isEnabled()
-        );
-    }
-
     public static NotificationPreference toEntity(NotificationPreferenceDTO dto, AuthUser user) {
         return new NotificationPreference(
                 dto.getId(),
