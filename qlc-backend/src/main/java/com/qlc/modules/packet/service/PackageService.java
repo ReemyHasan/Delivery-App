@@ -14,11 +14,13 @@ import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
 import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
+import com.qlc.modules.shared.event.OtpRequestEvent;
 import com.qlc.modules.shared.service.OtpService;
 import com.qlc.modules.shared.service.security.BlockService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.apache.coyote.BadRequestException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
@@ -46,8 +48,18 @@ public class PackageService {
     private final BlockService blockService;
     private final PackageHistoryService historyService;
     private final PdfService pdfService;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public PackageService(PackageRepository packageRepository, ClientDetailsService clientService, PackageMapper packageMapper, CustomPackageRepository customPackageRepository, PackagePreparationService packagePreparationService, BarcodeGenerator barcodeGenerator, PackageFactory packageFactory, OtpService otpService, BlockService blockService, PackageHistoryService historyService, PdfService pdfService) {
+    public PackageService(PackageRepository packageRepository, ClientDetailsService clientService,
+                          PackageMapper packageMapper,
+                          CustomPackageRepository customPackageRepository,
+                          PackagePreparationService packagePreparationService,
+                          BarcodeGenerator barcodeGenerator,
+                          PackageFactory packageFactory,
+                          OtpService otpService,
+                          BlockService blockService,
+                          PackageHistoryService historyService, PdfService pdfService,
+                          ApplicationEventPublisher eventPublisher) {
         this.packageRepository = packageRepository;
         this.clientService = clientService;
         this.packageMapper = packageMapper;
@@ -59,6 +71,8 @@ public class PackageService {
         this.blockService = blockService;
         this.historyService = historyService;
         this.pdfService = pdfService;
+        this.eventPublisher = eventPublisher;
+
     }
 
     /// ////////////////////////////////////////////////////////////////////////
@@ -90,7 +104,12 @@ public class PackageService {
         PackageEntity pkg = packageFactory.createFromRequest(request, sender, receiver, trackingNumber, barcodePath, context);
         packageRepository.save(pkg);
 
-        otpService.sendOtp(request.getSenderMobile(),sender.getId(), UserType.CLIENT,sender.getDeviceFingerprint(), OtpType.PACKAGE_CONFIRMATION, pkg.getId(), "");
+        eventPublisher.publishEvent(new OtpRequestEvent(
+                this, request.getSenderMobile(),sender.getId(), UserType.CLIENT,sender.getDeviceFingerprint()
+                , OtpType.PACKAGE_CONFIRMATION, getMessage("otp.sent"),
+                false, pkg.getId(), OTPRelatedType.PACKAGE
+        ));
+//        otpService.sendOtp(request.getSenderMobile(),sender.getId(), UserType.CLIENT,sender.getDeviceFingerprint(), OtpType.PACKAGE_CONFIRMATION, pkg.getId(), "");
 
         return Map.of("id", pkg.getId());
     }
@@ -122,7 +141,14 @@ public class PackageService {
 
         packageRepository.save(packageFactory.updateFromRequest(request, sender, receiver, context, pkg));
 
-        otpService.sendOtp(request.getSenderMobile(),sender.getId(), UserType.CLIENT,sender.getDeviceFingerprint(), OtpType.PACKAGE_CONFIRMATION, pkg.getId(), "");
+        eventPublisher.publishEvent(new OtpRequestEvent(
+                this, request.getSenderMobile(),sender.getId(), UserType.CLIENT,sender.getDeviceFingerprint()
+                , OtpType.PACKAGE_CONFIRMATION, getMessage("otp.sent"),
+                false, packageId, OTPRelatedType.PACKAGE
+        ));
+
+//        otpService.sendOtp(request.getSenderMobile(),sender.getId(), UserType.CLIENT
+//        ,sender.getDeviceFingerprint(), OtpType.PACKAGE_CONFIRMATION, pkg.getId(), "");
 
         return packageMapper.toDto(pkg);
     }
@@ -190,7 +216,15 @@ public class PackageService {
         if (pkg.getSenderVerified()) {
             throw new AccessDeniedException(getMessage("package_already_verified"));
         }
-        otpService.sendOtp(pkg.getSenderMobile(), client.getId(), UserType.CLIENT, client.getDeviceFingerprint(), OtpType.PACKAGE_CONFIRMATION, packageId, "");
+
+        eventPublisher.publishEvent(new OtpRequestEvent(
+                this, pkg.getSenderMobile(),client.getId(), UserType.CLIENT,client.getDeviceFingerprint()
+                , OtpType.PACKAGE_CONFIRMATION, getMessage("otp.sent"),
+                false, packageId, OTPRelatedType.PACKAGE
+        ));
+
+//        otpService.sendOtp(pkg.getSenderMobile(), client.getId(), U
+//        serType.CLIENT, client.getDeviceFingerprint(), OtpType.PACKAGE_CONFIRMATION, packageId, "");
     }
 
 

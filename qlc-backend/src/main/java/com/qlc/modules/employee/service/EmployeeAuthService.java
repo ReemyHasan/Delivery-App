@@ -17,6 +17,7 @@ import com.qlc.modules.employee.mapper.EmployeeMapper;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.employee.model.EmployeeStatus;
 import com.qlc.modules.employee.repository.EmployeeRepository;
+import com.qlc.modules.shared.event.OtpRequestEvent;
 import com.qlc.modules.shared.service.OtpService;
 import com.qlc.modules.shared.service.security.BlockService;
 import com.qlc.modules.shared.service.security.FailureContext;
@@ -27,6 +28,7 @@ import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -53,6 +55,7 @@ public class EmployeeAuthService {
     private final RedisCacheService redisCacheService;
     private final BlockService blockService;
     private final FailureHandlerService failureHandlerService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Autowired
     @Qualifier("employeeAuthenticationManager")
@@ -61,7 +64,7 @@ public class EmployeeAuthService {
     @Value(Constants.SAVED_DAYS_DEVICE_FINGERPRINT)
     private int SAVED_DAYS_DEVICE_FINGERPRINT;
 
-    public EmployeeAuthService(EmployeeRepository employeeRepository, OtpService otpService, JwtService jwtService, EmployeeMapper employeeMapper, TokenBlacklistService tokenBlacklistService, RedisCacheService redisCacheService, BlockService blockService, FailureHandlerService failureHandlerService) {
+    public EmployeeAuthService(EmployeeRepository employeeRepository, OtpService otpService, JwtService jwtService, EmployeeMapper employeeMapper, TokenBlacklistService tokenBlacklistService, RedisCacheService redisCacheService, BlockService blockService, FailureHandlerService failureHandlerService, ApplicationEventPublisher eventPublisher) {
         this.employeeRepository = employeeRepository;
         this.otpService = otpService;
         this.jwtService = jwtService;
@@ -70,6 +73,8 @@ public class EmployeeAuthService {
         this.redisCacheService = redisCacheService;
         this.blockService = blockService;
         this.failureHandlerService = failureHandlerService;
+        this.eventPublisher = eventPublisher;
+
     }
 
     public Employee getUserByUsername(String username){
@@ -150,7 +155,11 @@ public class EmployeeAuthService {
 
         }
         if (employee.getStatus().equals(EmployeeStatus.PENDING)){
-            otpService.sendOtp(request.getPhoneNumber(),employee.getId(), UserType.EMPLOYEE,fingerprint, OtpType.LOGIN, getMessage("otp.sent"), false);
+
+            eventPublisher.publishEvent(new OtpRequestEvent(this,
+                    request.getPhoneNumber(),employee.getId(), UserType.EMPLOYEE,fingerprint, OtpType.LOGIN, getMessage("otp.sent"), false));
+
+//            otpService.sendOtp(request.getPhoneNumber(),employee.getId(), UserType.EMPLOYEE,fingerprint, OtpType.LOGIN, getMessage("otp.sent"), false);
             return loginResponse(employee, null, null);
 
         }
@@ -161,7 +170,10 @@ public class EmployeeAuthService {
             employee.setTempDeviceFingerprint(fingerprint);
             employeeRepository.save(employee);
 
-            otpService.sendOtp(employee.getPhoneNumber(), employee.getId(), UserType.EMPLOYEE, fingerprint, OtpType.LOGIN, getMessage("new_device.otp_verification_required"), false);
+            eventPublisher.publishEvent(new OtpRequestEvent(this,
+                    request.getPhoneNumber(),employee.getId(), UserType.EMPLOYEE,fingerprint, OtpType.LOGIN, getMessage("new_device.otp_verification_required"), false));
+
+//            otpService.sendOtp(employee.getPhoneNumber(), employee.getId(), UserType.EMPLOYEE, fingerprint, OtpType.LOGIN, getMessage("new_device.otp_verification_required"), false);
             throw new DeviceChangedException(getMessage("new_device.otp_verification_required"));
 
         }
@@ -213,7 +225,11 @@ public class EmployeeAuthService {
             failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"), true);
 
         }
-        otpService.sendOtp(employee.getPhoneNumber(), employee.getId(), UserType.EMPLOYEE, fingerprint, otpType, getMessage("otp.sent"), false);
+
+        eventPublisher.publishEvent(new OtpRequestEvent(this,
+                employee.getPhoneNumber(),employee.getId(), UserType.EMPLOYEE,fingerprint, otpType, getMessage("otp.sent"), false));
+
+//        otpService.sendOtp(employee.getPhoneNumber(), employee.getId(), UserType.EMPLOYEE, fingerprint, otpType, getMessage("otp.sent"), false);
     }
 
     public String extractUsername(String token, UserType type) {

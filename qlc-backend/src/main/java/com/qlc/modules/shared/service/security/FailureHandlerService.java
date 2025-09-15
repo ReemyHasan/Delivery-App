@@ -40,14 +40,14 @@ public class FailureHandlerService {
                 return;
             }
 
-            if(throwError){
-
-                String remainingAttemptsMsg = getMessage("auth.remaining_attempts");
-
-                String fullMessage = message + " " + getMessage("warning")+": "+ attemptsLeft+ remainingAttemptsMsg;
-                throw new AttemptLimitExceededException(fullMessage, attemptsLeft, false);
-
-            }
+//            if(throwError){
+//
+//                String remainingAttemptsMsg = getMessage("auth.remaining_attempts");
+//
+//                String fullMessage = message + " " + getMessage("warning")+": "+ attemptsLeft+ remainingAttemptsMsg;
+//                throw new AttemptLimitExceededException(fullMessage, attemptsLeft, false);
+//
+//            }
 
         }
     }

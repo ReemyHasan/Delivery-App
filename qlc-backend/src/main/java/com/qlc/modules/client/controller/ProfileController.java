@@ -41,16 +41,15 @@ import static com.qlc.general.utils.PublicFunctions.getMessage;
 @Validated
 public class ProfileController {
 
-    private final ClientDetailsService clientDetailsService;
-    private final NotificationPreferenceService notificationPreferenceService;
+    @Autowired
+    private  ClientDetailsService clientDetailsService;
+
+    @Autowired
+    private NotificationPreferenceService notificationPreferenceService;
 
     @Autowired
     private Validator validator;
 
-    public ProfileController(ClientDetailsService clientDetailsService, NotificationPreferenceService notificationPreferenceService) {
-        this.clientDetailsService = clientDetailsService;
-        this.notificationPreferenceService = notificationPreferenceService;
-    }
 
 
     @GetMapping(value = RouteConstants.CLientAuth.GET_PROFILE)
@@ -141,7 +140,7 @@ public class ProfileController {
         return ResponseEntity.ok(new ApiResponse<>(true, message, clientDTO));
     }
 
-    @PostMapping(value = RouteConstants.CLientAuth.COMPLETE_PROFILE)
+    @PostMapping(value = RouteConstants.CLientAuth.COMPLETE_PROFILE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<ClientDTO>> completeProfile(
             @Valid @ModelAttribute CompleteProfileRequest request,
             @AuthenticationPrincipal Client client) throws BadRequestException {

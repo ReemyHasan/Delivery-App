@@ -18,6 +18,7 @@ import com.qlc.modules.client.model.ClientStatus;
 import com.qlc.modules.client.model.ProfileReviewStatus;
 import com.qlc.modules.client.repository.ClientRepository;
 import com.qlc.general.constants.Constants;
+import com.qlc.modules.shared.event.OtpRequestEvent;
 import com.qlc.modules.shared.service.OtpService;
 import com.qlc.modules.shared.service.security.BlockService;
 import com.qlc.modules.shared.service.security.FailureContext;
@@ -108,7 +109,11 @@ public class AuthService {
 
         client = clientRepository.save(client);
 
-        otpService.sendOtp(request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.REGISTRATION, getMessage("otp.sent"), false);
+        eventPublisher.publishEvent(new OtpRequestEvent(this,
+                request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.REGISTRATION, getMessage("otp.sent"), false));
+
+
+//        otpService.sendOtp(request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.REGISTRATION, getMessage("otp.sent"), false);
         ClientDTO clientDTO = clientMapper.toDto(client);
 
         eventPublisher.publishEvent(new ClientRegisteredEvent(this, client ));
@@ -195,7 +200,11 @@ public class AuthService {
 
         }
         if (client.getStatus().equals(ClientStatus.PENDING)){
-            otpService.sendOtp(request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.LOGIN, getMessage("otp.sent"), false);
+            eventPublisher.publishEvent(new OtpRequestEvent(this,
+                    request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.LOGIN, getMessage("otp.sent"), false));
+
+
+//            otpService.sendOtp(request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.LOGIN, getMessage("otp.sent"), false);
             return loginResponse(client, null, null);
 
         }
@@ -205,7 +214,12 @@ public class AuthService {
             client.setTempDeviceFingerprint(fingerprint);
             clientRepository.save(client);
 
-            otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, OtpType.LOGIN, getMessage("new_device.otp_verification_required"), false);
+            eventPublisher.publishEvent(new OtpRequestEvent(this,
+                    request.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, OtpType.LOGIN, getMessage("new_device.otp_verification_required"), false));
+
+
+
+//            otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, OtpType.LOGIN, getMessage("new_device.otp_verification_required"), false);
             throw new DeviceChangedException(getMessage("new_device.otp_verification_required"));
 
         }
@@ -260,7 +274,12 @@ public class AuthService {
             failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"), true);
 
         }
-        otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, otpType, getMessage("otp.sent"), true);
+
+
+        eventPublisher.publishEvent(new OtpRequestEvent(this,
+                client.getPhoneNumber(),client.getId(), UserType.CLIENT,fingerprint, otpType, getMessage("otp.sent"), true));
+
+//        otpService.sendOtp(client.getPhoneNumber(), client.getId(), UserType.CLIENT, fingerprint, otpType, getMessage("otp.sent"), true);
     }
 
     public String extractUsername(String token, UserType type) {

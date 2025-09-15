@@ -96,4 +96,35 @@ public class CompleteProfileRequest {
         return city_id;
     }
 
+    public void setFull_name(String full_name) {
+        this.full_name = full_name;
+    }
+
+    public void setNational_id(String national_id) {
+        this.national_id = national_id;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+
+    public void setBirth_date(LocalDate birth_date) {
+        this.birth_date = birth_date;
+    }
+
+    public void setFront_view_national_id_image(MultipartFile front_view_national_id_image) {
+        this.front_view_national_id_image = front_view_national_id_image;
+    }
+
+    public void setBack_view_national_id_image(MultipartFile back_view_national_id_image) {
+        this.back_view_national_id_image = back_view_national_id_image;
+    }
+
+    public void setGovernorate_id(Long governorate_id) {
+        this.governorate_id = governorate_id;
+    }
+
+    public void setCity_id(Long city_id) {
+        this.city_id = city_id;
+    }
 }
