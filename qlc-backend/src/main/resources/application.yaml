@@ -92,3 +92,9 @@ jwt:
       expires: 1440
       reset-expiry: 10
       refresh-token-days: 365
+
+
+mobile:
+  logs:
+    base-dir: logs/mobile
+    max-log-size-chars: 200000

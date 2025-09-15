@@ -4,6 +4,9 @@ public class RouteConstants {
 
     public static final String API = "/api/v1";
 
+    public static class MobileLog {
+        public static final String ROOT = API + "/mobile-logs";
+    }
     public static class CLientAuth {
         public static final String ROOT = API + "/client/auth";
         public static final String LOGIN = ROOT + "/login";
