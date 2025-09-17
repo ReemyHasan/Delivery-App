@@ -38,10 +38,14 @@ public class MobileLogService {
         }
 
         String safeName = sanitize(deviceOrUserId);
-        Path file = baseDir.resolve(safeName + ".log");
+        String dateStr = java.time.LocalDate.now().toString(); // YYYY-MM-DD
+        Path dateDir = baseDir.resolve(dateStr);
+
+        Path file = dateDir.resolve(safeName + ".log");
+
 
         try {
-            Files.createDirectories(file.getParent());
+            Files.createDirectories(dateDir);
             String entry = Instant.now().toString() + " " + payload + System.lineSeparator();
             Files.write(file, entry.getBytes(StandardCharsets.UTF_8),
                     StandardOpenOption.CREATE, StandardOpenOption.APPEND);
