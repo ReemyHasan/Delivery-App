@@ -128,15 +128,15 @@ public class AuthService {
 
     public AuthResponse verifyOtp(Client client,String code, OtpType otpType, String fingerprint) throws BadRequestException {
 
-        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT,fingerprint);
+        blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT, fingerprint);
         blockService.checkBlocked(BlockedScope.NATIONAL_ID, client.getNationalId());
 
-        if (client.getStatus().equals(ClientStatus.ACTIVE_NO_PACKAGE_SENT) && otpType.equals(OtpType.REGISTRATION)){
+        if (client.getStatus().equals(ClientStatus.ACTIVE_NO_PACKAGE_SENT) && otpType.equals(OtpType.REGISTRATION)) {
 
             failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"), true);
 
         }
-        verifyOtpAndActivate(client, code, fingerprint,otpType);
+        verifyOtpAndActivate(client, code, fingerprint, otpType);
 
         String token;
         String refreshToken;
@@ -150,6 +150,9 @@ public class AuthService {
             refreshToken = jwtService.generateToken(client, true);
 
         }
+
+        storeTokens(token, refreshToken, fingerprint, client.getId());
+
         return loginResponse(client, token, refreshToken);
 
     }
@@ -158,14 +161,19 @@ public class AuthService {
     protected void verifyOtpAndActivate(Client client, String code, String fingerprint, OtpType otpType) throws BadRequestException {
         otpService.verifyOtp(client.getPhoneNumber(), code, fingerprint, otpType);
 
+        String oldFingerprint = client.getDeviceFingerprint();
+
         if(client.getStatus().equals(ClientStatus.PENDING)) {
             client.setStatus(ClientStatus.ACTIVE_NO_PACKAGE_SENT);
         }
         client.setDeviceFingerprint(fingerprint);
         client.setTempDeviceFingerprint(null);
         client.setPhoneNumberVerified(true);
-
         clientRepository.save(client);
+
+        if (oldFingerprint != null && !oldFingerprint.equals(fingerprint)) {
+            invalidateTokensForFingerprint(client.getId(), oldFingerprint);
+        }
         redisCacheService.put("client:currentDevice:" + client.getId(), fingerprint, Duration.ofDays(SAVED_DAYS_DEVICE_FINGERPRINT));
 
     }
@@ -234,6 +242,7 @@ public class AuthService {
         String token = jwtService.generateToken(client, false);
         String refreshToken = jwtService.generateToken(client, true);
 
+        storeTokens(token, refreshToken, fingerprint, client.getId());
         return loginResponse(client, token, refreshToken);
     }
 
@@ -312,6 +321,29 @@ public class AuthService {
         String token =  jwtService.generateToken(client, false);
 
         return loginResponse(client, token, null);
+
+    }
+
+    private void invalidateTokensForFingerprint(Long clientId, String fingerprint) {
+        String accessKey = "client:tokens:" + clientId + ":" + fingerprint;
+        String refreshKey = "client:refreshTokens:" + clientId + ":" + fingerprint;
+
+        String oldAccess = redisCacheService.get(accessKey, new TypeReference<String>() {});
+        String oldRefresh = redisCacheService.get(refreshKey, new TypeReference<String>() {});
+
+        if (oldAccess != null) {
+            blacklistToken(oldAccess);
+            redisCacheService.evict(accessKey);
+        }
+        if (oldRefresh != null) {
+            blacklistToken(oldRefresh);
+            redisCacheService.evict(refreshKey);
+        }
+    }
+
+    private void storeTokens(String token, String refreshToken, String fingerprint, Long clientId) {
+        redisCacheService.put("client:tokens:" + clientId + ":" + fingerprint, token, jwtService.tokenExpiresMinutes());
+        redisCacheService.put("client:refreshTokens:" + clientId + ":" + fingerprint, refreshToken, jwtService.refreshTokenExpiryDays());
 
     }
 }

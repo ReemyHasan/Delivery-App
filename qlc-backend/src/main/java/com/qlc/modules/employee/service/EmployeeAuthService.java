@@ -104,6 +104,8 @@ public class EmployeeAuthService {
         }
         String refreshToken = jwtService.generateToken(employee, true);
 
+        storeTokens(token, refreshToken, fingerprint, employee.getId());
+
         return loginResponse(employee, token,refreshToken);
 
     }
@@ -111,6 +113,7 @@ public class EmployeeAuthService {
     @Transactional
     protected void verifyOtpAndActivate(Employee employee, String code, String fingerprint, OtpType otpType) throws BadRequestException {
         otpService.verifyOtp(employee.getPhoneNumber(), code, fingerprint, otpType);
+        String oldFingerprint = employee.getDeviceFingerprint();
 
         if(employee.getStatus().equals(EmployeeStatus.PENDING)) {
             employee.setStatus(EmployeeStatus.ACTIVE);
@@ -120,6 +123,11 @@ public class EmployeeAuthService {
 
         employee.setTempDeviceFingerprint(null);
         employeeRepository.save(employee);
+
+
+        if (oldFingerprint != null && !oldFingerprint.equals(fingerprint)) {
+            invalidateTokensForFingerprint(employee.getId(), oldFingerprint);
+        }
         redisCacheService.put("employee:currentDevice:" + employee.getId(), fingerprint, Duration.ofDays(SAVED_DAYS_DEVICE_FINGERPRINT));
 
     }
@@ -186,6 +194,8 @@ public class EmployeeAuthService {
 
         String token = jwtService.generateToken(employee, false);
         String refreshToken = jwtService.generateToken(employee, true);
+
+        storeTokens(token, refreshToken, fingerprint, employee.getId());
 
         return loginResponse(employee, token, refreshToken);
     }
@@ -262,6 +272,29 @@ public class EmployeeAuthService {
         String token =  jwtService.generateToken(employee, false);
 
         return loginResponse(employee, token, null);
+
+    }
+
+    private void invalidateTokensForFingerprint(Long employeeId, String fingerprint) {
+        String accessKey = "employee:tokens:" + employeeId + ":" + fingerprint;
+        String refreshKey = "employee:refreshTokens:" + employeeId + ":" + fingerprint;
+
+        String oldAccess = redisCacheService.get(accessKey, new TypeReference<String>() {});
+        String oldRefresh = redisCacheService.get(refreshKey, new TypeReference<String>() {});
+
+        if (oldAccess != null) {
+            blacklistToken(oldAccess);
+            redisCacheService.evict(accessKey);
+        }
+        if (oldRefresh != null) {
+            blacklistToken(oldRefresh);
+            redisCacheService.evict(refreshKey);
+        }
+    }
+
+    private void storeTokens(String token, String refreshToken, String fingerprint, Long employeeId) {
+        redisCacheService.put("employee:tokens:" + employeeId + ":" + fingerprint, token, jwtService.tokenExpiresMinutes());
+        redisCacheService.put("employee:refreshTokens:" + employeeId + ":" + fingerprint, refreshToken, jwtService.refreshTokenExpiryDays());
 
     }
 }
