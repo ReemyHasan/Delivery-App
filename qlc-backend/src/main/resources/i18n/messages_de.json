@@ -204,5 +204,7 @@
   "LAND": "Landversand",
   "AIR": "Luftversand",
 
-  "error.no_driver_available": "Kein Fahrer verfügbar"
+  "error.no_driver_available": "Kein Fahrer verfügbar",
+
+  "PAYMENT_FAILED": "Zahlung fehlgeschlagen"
 }

@@ -10,4 +10,6 @@ import java.util.List;
 public interface PaymentMethodRepository extends JpaRepository<PaymentMethod, Long> {
 
     List<PaymentMethod> findAllByIsActiveTrue();
+
+    PaymentMethod findByNameEn(String cashOnDelivery);
 }

@@ -217,6 +217,7 @@
   "LAND": "شحن بري",
   "AIR": "شحن جوي",
 
-  "error.no_driver_available": "لا يوجد سائق متاح"
+  "error.no_driver_available": "لا يوجد سائق متاح",
 
+  "PAYMENT_FAILED": "فشل الدفع"
 }

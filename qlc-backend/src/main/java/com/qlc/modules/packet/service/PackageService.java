@@ -2,7 +2,9 @@ package com.qlc.modules.packet.service;
 
 
 import com.qlc.general.enums.*;
+import com.qlc.general.exception.CustomException;
 import com.qlc.general.utils.GenericSpecification;
+import com.qlc.general.utils.ReferenceResolver;
 import com.qlc.infrastructure.service.BarcodeGenerator;
 import com.qlc.infrastructure.service.PdfService;
 import com.qlc.modules.client.model.Client;
@@ -13,6 +15,11 @@ import com.qlc.modules.packet.mapper.PackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
+import com.qlc.modules.payment.dto.request.PaymentRequest;
+import com.qlc.modules.payment.dto.response.PaymentResult;
+import com.qlc.modules.payment.event.PaymentRequestedEvent;
+import com.qlc.modules.payment.model.PaymentMethod;
+import com.qlc.modules.payment.service.PaymentService;
 import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
 import com.qlc.modules.shared.event.OtpRequestEvent;
 import com.qlc.modules.shared.service.DriverService;
@@ -51,6 +58,8 @@ public class PackageService {
     private final PdfService pdfService;
     private final ApplicationEventPublisher eventPublisher;
     private final DriverService driverService;
+    private final PaymentService paymentService;
+    private final ReferenceResolver referenceResolver;
 
     public PackageService(PackageRepository packageRepository, ClientDetailsService clientService,
                           PackageMapper packageMapper,
@@ -61,7 +70,7 @@ public class PackageService {
                           OtpService otpService,
                           BlockService blockService,
                           PackageHistoryService historyService, PdfService pdfService,
-                          ApplicationEventPublisher eventPublisher, DriverService driverService) {
+                          ApplicationEventPublisher eventPublisher, DriverService driverService, PaymentService paymentService, ReferenceResolver referenceResolver) {
         this.packageRepository = packageRepository;
         this.clientService = clientService;
         this.packageMapper = packageMapper;
@@ -76,6 +85,8 @@ public class PackageService {
         this.eventPublisher = eventPublisher;
 
         this.driverService = driverService;
+        this.paymentService = paymentService;
+        this.referenceResolver = referenceResolver;
     }
 
     /// ////////////////////////////////////////////////////////////////////////
@@ -216,8 +227,25 @@ public class PackageService {
         otpService.verifyOtp(pkg.getSenderMobile(), code, OTPRelatedType.PACKAGE, pkg.getId(), fingerprint);
 
         pkg.setSenderVerified(true);
-        packageRepository.save(pkg);
+        PackageEntity savedPkg = packageRepository.save(pkg);
 
+
+        PaymentResult result = paymentService.processPayment(
+                PaymentRequest.builder()
+                        .packageId(pkg.getId())
+                        .paymentMethod(savedPkg.getPaymentMethod())
+                        .build());
+
+        if(result.isSuccessful()){
+            savedPkg.setPaymentStatus(PaymentStatus.PAID);
+            packageRepository.save(savedPkg);
+        }
+        else {
+            // shuold be added in the laravel backend if needed
+//            savedPkg.setPaymentStatus(PaymentStatus.FAILED);
+//            packageRepository.save(savedPkg);
+            throw new CustomException(getMessage(result.getErrorCode()));
+        }
     }
 
 

@@ -221,5 +221,6 @@
   "LAND": "Land shipping",
   "AIR": "Air shipping",
 
-  "error.no_driver_available":"Error, No driver available"
+  "error.no_driver_available":"Error, No driver available",
+  "PAYMENT_FAILED": "Payment failed"
 }
