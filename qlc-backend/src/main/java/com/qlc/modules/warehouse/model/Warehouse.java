@@ -14,6 +14,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(
@@ -88,6 +90,9 @@ public class Warehouse {
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+
+    @OneToMany(mappedBy = "warehouse")
+    private Set<Employee> employees;
 
     public Warehouse() {
     }
@@ -278,6 +283,17 @@ public class Warehouse {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public Set<Employee> getEmployees() {
+        return employees;
+    }
+
+    public Set<Employee> getDrivers() {
+        return employees.stream()
+                .filter(e -> "Driver".equals(e.getRole().getName()))
+                .collect(Collectors.toSet());
+
     }
 
     public static class Builder{

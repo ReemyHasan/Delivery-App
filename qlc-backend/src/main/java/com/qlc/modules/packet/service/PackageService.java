@@ -15,6 +15,7 @@ import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
 import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
 import com.qlc.modules.shared.event.OtpRequestEvent;
+import com.qlc.modules.shared.service.DriverService;
 import com.qlc.modules.shared.service.OtpService;
 import com.qlc.modules.shared.service.security.BlockService;
 import jakarta.persistence.EntityNotFoundException;
@@ -49,6 +50,7 @@ public class PackageService {
     private final PackageHistoryService historyService;
     private final PdfService pdfService;
     private final ApplicationEventPublisher eventPublisher;
+    private final DriverService driverService;
 
     public PackageService(PackageRepository packageRepository, ClientDetailsService clientService,
                           PackageMapper packageMapper,
@@ -59,7 +61,7 @@ public class PackageService {
                           OtpService otpService,
                           BlockService blockService,
                           PackageHistoryService historyService, PdfService pdfService,
-                          ApplicationEventPublisher eventPublisher) {
+                          ApplicationEventPublisher eventPublisher, DriverService driverService) {
         this.packageRepository = packageRepository;
         this.clientService = clientService;
         this.packageMapper = packageMapper;
@@ -73,6 +75,7 @@ public class PackageService {
         this.pdfService = pdfService;
         this.eventPublisher = eventPublisher;
 
+        this.driverService = driverService;
     }
 
     /// ////////////////////////////////////////////////////////////////////////
@@ -102,6 +105,16 @@ public class PackageService {
         PackageContext context = packagePreparationService.prepareContext(request);
 
         PackageEntity pkg = packageFactory.createFromRequest(request, sender, receiver, trackingNumber, barcodePath, context);
+        if(request.getDeliveryType().equals(DeliveryType.DOOR_TO_DOOR.name()) ||
+                request.getDeliveryType().equals(DeliveryType.SENDER_TO_DOOR.name())){
+            pkg.setAssignedDriver(driverService.getClosestDriver(
+                    request.getOriginGovernorateId(),
+                    request.getOriginCityId(),
+                    request.getPickupLatitude(),
+                    request.getPickupLongitude()
+                    ));
+        }
+
         packageRepository.save(pkg);
 
         eventPublisher.publishEvent(new OtpRequestEvent(
@@ -137,7 +150,15 @@ public class PackageService {
         }
 
         PackageContext context = packagePreparationService.prepareContext(request);
-
+        if(request.getDeliveryType().equals(DeliveryType.DOOR_TO_DOOR.name()) ||
+                request.getDeliveryType().equals(DeliveryType.SENDER_TO_DOOR.name())){
+            pkg.setAssignedDriver(driverService.getClosestDriver(
+                    request.getOriginGovernorateId(),
+                    request.getOriginCityId(),
+                    request.getPickupLatitude(),
+                    request.getPickupLongitude()
+            ));
+        }
 
         packageRepository.save(packageFactory.updateFromRequest(request, sender, receiver, context, pkg));
 

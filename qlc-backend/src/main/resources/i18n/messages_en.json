@@ -219,5 +219,7 @@
   "RECEIVER_TO_DOOR": "Delivery from warehouse to receiver’s door",
 
   "LAND": "Land shipping",
-  "AIR": "Air shipping"
+  "AIR": "Air shipping",
+
+  "error.no_driver_available":"Error, No driver available"
 }
