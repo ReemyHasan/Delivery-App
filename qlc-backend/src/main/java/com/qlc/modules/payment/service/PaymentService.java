@@ -1,8 +1,13 @@
 package com.qlc.modules.payment.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.qlc.general.enums.DeliveryStatus;
 import com.qlc.general.enums.PaymentStatus;
+import com.qlc.general.exception.CustomException;
+import com.qlc.general.utils.ReferenceResolver;
 import com.qlc.infrastructure.service.RedisCacheService;
+import com.qlc.modules.packet.event.PaymentProcessedEvent;
+import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.payment.dto.request.PaymentRequest;
 import com.qlc.modules.payment.dto.response.PaymentMethodDTO;
 import com.qlc.modules.payment.dto.response.PaymentResult;
@@ -10,9 +15,12 @@ import com.qlc.modules.payment.mapper.PaymentMethodMapper;
 import com.qlc.modules.payment.model.PricingConfiguration;
 import com.qlc.modules.payment.repository.PaymentMethodRepository;
 import com.qlc.modules.payment.repository.PricingConfigurationRepository;
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
+import org.hibernate.Hibernate;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.util.List;
@@ -26,16 +34,22 @@ public class PaymentService {
     private final PaymentMethodRepository paymentMethodRepository;
     private final PricingConfigurationRepository pricingConfigurationRepository;
     private final PaymentStrategyFactory strategyFactory;
+    private final ReferenceResolver referenceResolver;
+    private final EntityManager entityManager;
+    private final ApplicationEventPublisher eventPublisher;
 
 
     private static final String ACTIVE_PAYMENT_METHODS = "payment_methods:active";
     private static final int SAVED_DATA_IN_MINUTES = 60;
 
-    public PaymentService(RedisCacheService redisCacheService, PaymentMethodRepository paymentMethodRepository, PricingConfigurationRepository pricingConfigurationRepository, PaymentStrategyFactory strategyFactory) {
+    public PaymentService(RedisCacheService redisCacheService, PaymentMethodRepository paymentMethodRepository, PricingConfigurationRepository pricingConfigurationRepository, PaymentStrategyFactory strategyFactory, ReferenceResolver referenceResolver, EntityManager entityManager, ApplicationEventPublisher eventPublisher) {
         this.redisCacheService = redisCacheService;
         this.paymentMethodRepository = paymentMethodRepository;
         this.pricingConfigurationRepository = pricingConfigurationRepository;
         this.strategyFactory = strategyFactory;
+        this.referenceResolver = referenceResolver;
+        this.entityManager = entityManager;
+        this.eventPublisher = eventPublisher;
     }
 
 
@@ -68,27 +82,42 @@ public class PaymentService {
                 .orElseThrow(() -> new IllegalStateException(getMessage("no_active_pricing_configuration_found")));
     }
 
-    public PaymentResult processPayment(PaymentRequest request) {
-        if (!strategyFactory.isPaymentMethodSupported(request.getPaymentMethod())) {
-            return new PaymentResult(
-                    false,
-                    request.getPackageId(),
-                    "payment_method_not_exist"
-                    );
+    @Transactional
+    public PaymentResult processPayment(Long packageId) {
+        PackageEntity pkg = referenceResolver.resolve(PackageEntity.class, packageId);
+        pkg = entityManager.find(PackageEntity.class, pkg.getId());
+
+        if(!pkg.getDeliveryStatus().equals(DeliveryStatus.VERIFIED_AND_APPROVED)){
+            if(pkg.getDeliveryStatus().equals(DeliveryStatus.PENDING)){
+                throw new CustomException(getMessage("package_not_approved_yet"));
+            }
+            if(pkg.getDeliveryStatus().equals(DeliveryStatus.REJECTED)){
+                throw new CustomException(getMessage("package_not_approved"));
+            }
+            else throw new CustomException(getMessage("package_payed"));
+        }
+        if(!pkg.getPaymentStatus().equals(PaymentStatus.UNPAID)) {
+            throw new CustomException(getMessage("package_payed"));
+        }
+        PaymentRequest paymentRequest = PaymentRequest.builder()
+                .packageId(packageId)
+                .paymentMethod(pkg.getPaymentMethod())
+                .build();
+
+        if (!strategyFactory.isPaymentMethodSupported(paymentRequest.getPaymentMethod())) {
+            throw new CustomException(getMessage("payment_method_not_exist"));
         }
 
         try {
-            PaymentStrategy strategy = strategyFactory.getStrategy(request.getPaymentMethod());
+            PaymentStrategy strategy = strategyFactory.getStrategy(paymentRequest.getPaymentMethod());
+            PaymentResult result = strategy.processPayment(paymentRequest);
 
-            return strategy.processPayment(request);
+            eventPublisher.publishEvent(new PaymentProcessedEvent(this, packageId, result));
+
+            return result;
 
         } catch (Exception e) {
-
-            return new PaymentResult(
-                    false,
-                    request.getPackageId(),
-                    "PAYMENT_FAILED"
-                    );
+            throw new CustomException(getMessage("PAYMENT_FAILED"));
         }
     }
 }
