@@ -1,5 +1,5 @@
 package com.qlc.general.enums;
 
 public enum TransactionStatus {
-    PENDING, COMPLETED, FAILED, REVERSED, EXPIRED
+    PENDING, AWAITING_APPROVE, COMPLETED, FAILED, REVERSED, EXPIRED
 }

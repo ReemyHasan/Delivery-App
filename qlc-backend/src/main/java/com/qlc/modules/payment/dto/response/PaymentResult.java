@@ -23,6 +23,7 @@ public class PaymentResult {
         return errorCode;
     }
 
+    public PaymentResult(){}
 
     public PaymentResult(boolean successful, Long packageId , String errorCode) {
         this.successful = successful;

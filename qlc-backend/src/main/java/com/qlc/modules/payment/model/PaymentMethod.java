@@ -1,5 +1,6 @@
 package com.qlc.modules.payment.model;
 
+import com.qlc.general.enums.PaymentType;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -21,6 +22,9 @@ public class PaymentMethod {
 
     private String logoPath;
 
+    @Enumerated(EnumType.STRING)
+    private PaymentType type;
+
     @CreationTimestamp
     @Column(updatable = false)
     protected LocalDateTime createdAt;
@@ -31,12 +35,13 @@ public class PaymentMethod {
     public PaymentMethod() {
     }
 
-    public PaymentMethod(Long id, String nameAr, String nameEn, boolean isActive, String logoPath, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public PaymentMethod(Long id, String nameAr, String nameEn, boolean isActive, String logoPath, PaymentType type, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.nameAr = nameAr;
         this.nameEn = nameEn;
         this.isActive = isActive;
         this.logoPath = logoPath;
+        this.type = type;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -76,7 +81,16 @@ public class PaymentMethod {
     public void setLogoPath(String logoPath) {
         this.logoPath = logoPath;
     }
+    
+    public PaymentType getType() {
+        return type;
+    }
 
+    public void setType(PaymentType type) {
+        this.type = type;
+    }
+
+    
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -98,6 +112,7 @@ public class PaymentMethod {
         this.nameEn = builder.nameEn;
         this.isActive = builder.isActive;
         this.logoPath = builder.logoPath;
+        this.type = builder.type;
     }
 
     public static class Builder{
@@ -105,6 +120,7 @@ public class PaymentMethod {
         private String nameEn;
         private boolean isActive = false;
         private String logoPath;
+        private PaymentType type;
 
         public Builder nameAr(String nameAr){
             this.nameAr = nameAr;
@@ -120,6 +136,10 @@ public class PaymentMethod {
         }
         public Builder logoPath(String logoPath){
             this.logoPath = logoPath;
+            return this;
+        }
+        public Builder type(PaymentType type){
+            this.type = type;
             return this;
         }
 

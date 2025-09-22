@@ -21,6 +21,6 @@ public class WalletPaymentStrategy implements PaymentStrategy {
 
     @Override
     public PaymentMethod getPaymentMethod() {
-        return paymentMethodRepository.findByNameEn("Wallet");
+        return paymentMethodRepository.findByNameEn("Wallet").orElse(null);
     }
 }

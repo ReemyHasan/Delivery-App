@@ -18,7 +18,5 @@ public class PaymentEventHandler {
     @EventListener
     public void handlePaymentProcessed(PaymentProcessedEvent event) {
         packageService.markPackageAsPaid(event.getPackageId());
-        // To be added
-//        transactionService.save()
     }
 }

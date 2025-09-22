@@ -21,6 +21,6 @@ public class MTNCashPaymentStrategy implements PaymentStrategy {
 
     @Override
     public PaymentMethod getPaymentMethod() {
-        return paymentMethodRepository.findByNameEn("MTN Cash");
+        return paymentMethodRepository.findByNameEn("MTN Cash").orElse(null);
     }
 }

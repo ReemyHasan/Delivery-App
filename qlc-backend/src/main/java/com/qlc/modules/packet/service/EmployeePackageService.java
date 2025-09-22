@@ -19,9 +19,11 @@ import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.PackageHistory;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
+import com.qlc.modules.payment.event.InitTransactionEvent;
 import com.qlc.modules.warehouse.model.Warehouse;
 import com.qlc.modules.warehouse.repository.WarehouseRepository;
 import org.apache.coyote.BadRequestException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -45,8 +47,9 @@ public class EmployeePackageService {
     private final PackageFactory packageFactory;
     private final PackageMapper packageMapper;
     private final WarehouseRepository warehouseRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public EmployeePackageService(PackageRepository packageRepository, CustomPackageRepository customPackageRepository, PackageHistoryService historyService, EmployeeDetailsService employeeDetailsService, PackagePreparationService packagePreparationService, PackageFactory packageFactory, PackageMapper packageMapper, WarehouseRepository warehouseRepository) {
+    public EmployeePackageService(PackageRepository packageRepository, CustomPackageRepository customPackageRepository, PackageHistoryService historyService, EmployeeDetailsService employeeDetailsService, PackagePreparationService packagePreparationService, PackageFactory packageFactory, PackageMapper packageMapper, WarehouseRepository warehouseRepository, ApplicationEventPublisher eventPublisher) {
         this.packageRepository = packageRepository;
         this.customPackageRepository = customPackageRepository;
         this.historyService = historyService;
@@ -55,6 +58,7 @@ public class EmployeePackageService {
         this.packageFactory = packageFactory;
         this.packageMapper = packageMapper;
         this.warehouseRepository = warehouseRepository;
+        this.eventPublisher = eventPublisher;
     }
 
 
@@ -243,7 +247,7 @@ public class EmployeePackageService {
                             "nextWarehouseCity",warehouse.getCity().getNameEn()
                     ), true,pkg.getSender().getFcmToken());
 
-
+            eventPublisher.publishEvent(new InitTransactionEvent(this,  pkg));
         }
 
     }

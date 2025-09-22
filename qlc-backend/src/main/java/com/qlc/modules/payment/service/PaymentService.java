@@ -6,6 +6,8 @@ import com.qlc.general.enums.PaymentStatus;
 import com.qlc.general.exception.CustomException;
 import com.qlc.general.utils.ReferenceResolver;
 import com.qlc.infrastructure.service.RedisCacheService;
+import com.qlc.modules.client.model.Client;
+import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.packet.event.PaymentProcessedEvent;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.payment.dto.request.PaymentRequest;
@@ -15,6 +17,7 @@ import com.qlc.modules.payment.mapper.PaymentMethodMapper;
 import com.qlc.modules.payment.model.PricingConfiguration;
 import com.qlc.modules.payment.repository.PaymentMethodRepository;
 import com.qlc.modules.payment.repository.PricingConfigurationRepository;
+import com.qlc.modules.payment.repository.TransactionRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.Hibernate;
@@ -37,12 +40,13 @@ public class PaymentService {
     private final ReferenceResolver referenceResolver;
     private final EntityManager entityManager;
     private final ApplicationEventPublisher eventPublisher;
+    private final TransactionService transactionService;
 
 
     private static final String ACTIVE_PAYMENT_METHODS = "payment_methods:active";
     private static final int SAVED_DATA_IN_MINUTES = 60;
 
-    public PaymentService(RedisCacheService redisCacheService, PaymentMethodRepository paymentMethodRepository, PricingConfigurationRepository pricingConfigurationRepository, PaymentStrategyFactory strategyFactory, ReferenceResolver referenceResolver, EntityManager entityManager, ApplicationEventPublisher eventPublisher) {
+    public PaymentService(RedisCacheService redisCacheService, PaymentMethodRepository paymentMethodRepository, PricingConfigurationRepository pricingConfigurationRepository, PaymentStrategyFactory strategyFactory, ReferenceResolver referenceResolver, EntityManager entityManager, ApplicationEventPublisher eventPublisher, TransactionService transactionService) {
         this.redisCacheService = redisCacheService;
         this.paymentMethodRepository = paymentMethodRepository;
         this.pricingConfigurationRepository = pricingConfigurationRepository;
@@ -50,6 +54,7 @@ public class PaymentService {
         this.referenceResolver = referenceResolver;
         this.entityManager = entityManager;
         this.eventPublisher = eventPublisher;
+        this.transactionService = transactionService;
     }
 
 
@@ -83,7 +88,7 @@ public class PaymentService {
     }
 
     @Transactional
-    public PaymentResult processPayment(Long packageId) {
+    public PaymentResult processPayment(Long packageId, Client client) {
         PackageEntity pkg = referenceResolver.resolve(PackageEntity.class, packageId);
         pkg = entityManager.find(PackageEntity.class, pkg.getId());
 
@@ -113,11 +118,16 @@ public class PaymentService {
             PaymentResult result = strategy.processPayment(paymentRequest);
 
             eventPublisher.publishEvent(new PaymentProcessedEvent(this, packageId, result));
-
+            transactionService.confirmTransaction(packageId);
             return result;
 
         } catch (Exception e) {
+            System.out.println(e.getMessage());
             throw new CustomException(getMessage("PAYMENT_FAILED"));
         }
+    }
+
+    public void approveCashPayment(Long packageId, Employee employee) {
+        transactionService.confirmCashTransaction(packageId, employee);
     }
 }

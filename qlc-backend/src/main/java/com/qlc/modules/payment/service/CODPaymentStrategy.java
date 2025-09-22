@@ -29,6 +29,6 @@ public class CODPaymentStrategy implements PaymentStrategy {
 
     @Override
     public PaymentMethod getPaymentMethod() {
-        return paymentMethodRepository.findByNameEn("Cash on Delivery");
+        return paymentMethodRepository.findByNameEn("Cash on Delivery").orElse(null);
     }
 }

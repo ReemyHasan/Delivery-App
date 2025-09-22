@@ -21,6 +21,6 @@ public class SyriatelCashPaymentStrategy implements PaymentStrategy {
 
     @Override
     public PaymentMethod getPaymentMethod() {
-        return paymentMethodRepository.findByNameEn("Syriatel Cash");
+        return paymentMethodRepository.findByNameEn("Syriatel Cash").orElse(null);
     }
 }

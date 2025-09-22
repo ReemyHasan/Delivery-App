@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -19,6 +20,8 @@ public class PaymentStrategyFactory {
 
     public PaymentStrategyFactory(List<PaymentStrategy> paymentStrategies) {
         this.strategies = paymentStrategies.stream()
+                .filter(Objects::nonNull) // skip null strategies
+                .filter(ps -> ps.getPaymentMethod() != null)
                 .collect(Collectors.toMap(
                         PaymentStrategy::getPaymentMethod,
                         Function.identity()

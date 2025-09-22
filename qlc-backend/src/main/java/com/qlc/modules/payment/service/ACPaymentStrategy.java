@@ -21,6 +21,6 @@ public class ACPaymentStrategy implements PaymentStrategy {
 
     @Override
     public PaymentMethod getPaymentMethod() {
-        return paymentMethodRepository.findByNameEn("Advance Cash");
+        return paymentMethodRepository.findByNameEn("Advance Cash").orElse(null);
     }
 }
