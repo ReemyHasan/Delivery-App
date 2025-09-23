@@ -1,11 +1,10 @@
 package com.qlc.modules.packet.event;
 
-import com.qlc.general.enums.NotificationFlag;
-import com.qlc.general.enums.NotificationType;
-import com.qlc.general.enums.PackageEvent;
+import com.qlc.general.enums.*;
 import com.qlc.infrastructure.service.FirebaseNotificationService;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.PackageHistory;
+import com.qlc.modules.shared.service.NotificationService;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
@@ -18,9 +17,12 @@ import static com.qlc.general.utils.PublicFunctions.getMessage;
 public class PackageEventNotificationListener {
 
     private final FirebaseNotificationService notificationService;
+    private final NotificationService localNotificationService;
 
-    public PackageEventNotificationListener(FirebaseNotificationService notificationService) {
+    public PackageEventNotificationListener(FirebaseNotificationService notificationService, NotificationService localNotificationService) {
         this.notificationService = notificationService;
+        this.localNotificationService = localNotificationService;
+
     }
 
     @Async  // ensures async execution
@@ -45,5 +47,8 @@ public class PackageEventNotificationListener {
                 .orElse(getMessage("package_status_updated"));
 
         notificationService.sendNotification(payload, eventType.name(), message, event.getFcmToken());
+
+        localNotificationService.createNotification(pkg.getSender().getId(), ActorType.CLIENT,  eventType.name(), history.getDescription(),NotificationType.PACKAGE_HISTORY);
+
     }
 }

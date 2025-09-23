@@ -21,6 +21,11 @@ public class ReferenceResolver {
         return entityManager.getReference(clazz, id);
     }
 
+    public <T> T find(Class<T> clazz, Long id) {
+        if (id == null) throw new IllegalArgumentException("Id cannot be null for " + clazz.getSimpleName());
+        return entityManager.find(clazz, id); // loads it immediately
+    }
+
     public <T> Set<T> resolveSet(Class<T> clazz, Collection<Long> ids) {
         return ids.stream()
                 .map(id -> resolve(clazz, id))

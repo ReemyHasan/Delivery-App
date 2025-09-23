@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
@@ -29,18 +30,28 @@ public class SearchClosestService {
         Warehouse warehouse;
 
         if (assignedWarehouseId != null) {
-            warehouse = referenceResolver.resolve(Warehouse.class, assignedWarehouseId);
-            if (warehouse.getDrivers().isEmpty()) {
+            warehouse = referenceResolver.find(Warehouse.class, assignedWarehouseId);
+            if (warehouse.getEmployees().isEmpty()) {
                 throw new CustomException(getMessage("error.no_driver_available"));
             }
         } else {
             Long warehouseId = findClosestPacketShopId(governorateId, cityId, latitude, longitude, true);
-            warehouse = referenceResolver.resolve(Warehouse.class, warehouseId);
+            warehouse = referenceResolver.find(Warehouse.class, warehouseId);
         }
 
-        return warehouse.getDrivers().stream()
+
+        Optional<Employee> driver = warehouse.getEmployees().stream()
+                .filter(e -> e.getRole().getName().equals("Driver")) // adapt if role enum/class differs
+                .findFirst();
+
+        if (driver.isPresent()) {
+            return driver.get();
+        }
+
+        return warehouse.getEmployees().stream()
                 .findFirst()
                 .orElseThrow(() -> new CustomException(getMessage("error.no_driver_available")));
+
     }
 
     public Long findClosestPacketShopId(Long governorateId, Long cityId, Double latitude, Double longitude, boolean requireDriver) {

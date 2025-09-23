@@ -114,4 +114,13 @@ public class WarehouseService {
         ));
     }
 
+    public Warehouse findById(Long warehouseId) {
+        Optional<Warehouse> warehouseOpt = warehouseRepository.findById(warehouseId);
+
+        return warehouseOpt.orElseThrow(() -> new EntityNotFoundException(
+                getMessage("warehouse_not_exist")
+        ));
+    }
+
+
 }
