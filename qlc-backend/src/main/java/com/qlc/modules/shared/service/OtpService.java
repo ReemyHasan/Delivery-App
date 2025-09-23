@@ -145,13 +145,14 @@ public class OtpService {
 
         if (!otp.getCode().equals(code)) {
             failOtpAttempt(fingerprint  , "invalid_otp" );
-            return;
+            throw new CustomException(getMessage("invalid_otp"));
         }
 
         if (otp.getExpiresAt().isBefore(LocalDateTime.now())) {
             failOtpAttempt(fingerprint , "otp_expired");
-            return;
+            throw new CustomException(getMessage("otp_expired"));
         }
+
 
 
         otp.setUsed(true);

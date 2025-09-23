@@ -70,6 +70,7 @@ public class PackageMapper {
                 .createdAt(entity.getCreatedAt())
                 .deliveredAt(entity.getDeliveredAt())
                 .progressPercentage(progress)
+                .paymentResponsibility(entity.getPaymentResponsibility().name())
 //                .strategyId(entity.getFeeCalcStrategyUsedId())
                 .build();
     }

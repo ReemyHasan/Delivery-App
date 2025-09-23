@@ -1,18 +1,16 @@
 package com.qlc.modules.payment.service.PaymentStrategy;
 
-import com.qlc.general.enums.TransactionStatus;
 import com.qlc.modules.payment.dto.response.PaymentResult;
-import com.qlc.modules.payment.model.Transaction;
 
-public class AdvanceCashPaymentStrategy implements PaymentStrategy {
+public class CashInOfficePaymentStrategy implements PaymentStrategy {
 
-    public AdvanceCashPaymentStrategy() {
+    public CashInOfficePaymentStrategy() {
 
     }
 
     @Override
     public boolean supports(String methodName) {
-        return "Advance Cash".equalsIgnoreCase(methodName);
+        return "Cash in Office".equalsIgnoreCase(methodName);
     }
 
     @Override

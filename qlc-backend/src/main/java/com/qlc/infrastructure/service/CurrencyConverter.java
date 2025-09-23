@@ -11,19 +11,14 @@ import java.util.Map;
 public class CurrencyConverter {
 
     private final RestTemplate restTemplate = new RestTemplate();
+    private final double rateOneDollarForSYP = 11170;
 
-    public BigDecimal convertSypToUsd(BigDecimal amountInSyp) {
-        String url = "https://api.frankfurter.app/latest?amount=" + amountInSyp + "&from=SYP&to=USD";
-        try {
-            Map<String, Object> response = restTemplate.getForObject(url, Map.class);
-            if (response != null && response.containsKey("rates")) {
-                Map<String, Object> rates = (Map<String, Object>) response.get("rates");
-                Double usdRate = (Double) rates.get("USD");
-                return BigDecimal.valueOf(usdRate);
-            }
-        } catch (Exception e) {
-            throw new CustomException("Currency conversion failed: " + e.getMessage());
-        }
-        throw new CustomException("No conversion rate available for SYP to USD");
+    public double convertSypToUsd(double amountInSyp) {
+        return (amountInSyp / rateOneDollarForSYP);
+    }
+
+    public double convertUsdToSyp(double amountInUsd) {
+        return (amountInUsd * rateOneDollarForSYP);
+
     }
 }

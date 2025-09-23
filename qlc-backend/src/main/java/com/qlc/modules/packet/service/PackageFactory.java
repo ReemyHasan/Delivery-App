@@ -88,6 +88,7 @@ public class PackageFactory {
                 .senderVerified(false)
                 .senderAddress(request.getSenderAddress())
                 .receiverAddress(request.getReceiverAddress())
+                .paymentResponsibility(PaymentResponsibility.valueOf(request.getPaymentResponsibility()))
                 .build();
     }
 
@@ -139,6 +140,7 @@ public class PackageFactory {
         pkg.setSenderAddress(request.getSenderAddress());
         pkg.setReceiverAddress(request.getReceiverAddress());
 
+        pkg.setPaymentResponsibility(PaymentResponsibility.valueOf(request.getPaymentResponsibility()));
 
 
         if (request.getAssignedDriverId() != null) {

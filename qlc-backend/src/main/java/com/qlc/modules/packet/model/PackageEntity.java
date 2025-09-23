@@ -54,6 +54,10 @@ public class PackageEntity {
     private PaymentMethod paymentMethod;
 
     @Enumerated(EnumType.STRING)
+    private PaymentResponsibility paymentResponsibility;
+
+
+    @Enumerated(EnumType.STRING)
     private PackageShape packageShape = PackageShape.BOX;
 
     private double height;
@@ -165,7 +169,7 @@ public class PackageEntity {
     public PackageEntity() {
     }
 
-    public PackageEntity(Long id, String name, String trackingNumber, String barcodeImagePath, DeliveryStatus deliveryStatus, PaymentStatus paymentStatus, LocationStatus locationStatus, DeliveryType deliveryType, TransportMode transportMode, boolean isUrgent, PaymentMethod paymentMethod, PackageShape packageShape, double height, double width, double length, double radius, double weight, double size, double actualFee, double baseFee, double billableFee, double extraDistanceFee, double discount, double estimatedFee, double extraDistance, Long feeCalcStrategyUsedId, Client sender, String senderMobile, String senderFullName, String senderNationalId, Boolean senderVerified, String senderAddress, String receiverAddress, Long receiverId, String receiverMobile, String receiverFullName, String receiverNationalId, Governorate originGovernorate, City originCity, Warehouse originWarehouse, Governorate destinationGovernorate, City destinationCity, Warehouse destinationWarehouse, Warehouse currentLocation, Employee assignedDriver, Employee approvedBy, Long packageGroupId, double lastDestinationLatitude, double lastDestinationLongitude, double pickupLatitude, double pickupLongitude, String rejectionReason, LocalDateTime deliveredAt, LocalDateTime deletedAt, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public PackageEntity(Long id, String name, String trackingNumber, String barcodeImagePath, DeliveryStatus deliveryStatus, PaymentStatus paymentStatus, LocationStatus locationStatus, DeliveryType deliveryType, TransportMode transportMode, boolean isUrgent, PaymentMethod paymentMethod, PackageShape packageShape, double height, double width, double length, double radius, double weight, double size, double actualFee, double baseFee, double billableFee, double extraDistanceFee, double discount, double estimatedFee, double extraDistance, Long feeCalcStrategyUsedId, Client sender, String senderMobile, String senderFullName, String senderNationalId, Boolean senderVerified, String senderAddress, String receiverAddress, Long receiverId, String receiverMobile, String receiverFullName, String receiverNationalId, Governorate originGovernorate, City originCity, Warehouse originWarehouse, Governorate destinationGovernorate, City destinationCity, Warehouse destinationWarehouse, Warehouse currentLocation, Employee assignedDriver, Employee approvedBy, Long packageGroupId, double lastDestinationLatitude, double lastDestinationLongitude, double pickupLatitude, double pickupLongitude, String rejectionReason, LocalDateTime deliveredAt, LocalDateTime deletedAt, LocalDateTime createdAt, LocalDateTime updatedAt, PaymentResponsibility paymentResponsibility) {
         this.id = id;
         this.name = name;
         this.trackingNumber = trackingNumber;
@@ -222,6 +226,9 @@ public class PackageEntity {
         this.deletedAt = deletedAt;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+
+        this.paymentResponsibility = paymentResponsibility;
+
     }
     public PackageEntity(Builder builder) {
         this.name = builder.name;
@@ -276,6 +283,8 @@ public class PackageEntity {
         this.pickupLongitude = builder.pickupLongitude;
         this.rejectionReason = builder.rejectionReason;
         this.deliveredAt = builder.deliveredAt;
+        this.paymentResponsibility = builder.paymentResponsibility;
+
     }
 
     public Long getId() {
@@ -733,6 +742,8 @@ public class PackageEntity {
         private TransportMode transportMode;
         private boolean isUrgent = false;
         private PaymentMethod paymentMethod;
+        private PaymentResponsibility paymentResponsibility;
+
         private PackageShape packageShape = PackageShape.BOX;
         private double height;
         private double width;
@@ -814,6 +825,11 @@ public class PackageEntity {
         }
         public Builder paymentMethod(PaymentMethod paymentMethod){
             this.paymentMethod = paymentMethod;
+            return this;
+        }
+
+        public Builder paymentResponsibility(PaymentResponsibility paymentResponsibility){
+            this.paymentResponsibility = paymentResponsibility;
             return this;
         }
         public Builder packageShape(PackageShape packageShape){
@@ -991,5 +1007,13 @@ public class PackageEntity {
     }
     public static Builder builder(){
             return new Builder();
+    }
+
+    public PaymentResponsibility getPaymentResponsibility() {
+        return paymentResponsibility;
+    }
+
+    public void setPaymentResponsibility(PaymentResponsibility paymentResponsibility) {
+        this.paymentResponsibility = paymentResponsibility;
     }
 }

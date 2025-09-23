@@ -2,6 +2,9 @@ package com.qlc.modules.packet.dto.request;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.qlc.general.enums.PaymentResponsibility;
+import com.qlc.general.enums.TransportMode;
+import com.qlc.general.utils.validation.EnumValue;
 import com.qlc.modules.packet.dto.request.PackageValidationRules.CoordinatesRequired;
 import com.qlc.modules.packet.dto.request.PackageValidationRules.ValidPackageDetails;
 import com.qlc.modules.packet.dto.request.PackageValidationRules.ValidPackageDimensions;
@@ -49,6 +52,10 @@ public class CreatePackageRequest extends BasePackageRequest {
 
     private String receiverAddress;
 
+    @NotNull(message = "{field.not_blank}")
+    @EnumValue(enumClass = PaymentResponsibility.class)
+    @NotBlank(message = "{field.not_blank}")
+    private String paymentResponsibility;
 
     @JsonIgnore // <-- ensures any value from frontend is ignored
     private Long assignedDriverId;
@@ -60,7 +67,7 @@ public class CreatePackageRequest extends BasePackageRequest {
 //        super(transportMode, deliveryType, packageShape, height, width, length, radius, weight, originGovernorateId, originCityId, destinationGovernorateId, destinationCityId, lastDestinationLatitude, lastDestinationLongitude, pickupLatitude, pickupLongitude,originWarehouseId, destinationWarehouseId);
 //    }
 
-    public CreatePackageRequest(String transportMode, String deliveryType, String packageShape, Float height, Float width, Float length, Float radius, Float weight, Long originGovernorateId, Long originCityId, Long destinationGovernorateId, Long destinationCityId, Double lastDestinationLatitude, Double lastDestinationLongitude, Double pickupLatitude, Double pickupLongitude, String name, String senderMobile, String receiverMobile, Long paymentMethodId, Long originWarehouseId, Long destinationWarehouseId, String receiverFullName, String senderAddress, String receiverAddress) {
+    public CreatePackageRequest(String transportMode, String deliveryType, String packageShape, Float height, Float width, Float length, Float radius, Float weight, Long originGovernorateId, Long originCityId, Long destinationGovernorateId, Long destinationCityId, Double lastDestinationLatitude, Double lastDestinationLongitude, Double pickupLatitude, Double pickupLongitude, String name, String senderMobile, String receiverMobile, Long paymentMethodId, Long originWarehouseId, Long destinationWarehouseId, String receiverFullName, String senderAddress, String receiverAddress, String paymentResponsibility) {
         super(transportMode, deliveryType, packageShape, height, width, length, radius, weight, originGovernorateId, originCityId, destinationGovernorateId, destinationCityId, lastDestinationLatitude, lastDestinationLongitude, pickupLatitude, pickupLongitude, originWarehouseId, destinationWarehouseId);
         this.name = name;
         this.senderMobile = senderMobile;
@@ -69,6 +76,8 @@ public class CreatePackageRequest extends BasePackageRequest {
         this.receiverFullName = receiverFullName;
         this.senderAddress = senderAddress;
         this.receiverAddress = receiverAddress;
+        this.paymentResponsibility = paymentResponsibility;
+
     }
 
     public String getName() {
@@ -134,6 +143,14 @@ public class CreatePackageRequest extends BasePackageRequest {
 
     public void setAssignedDriverId(Long assignedDriverId) {
         this.assignedDriverId = assignedDriverId;
+    }
+
+    public String getPaymentResponsibility() {
+        return paymentResponsibility;
+    }
+
+    public void setPaymentResponsibility(String paymentResponsibility) {
+        this.paymentResponsibility = paymentResponsibility;
     }
 
 }

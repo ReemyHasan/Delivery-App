@@ -74,10 +74,14 @@ public class PackageDTO {
 //    private Long strategyId;
 
 
+
+    private String paymentResponsibility;
+
+
     public PackageDTO() {
     }
 
-    public PackageDTO(Long id, String name, String deliveryStatus, String paymentStatus, String locationStatus, String transportMode, String trackingNumber, String barcodeImagePath, String deliveryType, String packageShape, double height, double width, double length, double radius, double weight, double size, double extraDistance, GovernorateDTO originGovernorate, CityDTO originCity, GovernorateDTO destinationGovernorate, CityDTO destinationCity, String senderAddress, String receiverAddress, String senderMobile, String senderFullName, String senderNationalId, String receiverMobile, String receiverFullName, double lastDestinationLatitude, double lastDestinationLongitude, double pickupLatitude, double pickupLongitude, PaymentMethodDTO paymentMethod, double baseFee, double billableFee, double extraDistanceFee, double discount, double estimatedFee, double actualFee, Boolean senderVerified, LocalDateTime createdAt, LocalDateTime deliveredAt, Integer progressPercentage) {
+    public PackageDTO(Long id, String name, String deliveryStatus, String paymentStatus, String locationStatus, String transportMode, String trackingNumber, String barcodeImagePath, String deliveryType, String packageShape, double height, double width, double length, double radius, double weight, double size, double extraDistance, GovernorateDTO originGovernorate, CityDTO originCity, GovernorateDTO destinationGovernorate, CityDTO destinationCity, String senderAddress, String receiverAddress, String senderMobile, String senderFullName, String senderNationalId, String receiverMobile, String receiverFullName, double lastDestinationLatitude, double lastDestinationLongitude, double pickupLatitude, double pickupLongitude, PaymentMethodDTO paymentMethod, double baseFee, double billableFee, double extraDistanceFee, double discount, double estimatedFee, double actualFee, Boolean senderVerified, LocalDateTime createdAt, LocalDateTime deliveredAt, Integer progressPercentage, String paymentResponsibility) {
         this.id = id;
         this.name = name;
         this.deliveryStatus = deliveryStatus;
@@ -121,6 +125,9 @@ public class PackageDTO {
         this.createdAt = createdAt;
         this.deliveredAt = deliveredAt;
         this.progressPercentage = progressPercentage;
+
+        this.paymentResponsibility = paymentResponsibility;
+
     }
 
     public PackageDTO(Builder builder) {
@@ -167,6 +174,8 @@ public class PackageDTO {
         this.createdAt = builder.createdAt;
         this.deliveredAt = builder.deliveredAt;
         this.progressPercentage = builder.progressPercentage;
+        this.paymentResponsibility = builder.paymentResponsibility;
+
     }
 
     public Long getId() {
@@ -513,6 +522,14 @@ public class PackageDTO {
         this.progressPercentage = progressPercentage;
     }
 
+    public String getPaymentResponsibility() {
+        return paymentResponsibility;
+    }
+
+    public void setPaymentResponsibility(String paymentResponsibility) {
+        this.paymentResponsibility = paymentResponsibility;
+    }
+
     public static class Builder {
         private Long id;
         private String name;
@@ -557,6 +574,7 @@ public class PackageDTO {
         private LocalDateTime createdAt;
         private LocalDateTime deliveredAt;
         private Integer progressPercentage;
+        private String paymentResponsibility;
 
         public Builder id(Long id){
             this.id = id;
@@ -564,6 +582,10 @@ public class PackageDTO {
         }
         public Builder name(String name){
             this.name = name;
+            return this;
+        }
+        public Builder paymentResponsibility(String paymentResponsibility){
+            this.paymentResponsibility = paymentResponsibility;
             return this;
         }
         public Builder deliveryStatus(String deliveryStatus){

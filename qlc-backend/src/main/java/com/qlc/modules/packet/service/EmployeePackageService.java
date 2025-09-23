@@ -19,8 +19,10 @@ import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.PackageHistory;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
+import com.qlc.modules.payment.model.PaymentMethod;
 import com.qlc.modules.warehouse.model.Warehouse;
 import com.qlc.modules.warehouse.repository.WarehouseRepository;
+import jakarta.persistence.EntityNotFoundException;
 import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -354,6 +356,22 @@ public class EmployeePackageService {
             }
         } catch (JsonProcessingException e) {
             throw new CustomException(getMessage("invalid_metadata_format"));
+        }
+    }
+
+
+    public void validateCodPaymentType(Long packageId) {
+        PackageEntity pkg = packageRepository.findById(packageId)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
+
+        PaymentMethod paymentMethod = pkg.getPaymentMethod();
+
+        if (paymentMethod == null) {
+            throw new CustomException(getMessage("payment_method_not_set"));
+        }
+
+        if (!"Cash on Delivery".equalsIgnoreCase(paymentMethod.getNameEn())) {
+            throw new CustomException(getMessage("cannot_proceed_with_this_step_payment_required"));
         }
     }
 }
