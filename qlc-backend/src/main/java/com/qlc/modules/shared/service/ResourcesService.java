@@ -6,10 +6,10 @@ import com.qlc.infrastructure.service.RedisCacheService;
 import com.qlc.modules.shared.dto.response.CityDTO;
 import com.qlc.modules.shared.dto.response.GovernorateDTO;
 import com.qlc.modules.shared.dto.response.OnboardingDTO;
+import com.qlc.modules.shared.dto.response.StaticPageDTO;
 import com.qlc.modules.shared.model.City;
-import com.qlc.modules.shared.repository.CityRepository;
-import com.qlc.modules.shared.repository.GovernorateRepository;
-import com.qlc.modules.shared.repository.OnboardingRepository;
+import com.qlc.modules.shared.model.StaticPage;
+import com.qlc.modules.shared.repository.*;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -25,7 +25,8 @@ public class ResourcesService {
     private final GovernorateRepository governorateRepository;
     private final CityRepository cityRepository;
     private final OnboardingRepository onboardingRepository;
-
+    private final StaticPageRepository staticPageRepository;
+    private final StaticPageTranslationRepository translationRepository;
     private final RedisCacheService redisCacheService;
 
 
@@ -34,10 +35,12 @@ public class ResourcesService {
     private static final String ONBOARDING_LIST_KEY_PREFIX = "onboardings:locale:";
     private static final int SAVED_DATA_IN_MINUTES = 60;
 
-    public ResourcesService(GovernorateRepository governorateRepository, CityRepository cityRepository, OnboardingRepository onboardingRepository, RedisCacheService redisCacheService) {
+    public ResourcesService(GovernorateRepository governorateRepository, CityRepository cityRepository, OnboardingRepository onboardingRepository, StaticPageRepository staticPageRepository, StaticPageTranslationRepository translationRepository, RedisCacheService redisCacheService) {
         this.governorateRepository = governorateRepository;
         this.cityRepository = cityRepository;
         this.onboardingRepository = onboardingRepository;
+        this.staticPageRepository = staticPageRepository;
+        this.translationRepository = translationRepository;
         this.redisCacheService = redisCacheService;
     }
 
@@ -122,4 +125,29 @@ public class ResourcesService {
         return result;
     }
 
+    public StaticPageDTO getPrivacyPolicy(String locale) {
+        return getPage("privacy", locale);
+    }
+
+    public StaticPageDTO getTermsAndConditions(String locale) {
+        return getPage("terms", locale);
+    }
+
+
+    public StaticPageDTO getPage(String key, String locale) {
+        return translationRepository.findByStaticPage_KeyAndLocale(key, locale.toLowerCase())
+                .map(t -> new StaticPageDTO(
+                        t.getTitle() != null ? t.getTitle() : t.getStaticPage().getTitle(),
+                        t.getSubtitle() != null ? t.getSubtitle() : t.getStaticPage().getSubtitle(),
+                        t.getContent() != null ? t.getContent() : t.getStaticPage().getContent()
+                ))
+                .orElseGet(() -> staticPageRepository.findByKey(key)
+                        .map(p -> new StaticPageDTO(
+                                p.getTitle(),
+                                p.getSubtitle(),
+                                p.getContent()
+                        ))
+                        .orElseThrow(() -> new RuntimeException("Page not found: " + key))
+                );
+    }
 }
