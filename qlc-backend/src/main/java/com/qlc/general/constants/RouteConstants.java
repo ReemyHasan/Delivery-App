@@ -93,6 +93,7 @@ public class RouteConstants {
         public static final String RECEIVED_PACKAGES = ROOT + "/received-packages";
         public static final String ALL_PACKAGES = ROOT + "/all";
 
+        public static final String PAY = ROOT + "/{packageId}/pay";
 
     }
 
@@ -118,6 +119,7 @@ public class RouteConstants {
         public static final String GET_HANDLED_PACKAGES = ROOT + "/handled";
         public static final String GET_UNHANDLED_PACKAGES = ROOT + "/unhandled";
 
+        public static final String EMPLOYEE_APPROVE_CASH_PAYMENT = ROOT + "/{packageId}/approve-cash-payment";
 
     }
 }

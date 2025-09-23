@@ -11,26 +11,6 @@ import jakarta.validation.constraints.NotNull;
 public class CheckPackageBillRequest extends BasePackageRequest {
 
 
-    @NotNull(message = "{origin_packet_shop_must_provided}")
-    private Long originWarehouseId;
 
-    @NotNull(message = "{destination_packet_shop_must_provided}")
-    private Long destinationWarehouseId;
-
-    public Long getOriginWarehouseId() {
-        return originWarehouseId;
-    }
-
-    public void setOriginWarehouseId(Long originWarehouseId) {
-        this.originWarehouseId = originWarehouseId;
-    }
-
-    public Long getDestinationWarehouseId() {
-        return destinationWarehouseId;
-    }
-
-    public void setDestinationWarehouseId(Long destinationWarehouseId) {
-        this.destinationWarehouseId = destinationWarehouseId;
-    }
 }
 

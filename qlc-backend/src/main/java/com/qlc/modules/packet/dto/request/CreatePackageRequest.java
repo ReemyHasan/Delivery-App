@@ -1,6 +1,7 @@
 package com.qlc.modules.packet.dto.request;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.qlc.modules.packet.dto.request.PackageValidationRules.CoordinatesRequired;
 import com.qlc.modules.packet.dto.request.PackageValidationRules.ValidPackageDetails;
 import com.qlc.modules.packet.dto.request.PackageValidationRules.ValidPackageDimensions;
@@ -39,12 +40,6 @@ public class CreatePackageRequest extends BasePackageRequest {
     @NotNull(message = "{field.not_blank}")
     private Long paymentMethodId;
 
-    @NotNull(message = "{origin_packet_shop_must_provided}")
-    private Long originWarehouseId;
-
-    @NotNull(message = "{destination_packet_shop_must_provided}")
-    private Long destinationWarehouseId;
-
 
     @NotNull(message = "{field.not_blank}")
     @NotBlank(message = "{field.not_blank}")
@@ -54,21 +49,23 @@ public class CreatePackageRequest extends BasePackageRequest {
 
     private String receiverAddress;
 
+
+    @JsonIgnore // <-- ensures any value from frontend is ignored
+    private Long assignedDriverId;
+
     public CreatePackageRequest(){
         super();
     }
-    public CreatePackageRequest(String transportMode, String deliveryType, String packageShape, Float height, Float width, Float length, Float radius, Float weight, Long originGovernorateId, Long originCityId, Long destinationGovernorateId, Long destinationCityId, Double lastDestinationLatitude, Double lastDestinationLongitude, Double pickupLatitude, Double pickupLongitude) {
-        super(transportMode, deliveryType, packageShape, height, width, length, radius, weight, originGovernorateId, originCityId, destinationGovernorateId, destinationCityId, lastDestinationLatitude, lastDestinationLongitude, pickupLatitude, pickupLongitude);
-    }
+//    public CreatePackageRequest(String transportMode, String deliveryType, String packageShape, Float height, Float width, Float length, Float radius, Float weight, Long originGovernorateId, Long originCityId, Long destinationGovernorateId, Long destinationCityId, Double lastDestinationLatitude, Double lastDestinationLongitude, Double pickupLatitude, Double pickupLongitude) {
+//        super(transportMode, deliveryType, packageShape, height, width, length, radius, weight, originGovernorateId, originCityId, destinationGovernorateId, destinationCityId, lastDestinationLatitude, lastDestinationLongitude, pickupLatitude, pickupLongitude,originWarehouseId, destinationWarehouseId);
+//    }
 
     public CreatePackageRequest(String transportMode, String deliveryType, String packageShape, Float height, Float width, Float length, Float radius, Float weight, Long originGovernorateId, Long originCityId, Long destinationGovernorateId, Long destinationCityId, Double lastDestinationLatitude, Double lastDestinationLongitude, Double pickupLatitude, Double pickupLongitude, String name, String senderMobile, String receiverMobile, Long paymentMethodId, Long originWarehouseId, Long destinationWarehouseId, String receiverFullName, String senderAddress, String receiverAddress) {
-        super(transportMode, deliveryType, packageShape, height, width, length, radius, weight, originGovernorateId, originCityId, destinationGovernorateId, destinationCityId, lastDestinationLatitude, lastDestinationLongitude, pickupLatitude, pickupLongitude);
+        super(transportMode, deliveryType, packageShape, height, width, length, radius, weight, originGovernorateId, originCityId, destinationGovernorateId, destinationCityId, lastDestinationLatitude, lastDestinationLongitude, pickupLatitude, pickupLongitude, originWarehouseId, destinationWarehouseId);
         this.name = name;
         this.senderMobile = senderMobile;
         this.receiverMobile = receiverMobile;
         this.paymentMethodId = paymentMethodId;
-        this.originWarehouseId = originWarehouseId;
-        this.destinationWarehouseId = destinationWarehouseId;
         this.receiverFullName = receiverFullName;
         this.senderAddress = senderAddress;
         this.receiverAddress = receiverAddress;
@@ -106,21 +103,6 @@ public class CreatePackageRequest extends BasePackageRequest {
         this.paymentMethodId = paymentMethodId;
     }
 
-    public Long getOriginWarehouseId() {
-        return originWarehouseId;
-    }
-
-    public void setOriginWarehouseId(Long originWarehouseId) {
-        this.originWarehouseId = originWarehouseId;
-    }
-
-    public Long getDestinationWarehouseId() {
-        return destinationWarehouseId;
-    }
-
-    public void setDestinationWarehouseId(Long destinationWarehouseId) {
-        this.destinationWarehouseId = destinationWarehouseId;
-    }
 
     public String getReceiverFullName() {
         return receiverFullName;
@@ -145,4 +127,13 @@ public class CreatePackageRequest extends BasePackageRequest {
     public void setReceiverAddress(String receiverAddress) {
         this.receiverAddress = receiverAddress;
     }
+
+    public Long getAssignedDriverId() {
+        return assignedDriverId;
+    }
+
+    public void setAssignedDriverId(Long assignedDriverId) {
+        this.assignedDriverId = assignedDriverId;
+    }
+
 }

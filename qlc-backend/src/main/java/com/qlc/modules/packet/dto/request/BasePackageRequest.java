@@ -32,11 +32,16 @@ public class BasePackageRequest implements PackageDimensionAware{
     private Float radius;
     private Float weight;
 
-
+    @NotNull(message = "{origin_governorate_and_city_must_provided}")
     private Long originGovernorateId;
+
+    @NotNull(message = "{origin_governorate_and_city_must_provided}")
     private Long originCityId;
 
+    @NotNull(message = "{destination_governorate_and_city_must_provided}")
     private Long destinationGovernorateId;
+
+    @NotNull(message = "{destination_governorate_and_city_must_provided}")
     private Long destinationCityId;
 
     private Double lastDestinationLatitude;
@@ -46,7 +51,10 @@ public class BasePackageRequest implements PackageDimensionAware{
     private Double pickupLatitude;
     private Double pickupLongitude;
 
-    public BasePackageRequest(String transportMode, String deliveryType, String packageShape, Float height, Float width, Float length, Float radius, Float weight, Long originGovernorateId, Long originCityId, Long destinationGovernorateId, Long destinationCityId, Double lastDestinationLatitude, Double lastDestinationLongitude, Double pickupLatitude, Double pickupLongitude) {
+    private Long originWarehouseId;
+    private Long destinationWarehouseId;
+
+    public BasePackageRequest(String transportMode, String deliveryType,  String packageShape, Float height, Float width, Float length, Float radius, Float weight, Long originGovernorateId, Long originCityId, Long destinationGovernorateId, Long destinationCityId, Double lastDestinationLatitude, Double lastDestinationLongitude, Double pickupLatitude, Double pickupLongitude, Long originWarehouseId, Long destinationWarehouseId) {
         this.transportMode = transportMode;
         this.deliveryType = deliveryType;
         this.packageShape = packageShape;
@@ -63,6 +71,10 @@ public class BasePackageRequest implements PackageDimensionAware{
         this.lastDestinationLongitude = lastDestinationLongitude;
         this.pickupLatitude = pickupLatitude;
         this.pickupLongitude = pickupLongitude;
+
+
+        this.originWarehouseId = originWarehouseId;
+        this.destinationWarehouseId = destinationWarehouseId;
     }
 
     public BasePackageRequest() {
@@ -200,5 +212,23 @@ public class BasePackageRequest implements PackageDimensionAware{
 
     public void setPickupLongitude(Double pickupLongitude) {
         this.pickupLongitude = pickupLongitude;
+    }
+
+
+
+    public Long getOriginWarehouseId() {
+        return originWarehouseId;
+    }
+
+    public void setOriginWarehouseId(Long originWarehouseId) {
+        this.originWarehouseId = originWarehouseId;
+    }
+
+    public Long getDestinationWarehouseId() {
+        return destinationWarehouseId;
+    }
+
+    public void setDestinationWarehouseId(Long destinationWarehouseId) {
+        this.destinationWarehouseId = destinationWarehouseId;
     }
 }

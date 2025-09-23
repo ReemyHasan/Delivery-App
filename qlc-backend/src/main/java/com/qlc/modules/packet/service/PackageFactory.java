@@ -3,6 +3,7 @@ package com.qlc.modules.packet.service;
 import com.qlc.general.enums.*;
 import com.qlc.general.utils.ReferenceResolver;
 import com.qlc.modules.client.model.Client;
+import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.packet.dto.request.CreatePackageRequest;
 import com.qlc.modules.packet.dto.request.PackageDimensionAware;
 import com.qlc.modules.packet.dto.response.PackageContext;
@@ -68,6 +69,10 @@ public class PackageFactory {
 
                 .paymentMethod(referenceResolver.resolve(PaymentMethod.class, request.getPaymentMethodId()))
                 .receiverId((receiver != null) ? receiver.getId() : null)
+                .assignedDriver(
+                        (request.getAssignedDriverId() != null) ? referenceResolver.resolve(Employee.class, request.getAssignedDriverId()) : null
+                )
+
 
                 .estimatedFee(context.getBill().getTotal())
                 .baseFee(context.getBill().getBaseFee())
@@ -133,6 +138,12 @@ public class PackageFactory {
         pkg.setReceiverFullName(request.getReceiverFullName());
         pkg.setSenderAddress(request.getSenderAddress());
         pkg.setReceiverAddress(request.getReceiverAddress());
+
+
+
+        if (request.getAssignedDriverId() != null) {
+            pkg.setAssignedDriver(referenceResolver.resolve(Employee.class, request.getAssignedDriverId()));
+        }
 
         return pkg;
 

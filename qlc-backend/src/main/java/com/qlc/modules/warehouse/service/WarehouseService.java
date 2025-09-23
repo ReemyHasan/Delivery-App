@@ -2,6 +2,7 @@ package com.qlc.modules.warehouse.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.qlc.general.enums.WarehouseStatus;
+import com.qlc.general.enums.WarehouseType;
 import com.qlc.general.utils.GenericSpecification;
 import com.qlc.infrastructure.service.RedisCacheService;
 import com.qlc.modules.warehouse.dto.request.FilterWarehousesList;
@@ -53,6 +54,9 @@ public class WarehouseService {
         }
 
         Specification<Warehouse> base = GenericSpecification.equalsIgnoreNull("status", WarehouseStatus.ACTIVE);
+
+        Specification<Warehouse> packetShopSpec = GenericSpecification.equalsIgnoreNull("type", WarehouseType.PACKET_SHOP);
+        base = base.and(packetShopSpec);
 
         Specification<Warehouse> extra = null;
         if (filters != null) {

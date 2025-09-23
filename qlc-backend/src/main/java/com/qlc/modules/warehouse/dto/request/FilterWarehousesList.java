@@ -16,6 +16,15 @@ public class FilterWarehousesList  implements Filterable<Warehouse> {
     private Long cityId;
 
 
+    public FilterWarehousesList(Long governorateId, Long cityId) {
+        this.governorateId = governorateId;
+        this.cityId = cityId;
+    }
+
+    public FilterWarehousesList() {
+
+    }
+
     public Long getGovernorateId() {
         return governorateId;
     }

@@ -1,5 +1,6 @@
 package com.qlc.modules.payment.model;
 
+import com.qlc.general.enums.PaymentType;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -20,6 +21,8 @@ public class PaymentMethod {
 
     private String logoPath;
 
+    @Enumerated(EnumType.STRING)
+    private PaymentType type;
     @CreationTimestamp
     @Column(updatable = false)
     protected LocalDateTime createdAt;
@@ -30,12 +33,14 @@ public class PaymentMethod {
     public PaymentMethod() {
     }
 
-    public PaymentMethod(Long id, String nameAr, String nameEn, boolean isActive, String logoPath, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public PaymentMethod(Long id, String nameAr, String nameEn, boolean isActive, String logoPath, PaymentType type, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.nameAr = nameAr;
         this.nameEn = nameEn;
         this.isActive = isActive;
         this.logoPath = logoPath;
+        this.type = type;
+
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -104,6 +109,7 @@ public class PaymentMethod {
         private String nameEn;
         private boolean isActive = false;
         private String logoPath;
+        private PaymentType type;
 
         public Builder nameAr(String nameAr){
             this.nameAr = nameAr;
@@ -113,6 +119,12 @@ public class PaymentMethod {
             this.nameEn = nameEn;
             return this;
         }
+
+        public Builder type(PaymentType type){
+            this.type = type;
+            return this;
+        }
+
         public Builder isActive(boolean isActive){
             this.isActive = isActive;
             return this;
@@ -125,6 +137,15 @@ public class PaymentMethod {
         public PaymentMethod build(){
             return new PaymentMethod(this);
         }
+    }
+
+
+    public PaymentType getType() {
+        return type;
+    }
+
+    public void setType(PaymentType type) {
+        this.type = type;
     }
 
     public static Builder builder(){

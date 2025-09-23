@@ -12,6 +12,7 @@ import com.qlc.modules.payment.service.FeeCalculatorService;
 import com.qlc.modules.payment.service.PaymentService;
 import com.qlc.modules.shared.service.ResourcesService;
 import com.qlc.modules.warehouse.model.Warehouse;
+import com.qlc.modules.warehouse.service.SearchClosestService;
 import com.qlc.modules.warehouse.service.WarehouseService;
 import org.apache.coyote.BadRequestException;
 import org.springframework.stereotype.Service;
@@ -29,16 +30,27 @@ public class PackagePreparationService {
 
     private final ResourcesService resourcesService;
     private final PaymentService paymentService;
+    private final SearchClosestService searchClosestService;
 
-    public PackagePreparationService(WarehouseService warehouseService, FeeCalculatorService feeCalculatorService, ResourcesService resourcesService, PaymentService paymentService) {
+    public PackagePreparationService(WarehouseService warehouseService,
+                                     FeeCalculatorService feeCalculatorService,
+                                     ResourcesService resourcesService,
+                                     PaymentService paymentService,
+                                     SearchClosestService searchClosestService) {
         this.warehouseService = warehouseService;
         this.feeCalculatorService = feeCalculatorService;
         this.resourcesService = resourcesService;
         this.paymentService = paymentService;
+        this.searchClosestService = searchClosestService;
+
     }
 
     public PackageContext prepareContext(CreatePackageRequest request) throws BadRequestException {
         paymentService.validateActivePaymentMethod(request.getPaymentMethodId());
+
+        assignMissingWarehouses(request);
+        assignDriverIfNeeded(request);
+
         Warehouse originWarehouse = warehouseService.validateWarehouseBelongsToLocation(
                 request.getOriginWarehouseId(),
                 request.getOriginCityId(),
@@ -55,6 +67,9 @@ public class PackagePreparationService {
     }
 
     public PackageContext prepareContext(CheckPackageBillRequest request) throws BadRequestException {
+
+        assignMissingWarehouses(request);
+
         Warehouse originWarehouse = warehouseService.validateWarehouseBelongsToLocation(
                 request.getOriginWarehouseId(),
                 request.getOriginCityId(),
@@ -70,12 +85,6 @@ public class PackagePreparationService {
         return buildContext(request, originWarehouse, destinationWarehouse);
 
      }
-
-    public PackageContext prepareContext(SimulateCreatePackage request) throws BadRequestException {
-
-        return buildContext(request, null, null);
-
-    }
 
     public PackageContext prepareContext(PackageDimensionAware request, PackageEntity packageEntity) throws BadRequestException {
 
@@ -227,4 +236,44 @@ public class PackagePreparationService {
 
     }
 
+
+
+    private void assignMissingWarehouses(BasePackageRequest request) {
+        if (request.getOriginWarehouseId() == null) {
+            request.setOriginWarehouseId(searchClosestService.findClosestPacketShopId(
+                    request.getOriginGovernorateId(),
+                    request.getOriginCityId(),
+                    request.getPickupLatitude(),
+                    request.getPickupLongitude(),
+                    false
+            ));
+        }
+
+        if (request.getDestinationWarehouseId() == null) {
+            request.setDestinationWarehouseId(searchClosestService.findClosestPacketShopId(
+                    request.getDestinationGovernorateId(),
+                    request.getDestinationCityId(),
+                    request.getLastDestinationLatitude(),
+                    request.getLastDestinationLongitude(),
+                    false
+            ));
+        }
+    }
+
+    private void assignDriverIfNeeded(CreatePackageRequest request) {
+        String deliveryType = request.getDeliveryType();
+        if (DeliveryType.DOOR_TO_DOOR.name().equals(deliveryType) ||
+                DeliveryType.SENDER_TO_DOOR.name().equals(deliveryType)) {
+
+            Long driverId = searchClosestService.findClosestDriver(
+                    request.getOriginGovernorateId(),
+                    request.getOriginCityId(),
+                    request.getPickupLatitude(),
+                    request.getPickupLongitude(),
+                    request.getOriginWarehouseId()
+            ).getId();
+
+            request.setAssignedDriverId(driverId);
+        }
+    }
 }

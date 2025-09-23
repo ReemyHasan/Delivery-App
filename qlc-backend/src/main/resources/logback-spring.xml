@@ -2,6 +2,11 @@
     <property name="LOG_DIR" value="logs" />
     <property name="LOG_FILE" value="${LOG_DIR}/app-error.log" />
 
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
     <!-- File Appender for ERROR logs -->
     <appender name="ERROR_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>${LOG_FILE}</file>
@@ -23,6 +28,11 @@
 
     <!-- Root logger only logs ERROR -->
     <root level="ERROR">
+        <appender-ref ref="ERROR_FILE" />
+    </root>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE" />
         <appender-ref ref="ERROR_FILE" />
     </root>
 </configuration>

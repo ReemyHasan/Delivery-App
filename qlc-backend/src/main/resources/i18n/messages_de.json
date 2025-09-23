@@ -202,5 +202,9 @@
   "RECEIVER_TO_DOOR": "Lieferung vom Lager bis zur Haustür des Empfängers",
 
   "LAND": "Landversand",
-  "AIR": "Luftversand"
+  "AIR": "Luftversand",
+
+  "error.no_driver_available": "Kein Fahrer verfügbar",
+
+  "PAYMENT_FAILED": "Zahlung fehlgeschlagen"
 }

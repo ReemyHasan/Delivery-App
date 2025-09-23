@@ -9,6 +9,7 @@ import com.qlc.modules.packet.dto.response.HandledPackagesSummaryRecord;
 import com.qlc.modules.packet.dto.response.PackageDTO;
 import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.service.EmployeePackageService;
+import com.qlc.modules.payment.dto.response.PaymentResult;
 import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -146,5 +147,13 @@ public class EmployeePackageController {
         return ResponseEntity.ok( new ApiResponse<>(true, "", paginatedResponse));
 
     }
+
+//    @PostMapping(RouteConstants.EmployeePackage.EMPLOYEE_APPROVE_CASH_PAYMENT)
+//    public ResponseEntity<ApiResponse<PaymentResult>> approveCashPayment(
+//            @AuthenticationPrincipal Employee employee,
+//            @PathVariable Long packageId) throws BadRequestException {
+//        verificationService.approveCashPayment(packageId, employee);
+//        return ResponseEntity.ok(new ApiResponse<>(true, "payment_success", null));
+//    }
 
 }

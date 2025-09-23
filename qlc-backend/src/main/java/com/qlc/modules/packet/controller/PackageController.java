@@ -7,12 +7,13 @@ import com.qlc.modules.client.model.Client;
 import com.qlc.modules.packet.dto.request.CreatePackageRequest;
 import com.qlc.modules.packet.dto.request.FilterPackagesList;
 import com.qlc.modules.packet.dto.request.CheckPackageBillRequest;
-import com.qlc.modules.packet.dto.request.SimulateCreatePackage;
 import com.qlc.modules.packet.dto.response.PackageBillDTO;
 import com.qlc.modules.packet.dto.response.PackageDTO;
 import com.qlc.modules.packet.dto.response.PackageHistoryTrackDTO;
 import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.service.PackageService;
+import com.qlc.modules.payment.dto.request.PaymentRequest;
+import com.qlc.modules.payment.dto.response.PaymentResult;
 import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
 import jakarta.validation.Valid;
 import org.apache.coyote.BadRequestException;
@@ -72,16 +73,6 @@ public class PackageController {
             @AuthenticationPrincipal Client client) throws BadRequestException {
 
         PackageBillDTO response = packageService.CheckPackageBill(request, client);
-        return ResponseEntity.ok(new ApiResponse<>(true, "", response));
-
-    }
-
-    @PostMapping(RouteConstants.ClientPackage.SIMULATE)
-    public ResponseEntity<ApiResponse<PackageBillDTO>> simulate(
-            @Valid @RequestBody SimulateCreatePackage request,
-            @AuthenticationPrincipal Client client) throws BadRequestException {
-
-        PackageBillDTO response = packageService.simulate(request, client);
         return ResponseEntity.ok(new ApiResponse<>(true, "", response));
 
     }
@@ -228,6 +219,16 @@ public class PackageController {
 //                .contentType(MediaType.APPLICATION_PDF)
 //                .body(new ByteArrayResource(response));
 
+    }
+
+
+    @PostMapping(RouteConstants.ClientPackage.PAY)
+    public ResponseEntity<ApiResponse<PaymentResult>> payForPackage(
+            @AuthenticationPrincipal Client client,
+            @PathVariable Long packageId,
+            PaymentRequest paymentRequest) throws BadRequestException {
+        PaymentResult result = packageService.processPayment(packageId, client,paymentRequest);
+        return ResponseEntity.ok(new ApiResponse<>(true, "payment_success", result));
     }
 
 

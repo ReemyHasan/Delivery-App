@@ -1,5 +1,6 @@
 package com.qlc.modules.packet.dto.request.PackageValidationRules;
 
+import com.qlc.general.enums.DeliveryType;
 import com.qlc.modules.packet.dto.request.BasePackageRequest;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
@@ -10,26 +11,48 @@ public class PackageCreationValidator implements ConstraintValidator<ValidPackag
 
     @Override
     public boolean isValid(BasePackageRequest request, ConstraintValidatorContext context) {
+        if (request == null) return true;
+
+        String deliveryType = request.getDeliveryType();
         boolean valid = true;
 
         context.disableDefaultConstraintViolation();
 
-        if (request.getOriginGovernorateId() == null || request.getOriginCityId() == null) {
-            context.buildConstraintViolationWithTemplate(getMessage("origin_governorate_and_city_must_provided"))
-                    .addPropertyNode("originGovernorateId")
-
-                    .addConstraintViolation();
-            valid = false;
-
+        if (DeliveryType.DOOR_TO_DOOR.name().equals(deliveryType)) {
+            return true;
         }
 
-        if (request.getDestinationGovernorateId() == null || request.getDestinationCityId() == null) {
-            context.buildConstraintViolationWithTemplate(getMessage("destination_governorate_and_city_must_provided"))
-                    .addPropertyNode("destinationGovernorateId")
+        if (DeliveryType.SENDER_TO_DOOR.name().equals(deliveryType)) {
+            if (request.getDestinationWarehouseId() == null) {
+                context.buildConstraintViolationWithTemplate("{destination_packet_shop_must_provided}")
+                        .addPropertyNode("destinationWarehouseId")
+                        .addConstraintViolation();
+                valid = false;
+            }
+            return valid;
+        }
 
+        if (DeliveryType.RECEIVER_TO_DOOR.name().equals(deliveryType)) {
+            if (request.getOriginWarehouseId() == null) {
+                context.buildConstraintViolationWithTemplate("{origin_packet_shop_must_provided}")
+                        .addPropertyNode("originWarehouseId")
+                        .addConstraintViolation();
+                valid = false;
+            }
+            return valid;
+        }
+
+        if (request.getOriginWarehouseId() == null) {
+            context.buildConstraintViolationWithTemplate("{origin_packet_shop_must_provided}")
+                    .addPropertyNode("originWarehouseId")
                     .addConstraintViolation();
             valid = false;
-
+        }
+        if (request.getDestinationWarehouseId() == null) {
+            context.buildConstraintViolationWithTemplate("{destination_packet_shop_must_provided}")
+                    .addPropertyNode("destinationWarehouseId")
+                    .addConstraintViolation();
+            valid = false;
         }
 
 

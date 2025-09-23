@@ -2,6 +2,7 @@ package com.qlc.modules.packet.service;
 
 
 import com.qlc.general.enums.*;
+import com.qlc.general.exception.CustomException;
 import com.qlc.general.utils.GenericSpecification;
 import com.qlc.infrastructure.service.BarcodeGenerator;
 import com.qlc.infrastructure.service.PdfService;
@@ -13,10 +14,15 @@ import com.qlc.modules.packet.mapper.PackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
+import com.qlc.modules.payment.dto.request.PaymentRequest;
+import com.qlc.modules.payment.dto.response.PaymentResult;
+import com.qlc.modules.payment.model.PaymentMethod;
+import com.qlc.modules.payment.service.PaymentService;
 import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
 import com.qlc.modules.shared.event.OtpRequestEvent;
 import com.qlc.modules.shared.service.OtpService;
 import com.qlc.modules.shared.service.security.BlockService;
+import com.qlc.modules.warehouse.service.SearchClosestService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.apache.coyote.BadRequestException;
@@ -49,6 +55,7 @@ public class PackageService {
     private final PackageHistoryService historyService;
     private final PdfService pdfService;
     private final ApplicationEventPublisher eventPublisher;
+    private final PaymentService paymentService;
 
     public PackageService(PackageRepository packageRepository, ClientDetailsService clientService,
                           PackageMapper packageMapper,
@@ -58,7 +65,7 @@ public class PackageService {
                           PackageFactory packageFactory,
                           OtpService otpService,
                           BlockService blockService,
-                          PackageHistoryService historyService, PdfService pdfService,
+                          PackageHistoryService historyService, PdfService pdfService, PaymentService paymentService,
                           ApplicationEventPublisher eventPublisher) {
         this.packageRepository = packageRepository;
         this.clientService = clientService;
@@ -72,6 +79,8 @@ public class PackageService {
         this.historyService = historyService;
         this.pdfService = pdfService;
         this.eventPublisher = eventPublisher;
+        this.paymentService = paymentService;
+
 
     }
 
@@ -81,11 +90,6 @@ public class PackageService {
         return context.getBill();
     }
 
-
-    public PackageBillDTO simulate(SimulateCreatePackage request, Client client) throws BadRequestException {
-        PackageContext context = packagePreparationService.prepareContext(request);
-        return context.getBill();
-    }
 
 
     @Transactional
@@ -109,7 +113,6 @@ public class PackageService {
                 , OtpType.PACKAGE_CONFIRMATION, getMessage("otp.sent"),
                 false, pkg.getId(), OTPRelatedType.PACKAGE
         ));
-//        otpService.sendOtp(request.getSenderMobile(),sender.getId(), UserType.CLIENT,sender.getDeviceFingerprint(), OtpType.PACKAGE_CONFIRMATION, pkg.getId(), "");
 
         return Map.of("id", pkg.getId());
     }
@@ -146,9 +149,6 @@ public class PackageService {
                 , OtpType.PACKAGE_CONFIRMATION, getMessage("otp.sent"),
                 false, packageId, OTPRelatedType.PACKAGE
         ));
-
-//        otpService.sendOtp(request.getSenderMobile(),sender.getId(), UserType.CLIENT
-//        ,sender.getDeviceFingerprint(), OtpType.PACKAGE_CONFIRMATION, pkg.getId(), "");
 
         return packageMapper.toDto(pkg);
     }
@@ -342,4 +342,20 @@ public class PackageService {
         return pdfService.generatePdf("package-bill.html",placeholders, LocaleContextHolder.getLocale());
     }
 
+    @Transactional
+    public PaymentResult processPayment(Long packageId, Client client, PaymentRequest paymentRequest) {
+        PackageEntity pkg = packageRepository.findById(packageId)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
+
+        // Check ownership
+        if (!pkg.getSender().getId().equals(client.getId())) {
+            throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
+        }
+
+        // Check approval
+        if (pkg.getDeliveryStatus() != DeliveryStatus.VERIFIED_AND_APPROVED) {
+            throw new CustomException(getMessage("package_not_approved_by_employee"));
+        }
+        return paymentService.handlePaymentByMethod(pkg.getId(), pkg.getActualFee(), client.getId(), paymentRequest);
+    }
 }

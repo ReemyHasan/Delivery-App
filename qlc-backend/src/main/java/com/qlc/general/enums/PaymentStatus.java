@@ -1,6 +1,8 @@
 package com.qlc.general.enums;
 
 public enum PaymentStatus {
-    PAID, UNPAID
+    PAID, UNPAID,
+    FAILED,
+    REFUNDED,
 
 }
