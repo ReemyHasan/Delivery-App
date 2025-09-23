@@ -28,7 +28,7 @@ public class PackageHistoryMapper {
         );
     }
 
-    private static Object firstAvailable(Map<String, Object> data, String... keys) {
+    public static Object firstAvailable(Map<String, Object> data, String... keys) {
         for (String key : keys) {
             if (data.containsKey(key) && data.get(key) != null) {
                 return data.get(key);
@@ -46,7 +46,7 @@ public class PackageHistoryMapper {
     }
 
 
-    private static Map<String, Object> extractDataFromMetadata(String metadataJson) {
+    public static Map<String, Object> extractDataFromMetadata(String metadataJson) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
 

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.Map;
 
+
 @Component
 public class LocationStatusChangeEventHandler implements PackageEventHandler {
 
@@ -30,6 +31,7 @@ public class LocationStatusChangeEventHandler implements PackageEventHandler {
             metadata.putAll(extraData);
         }
         metadata.put("new_location_status", pkg.getLocationStatus().name());
+
         return factory.createHistory(
                 pkg,
                 getEventType(),
