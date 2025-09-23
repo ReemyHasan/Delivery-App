@@ -175,7 +175,7 @@ public class OtpService {
 //    }
 
     private String generateOtpCode() {
-//        return String.format("%04d", (int)(Math.random() * 10000));
-        return "0000";
+//        return String.format("%06d", (int)(Math.random() * 1000000));
+        return "000000";
     }
 }

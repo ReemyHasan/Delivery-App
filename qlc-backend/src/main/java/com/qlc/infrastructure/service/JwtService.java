@@ -34,7 +34,7 @@ public class JwtService {
     private Long resetTokenExpiryMinutes;
 
     @Value("${jwt.token.refresh-token-days}")
-    private Double refreshTokenExpiryDays;
+    private Long refreshTokenExpiryDays;
 
     public Duration tokenExpiresMinutes(){
         return Duration.ofMillis(jwtExpiresMinutes * 60 * 1000);
@@ -45,8 +45,8 @@ public class JwtService {
     }
     public String generateToken(AuthUser user, boolean isRefreshToken) {
 
-//        long refreshTokenExpiration = Duration.ofDays(refreshTokenExpiryDays).toMillis();
-        long refreshTokenExpiration = Duration.ofMillis((long)(refreshTokenExpiryDays * 24 * 60 * 60 * 1000)).toMillis();
+        long refreshTokenExpiration = Duration.ofDays(refreshTokenExpiryDays).toMillis();
+//        long refreshTokenExpiration = Duration.ofMillis((long)(refreshTokenExpiryDays * 24 * 60 * 60 * 1000)).toMillis();
 
         long expiresToken = jwtExpiresMinutes * 60 * 1000;
 
