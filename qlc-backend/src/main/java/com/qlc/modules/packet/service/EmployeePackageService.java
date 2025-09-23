@@ -177,7 +177,7 @@ public class EmployeePackageService {
                         "nextWarehouseGovernorate",warehouse.getGovernorate().getNameEn(),
                         "nextWarehouseCity",warehouse.getCity().getNameEn()
                 ),
-                false,pkg.getSender().getFcmToken());
+                true,pkg.getSender().getFcmToken());
     }
 
     private LocationStatus calcInTransitLocationStatus(Warehouse warehouse, PackageEntity pkg) {
