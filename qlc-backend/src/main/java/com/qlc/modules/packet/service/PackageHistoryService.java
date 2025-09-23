@@ -54,6 +54,11 @@ public class PackageHistoryService {
 
     public List<PackageHistoryTrackDTO> findAllByPackageEntityIdAndEventType(Long packageId,PackageEvent event){
         return historyRepository.findAllByPackageEntityIdAndEventType(packageId, event).stream()
+                .filter(ph -> {
+                    Map<String, Object> data = PackageHistoryMapper.extractDataFromMetadata(ph.getMetadata());
+                    String status = (String) data.get("new_location_status");
+                    return status == null || !status.contains("MAIN_HUB");
+                })
                 .map(PackageHistoryMapper::toDto)
                 .collect(Collectors.toList());
     }
