@@ -78,7 +78,8 @@ public class FilterPackagesList implements Filterable<PackageEntity> {
             predicates.add(cb.or(
                     cb.like(cb.lower(root.get("trackingNumber")), like),
                     cb.like(cb.lower(root.get("senderMobile")), like),
-                    cb.like(cb.lower(root.get("receiverMobile")), like)
+                    cb.like(cb.lower(root.get("receiverMobile")), like),
+                    cb.like(cb.lower(root.get("name")), like)
             ));
         }
     }
