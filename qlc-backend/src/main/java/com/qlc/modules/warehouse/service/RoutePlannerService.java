@@ -3,6 +3,7 @@ package com.qlc.modules.warehouse.service;
 import com.qlc.general.enums.LocationStatus;
 import com.qlc.general.enums.WarehouseType;
 import com.qlc.modules.warehouse.dto.request.FilterWarehousesList;
+import com.qlc.modules.warehouse.dto.response.RouteStep;
 import com.qlc.modules.warehouse.dto.response.WarehouseEmployeeDTO;
 import com.qlc.modules.warehouse.model.Warehouse;
 import org.springframework.stereotype.Service;
@@ -20,11 +21,11 @@ public class RoutePlannerService {
         this.warehouseService = warehouseService;
     }
 
-    public List<Map<String, Long>> buildRoute(Warehouse origin, Warehouse destination) {
-        List<Map<String, Long>> route = new ArrayList<>();
+    public List<RouteStep> buildRoute(Warehouse origin, Warehouse destination) {
+        List<RouteStep> route = new ArrayList<>();
 
         java.util.function.BiConsumer<String, Long> addStep = (key, id) -> {
-            if (id != null) route.add(Map.of(key, id));
+            if (id != null) route.add(new RouteStep(key, id));
         };
 
         addStep.accept("origin_packet_shop",origin.getId());
@@ -98,7 +99,7 @@ public class RoutePlannerService {
     }
 
     public LocationStatus determineAtLocationStatus(Warehouse warehouse, LocationStatus locationStatus,
-                                                     List<Map<String, Long>> expectedRoute, int stepIndex) {
+                                                     List<RouteStep> expectedRoute, int stepIndex) {
         switch (warehouse.getType()) {
             case PACKET_SHOP:
                 if (stepIndex == expectedRoute.size() - 1) {

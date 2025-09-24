@@ -16,6 +16,7 @@ import com.qlc.modules.packet.mapper.PackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
+import com.qlc.modules.warehouse.dto.response.RouteStep;
 import com.qlc.modules.warehouse.model.Warehouse;
 import com.qlc.modules.warehouse.service.RoutePlannerService;
 import jakarta.persistence.EntityNotFoundException;
@@ -27,6 +28,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -98,9 +100,9 @@ public class EmployeePackageService {
         employeeDetailsService.validatePermission(employee, "package.update_location");
 
         validatePaymentStep(pkg);
-        List<Map<String, Long>> expectedRoute = fromJson(pkg.getExpectedRouteJson(), new TypeReference<List<Map<String, Long>>>() {
+        List<RouteStep> expectedRoute = fromJson(pkg.getExpectedRouteJson(), new TypeReference<List<RouteStep>>() {
         });
-        List<Map<String, Long>> actualRoute = fromJson(pkg.getActualRouteJson(), new TypeReference<List<Map<String, Long>>>() {
+        List<RouteStep> actualRoute = fromJson(pkg.getActualRouteJson(), new TypeReference<List<RouteStep>>() {
         });
 
         if (expectedRoute.isEmpty()) {
@@ -108,14 +110,16 @@ public class EmployeePackageService {
         }
 
         int currentIndex = actualRoute.size() - 1;
-        Map<String, Long> currentStep = actualRoute.get(currentIndex);
+        RouteStep currentStep = actualRoute.get(currentIndex);
 
         if (currentIndex >= expectedRoute.size() - 1) {
             throw new CustomException(getMessage("package_already_at_final_destination"));
         }
 
-        Map<String, Long> nextStep = expectedRoute.get(currentIndex + 1);
-        Long nextWarehouseId = nextStep.values().iterator().next();
+        RouteStep nextStep = expectedRoute.get(currentIndex + 1);
+        actualRoute.add(nextStep);
+        pkg.setActualRouteJson(toJson(actualRoute));
+        Long nextWarehouseId = nextStep.getWarehouseId();
 
         if (nextWarehouseId != null) {
             // must be warehouse employee
@@ -208,14 +212,19 @@ public class EmployeePackageService {
         } else {
             pkg.setDeliveryStatus(DeliveryStatus.VERIFIED_AND_APPROVED);
             pkg.setActualFee(pkg.getEstimatedFee());
-            List<Map<String, Long>> route = routePlannerService.buildRoute(
+            List<RouteStep> expectedRoute = routePlannerService.buildRoute(
                     pkg.getOriginWarehouse(),
                     pkg.getDestinationWarehouse()
             );
 
-            pkg.setExpectedRouteJson(toJson(route));
+            pkg.setExpectedRouteJson(toJson(expectedRoute));
             pkg.setActualRouteJson(toJson(List.of(pkg.getOriginWarehouse().getId())));
 
+            List<RouteStep> actualRoute = new ArrayList<>();
+            if (!expectedRoute.isEmpty()) {
+                actualRoute.add(expectedRoute.getFirst());
+            }
+            pkg.setActualRouteJson(toJson(actualRoute));
 
             packageRepository.save(pkg);
             Warehouse warehouse = employee.getWarehouse();
