@@ -96,6 +96,9 @@ public class RouteConstants {
         public static final String ALL_PACKAGES = ROOT + "/all";
 
         public static final String PAY = ROOT + "/{packageId}/pay";
+        public static final String GET_PRICE_PER_DOLLAR = ROOT + "/{packageId}/price-per-dollar";
+        public static final String VIEW_PACKAGE_BY_TRACKING_ID = ROOT + "/tracking/{trackingId}";
+
 
     }
 
@@ -120,7 +123,7 @@ public class RouteConstants {
 //        public static final String RECEIVE_PACKAGE_AT_LOCATION = ROOT + "/{packageId}/receive-at-location";
 //        public static final String SEND_PACKAGE_TO_LOCATION = ROOT + "/{packageId}/send-to-location";
         public static final String GET_PACKAGE = ROOT + "/{packageId}";
-        public static final String GET_TRACKING_PACKAGE = ROOT + "tracking/{tracking_number}";
+        public static final String GET_TRACKING_PACKAGE = ROOT + "/tracking/{trackingNumber}";
         public static final String GET_PACKAGES = ROOT ;
         public static final String GET_HANDLED_PACKAGES = ROOT + "/handled";
         public static final String GET_UNHANDLED_PACKAGES = ROOT + "/unhandled";
