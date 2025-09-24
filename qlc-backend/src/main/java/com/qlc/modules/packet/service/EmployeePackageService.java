@@ -359,18 +359,59 @@ public class EmployeePackageService {
         }
     }
 
-
-    public void validateCodPaymentType(Long packageId) {
+    @Transactional
+    public void approvePayment(Employee employee, Long packageId) {
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
-        PaymentMethod paymentMethod = pkg.getPaymentMethod();
-
-        if (paymentMethod == null) {
-            throw new CustomException(getMessage("payment_method_not_set"));
+        if (pkg.getPaymentStatus() != PaymentStatus.PAID) {
+            throw new CustomException(getMessage("payment_not_made_yet"));
         }
 
-        if (!"Cash on Delivery".equalsIgnoreCase(paymentMethod.getNameEn())) {
+        if (pkg.getPaymentApproval()) {
+            throw new CustomException(getMessage("payment_already_approved"));
+        }
+
+        if (pkg.getPaymentResponsibility() == PaymentResponsibility.RECEIVER) {
+            if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.RECEIVER_TO_DOOR) {
+                // Driver assigned to the package must approve
+                if (!pkg.getAssignedDriver().getId().equals(employee.getId())) {
+                    throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
+                }
+            } else {
+                employeeDetailsService.validatePermission(employee, "package.approve_payment");
+
+                // Employee at the destination warehouse must approve
+                if (!employee.getWarehouse().getId().equals(pkg.getDestinationWarehouse().getId())) {
+                    throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_destination_warehouse"));
+                }
+            }
+        } else {
+            // If sender is paying, approval rules stay same as before
+            if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.SENDER_TO_DOOR) {
+                if (!pkg.getAssignedDriver().getId().equals(employee.getId())) {
+                    throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
+                }
+            } else {
+                employeeDetailsService.validatePermission(employee, "package.approve_payment");
+                if (!employee.getWarehouse().getId().equals(pkg.getOriginWarehouse().getId())) {
+                    throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_origin_warehouse"));
+                }
+            }
+        }
+
+
+        pkg.setPaymentApproval(true);
+        packageRepository.save(pkg);
+
+        historyService.recordEvent(pkg, PackageEvent.PAYMENT_APPROVED, employee.getId(),
+                ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()), true, pkg.getSender().getFcmToken());
+    }
+
+
+    public void validatePaymentStep(PackageEntity pkg) {
+
+        if (pkg.getPaymentStatus().equals(PaymentStatus.UNPAID) && pkg.getPaymentResponsibility().equals(PaymentResponsibility.SENDER)) {
             throw new CustomException(getMessage("cannot_proceed_with_this_step_payment_required"));
         }
     }

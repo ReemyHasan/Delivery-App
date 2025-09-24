@@ -1,12 +1,41 @@
 package com.qlc.modules.payment.dto.request;
 
-import java.math.BigDecimal;
+
 
 public class PaymentRequest {
 
     private double amount;
     private String currency;
     private Long paymentMethod;
+    private String paymentResponsibility;
+
+    public double getAmount() {
+        return amount;
+    }
+
+    public void setAmount(double amount) {
+        this.amount = amount;
+    }
+
+    public String getCurrency() {
+        return currency;
+    }
+
+    public void setCurrency(String currency) {
+        this.currency = currency;
+    }
+
+    public void setPaymentMethod(Long paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public String getPaymentResponsibility() {
+        return paymentResponsibility;
+    }
+
+    public void setPaymentResponsibility(String paymentResponsibility) {
+        this.paymentResponsibility = paymentResponsibility;
+    }
 
     public PaymentRequest() {
     }
@@ -15,6 +44,7 @@ public class PaymentRequest {
         this.amount = builder.amount;
         this.currency = builder.currency;
         this.paymentMethod = builder.paymentMethod;
+        this.paymentResponsibility = builder.paymentResponsibility;
     }
 
 
@@ -26,6 +56,7 @@ public class PaymentRequest {
         private double amount;
         private String currency;
         private Long paymentMethod;
+        private String paymentResponsibility;
 
 
 
@@ -39,6 +70,11 @@ public class PaymentRequest {
         }
         public Builder paymentMethod(Long paymentMethod){
             this.paymentMethod = paymentMethod;
+            return this;
+        }
+
+        public Builder paymentResponsibility(String paymentResponsibility){
+            this.paymentResponsibility = paymentResponsibility;
             return this;
         }
 

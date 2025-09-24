@@ -4,6 +4,7 @@ package com.qlc.modules.packet.service;
 import com.qlc.general.enums.*;
 import com.qlc.general.exception.CustomException;
 import com.qlc.general.utils.GenericSpecification;
+import com.qlc.general.utils.ReferenceResolver;
 import com.qlc.infrastructure.service.BarcodeGenerator;
 import com.qlc.infrastructure.service.PdfService;
 import com.qlc.modules.client.model.Client;
@@ -15,14 +16,15 @@ import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
 import com.qlc.modules.payment.dto.request.PaymentRequest;
+import com.qlc.modules.payment.dto.response.PaymentResponse;
 import com.qlc.modules.payment.dto.response.PaymentResult;
 import com.qlc.modules.payment.model.PaymentMethod;
 import com.qlc.modules.payment.service.PaymentService;
+import com.qlc.modules.payment.service.TransactionService;
 import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
 import com.qlc.modules.shared.event.OtpRequestEvent;
 import com.qlc.modules.shared.service.OtpService;
 import com.qlc.modules.shared.service.security.BlockService;
-import com.qlc.modules.warehouse.service.SearchClosestService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.apache.coyote.BadRequestException;
@@ -36,6 +38,7 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 import static com.qlc.general.utils.PublicFunctions.safeString;
@@ -56,6 +59,8 @@ public class PackageService {
     private final PdfService pdfService;
     private final ApplicationEventPublisher eventPublisher;
     private final PaymentService paymentService;
+    private final TransactionService transactionService;
+    private final ReferenceResolver referenceResolver;
 
     public PackageService(PackageRepository packageRepository, ClientDetailsService clientService,
                           PackageMapper packageMapper,
@@ -66,7 +71,9 @@ public class PackageService {
                           OtpService otpService,
                           BlockService blockService,
                           PackageHistoryService historyService, PdfService pdfService, PaymentService paymentService,
-                          ApplicationEventPublisher eventPublisher) {
+                          TransactionService transactionService,
+                          ApplicationEventPublisher eventPublisher,
+                          ReferenceResolver referenceResolver) {
         this.packageRepository = packageRepository;
         this.clientService = clientService;
         this.packageMapper = packageMapper;
@@ -80,6 +87,8 @@ public class PackageService {
         this.pdfService = pdfService;
         this.eventPublisher = eventPublisher;
         this.paymentService = paymentService;
+        this.transactionService = transactionService;
+        this.referenceResolver = referenceResolver;
 
 
     }
@@ -343,19 +352,83 @@ public class PackageService {
     }
 
     @Transactional
-    public PaymentResult processPayment(Long packageId, Client client, PaymentRequest paymentRequest) {
+    public PaymentResult processPayment(Long packageId, Client client, PaymentRequest paymentRequest) throws BadRequestException {
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
-        // Check ownership
-        if (!pkg.getSender().getId().equals(client.getId())) {
-            throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
-        }
-
-        // Check approval
         if (pkg.getDeliveryStatus() != DeliveryStatus.VERIFIED_AND_APPROVED) {
             throw new CustomException(getMessage("package_not_approved_by_employee"));
         }
-        return paymentService.handlePaymentByMethod(pkg.getId(), pkg.getActualFee(), client.getId(), paymentRequest);
+
+        if (pkg.getPaymentStatus() == PaymentStatus.PAID) {
+            throw new CustomException(getMessage("payment_already_done"));
+        }
+
+        PaymentResponsibility currentResponsibility = pkg.getPaymentResponsibility();
+        PaymentResponsibility newResponsibility = PaymentResponsibility.valueOf(paymentRequest.getPaymentResponsibility());
+
+        boolean isSender = pkg.getSender().getId().equals(client.getId());
+        boolean isReceiver = pkg.getReceiverId().equals(client.getId());
+
+        if (isReceiver && currentResponsibility != newResponsibility) {
+            throw new AccessDeniedException(getMessage("receiver_cannot_change_responsibility"));
+        }
+
+        if (currentResponsibility == PaymentResponsibility.SENDER
+                && newResponsibility == PaymentResponsibility.RECEIVER) {
+
+            if (!isSender) {
+                throw new AccessDeniedException(getMessage("only_sender_can_assign_to_receiver"));
+            }
+
+            pkg.setPaymentResponsibility(PaymentResponsibility.RECEIVER);
+            packageRepository.save(pkg);
+            return new PaymentResult(false, pkg.getId(), null, getMessage("responsibility_changed_to_receiver"));
+        }
+
+        if (currentResponsibility == PaymentResponsibility.RECEIVER
+                && newResponsibility == PaymentResponsibility.SENDER) {
+
+            if (!isSender) {
+                throw new AccessDeniedException(getMessage("only_sender_can_assign_to_himself"));
+            }
+
+            pkg.setPaymentResponsibility(PaymentResponsibility.SENDER);
+        }
+
+        if ((pkg.getPaymentResponsibility() == PaymentResponsibility.SENDER && !isSender) ||
+                (pkg.getPaymentResponsibility() == PaymentResponsibility.RECEIVER && !isReceiver)) {
+            throw new AccessDeniedException(getMessage("client_not_responsible_for_payment"));
+        }
+
+
+        PaymentResponse result = paymentService.handlePaymentByMethod(client.getId(), paymentRequest, pkg);
+
+        transactionService.createTransaction(
+                pkg,
+                client,
+                paymentRequest.getPaymentMethod(),
+                pkg.getActualFee(),
+                result.getPaymentResult().isSuccessful() ? TransactionStatus.COMPLETED : TransactionStatus.FAILED,
+                result.getPaymentMethod().getPaymentType(),
+                result.getTransactionDescription(),
+                result.getChosenCurrency()
+
+        );
+
+        if (!Objects.equals(paymentRequest.getPaymentMethod(), pkg.getPaymentMethod().getId())) {
+            pkg.setPaymentMethod(referenceResolver.resolve(PaymentMethod.class, paymentRequest.getPaymentMethod()));
+        }
+
+
+        if (result.getPaymentResult().isSuccessful()) {
+            pkg.setPaymentStatus(PaymentStatus.PAID);
+            pkg.setPaymentApproval(result.getPaymentMethod().getPaymentType() == TransactionType.CREDIT);
+
+            packageRepository.save(pkg);
+        }
+
+        return result.getPaymentResult();
+
     }
 }

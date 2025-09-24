@@ -206,5 +206,13 @@
 
   "error.no_driver_available": "Kein Fahrer verfügbar",
 
-  "PAYMENT_FAILED": "Zahlung fehlgeschlagen"
+  "PAYMENT_FAILED": "Zahlung fehlgeschlagen",
+  "package_not_approved_by_employee": "Paket nicht von Mitarbeiter genehmigt",
+  "payment_already_done": "Zahlung bereits abgeschlossen",
+  "receiver_cannot_change_responsibility": "Empfänger kann Zahlungszuständigkeit nicht ändern",
+  "only_sender_can_assign_to_receiver": "Nur der Absender kann Zahlungszuständigkeit dem Empfänger zuweisen",
+  "responsibility_changed_to_receiver": "Zuständigkeit auf Empfänger übertragen. Empfänger zahlt.",
+  "only_sender_can_assign_to_himself": "Nur der Absender kann die Zuständigkeit auf sich selbst übertragen",
+  "client_not_responsible_for_payment": "Kunde nicht verantwortlich für Zahlung"
+
 }

@@ -11,7 +11,8 @@ public class PaymentMethodMapper {
         return new PaymentMethodDTO(
                 method.getId(),
                 method.getNameEn(),
-                method.getNameAr()
+                method.getNameAr(),
+                method.getType()
         );
     }
 }

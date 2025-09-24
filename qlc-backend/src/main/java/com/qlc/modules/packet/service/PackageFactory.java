@@ -89,6 +89,7 @@ public class PackageFactory {
                 .senderAddress(request.getSenderAddress())
                 .receiverAddress(request.getReceiverAddress())
                 .paymentResponsibility(PaymentResponsibility.valueOf(request.getPaymentResponsibility()))
+                .paymentApproval(false)
                 .build();
     }
 

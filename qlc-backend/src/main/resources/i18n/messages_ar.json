@@ -219,6 +219,14 @@
 
   "error.no_driver_available": "لا يوجد سائق متاح",
 
-  "PAYMENT_FAILED": "فشل الدفع"
+  "PAYMENT_FAILED": "فشل الدفع",
+
+  "package_not_approved_by_employee": "الطرد غير معتمد من الموظف",
+  "payment_already_done": "تم الدفع بالفعل",
+  "receiver_cannot_change_responsibility": "المستلم لا يمكنه تغيير المسؤولية عن الدفع",
+  "only_sender_can_assign_to_receiver": "فقط المرسل يمكنه تعيين المسؤولية للمستلم",
+  "responsibility_changed_to_receiver": "تم تحويل المسؤولية إلى المستلم. يجب على المستلم الدفع.",
+  "only_sender_can_assign_to_himself": "فقط المرسل يمكنه تعيين المسؤولية لنفسه",
+  "client_not_responsible_for_payment": "العميل غير مسؤول عن الدفع"
 
 }

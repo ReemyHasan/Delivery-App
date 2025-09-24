@@ -36,6 +36,10 @@ public class Transaction {
     private PackageEntity packageEntity;
 
     private String payerPhone;
+    private String description;
+    private String currency;
+
+
 
     private String payerNationalId;
 
@@ -56,6 +60,57 @@ public class Transaction {
     @UpdateTimestamp
     protected LocalDateTime updatedAt;
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setPaymentMethod(PaymentMethod paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public void setClient(Client client) {
+        this.client = client;
+    }
+
+    public PackageEntity getPackageEntity() {
+        return packageEntity;
+    }
+
+    public void setPackageEntity(PackageEntity packageEntity) {
+        this.packageEntity = packageEntity;
+    }
+
+    public void setPayerPhone(String payerPhone) {
+        this.payerPhone = payerPhone;
+    }
+
+    public void setPayerNationalId(String payerNationalId) {
+        this.payerNationalId = payerNationalId;
+    }
+
+    public void setAmount(Double amount) {
+        this.amount = amount;
+    }
+
+    public void setTransactionType(TransactionType transactionType) {
+        this.transactionType = transactionType;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public String getCurrency() {
+        return currency;
+    }
+
+    public void setCurrency(String currency) {
+        this.currency = currency;
+    }
 
     public Transaction() {
     }
@@ -70,6 +125,9 @@ public class Transaction {
         this.amount = builder.amount;
         this.transactionType = builder.transactionType;
         this.status = builder.status;
+        this.description = builder.description;
+        this.currency = builder.currency;
+
     }
 
 
@@ -129,6 +187,14 @@ public class Transaction {
         this.employee = employee;
     }
 
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
     public static class Builder {
         private PaymentMethod paymentMethod;
         private PackageEntity packageEntity;
@@ -139,6 +205,8 @@ public class Transaction {
         private Double amount;
         private TransactionType transactionType =TransactionType.CASH;
         private TransactionStatus status = TransactionStatus.PENDING;
+        private String description;
+        private String currency;
 
         public Builder paymentMethod(PaymentMethod paymentMethod){
             this.paymentMethod = paymentMethod;
@@ -162,6 +230,14 @@ public class Transaction {
         }
         public Builder payerNationalId(String payerNationalId){
             this.payerNationalId = payerNationalId;
+            return this;
+        }
+        public Builder description(String description){
+            this.description = description;
+            return this;
+        }
+        public Builder currency(String currency){
+            this.currency = currency;
             return this;
         }
         public Builder amount(Double amount){

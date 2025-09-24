@@ -155,6 +155,8 @@ public class PackageEntity {
 
     private String rejectionReason;
 
+    private boolean paymentApproval;
+
     private LocalDateTime deliveredAt;
 
 
@@ -169,7 +171,7 @@ public class PackageEntity {
     public PackageEntity() {
     }
 
-    public PackageEntity(Long id, String name, String trackingNumber, String barcodeImagePath, DeliveryStatus deliveryStatus, PaymentStatus paymentStatus, LocationStatus locationStatus, DeliveryType deliveryType, TransportMode transportMode, boolean isUrgent, PaymentMethod paymentMethod, PackageShape packageShape, double height, double width, double length, double radius, double weight, double size, double actualFee, double baseFee, double billableFee, double extraDistanceFee, double discount, double estimatedFee, double extraDistance, Long feeCalcStrategyUsedId, Client sender, String senderMobile, String senderFullName, String senderNationalId, Boolean senderVerified, String senderAddress, String receiverAddress, Long receiverId, String receiverMobile, String receiverFullName, String receiverNationalId, Governorate originGovernorate, City originCity, Warehouse originWarehouse, Governorate destinationGovernorate, City destinationCity, Warehouse destinationWarehouse, Warehouse currentLocation, Employee assignedDriver, Employee approvedBy, Long packageGroupId, double lastDestinationLatitude, double lastDestinationLongitude, double pickupLatitude, double pickupLongitude, String rejectionReason, LocalDateTime deliveredAt, LocalDateTime deletedAt, LocalDateTime createdAt, LocalDateTime updatedAt, PaymentResponsibility paymentResponsibility) {
+    public PackageEntity(Long id, String name, String trackingNumber, String barcodeImagePath, DeliveryStatus deliveryStatus, PaymentStatus paymentStatus, LocationStatus locationStatus, DeliveryType deliveryType, TransportMode transportMode, boolean isUrgent, PaymentMethod paymentMethod, PackageShape packageShape, double height, double width, double length, double radius, double weight, double size, double actualFee, double baseFee, double billableFee, double extraDistanceFee, double discount, double estimatedFee, double extraDistance, Long feeCalcStrategyUsedId, Client sender, String senderMobile, String senderFullName, String senderNationalId, Boolean senderVerified, String senderAddress, String receiverAddress, Long receiverId, String receiverMobile, String receiverFullName, String receiverNationalId, Governorate originGovernorate, City originCity, Warehouse originWarehouse, Governorate destinationGovernorate, City destinationCity, Warehouse destinationWarehouse, Warehouse currentLocation, Employee assignedDriver, Employee approvedBy, Long packageGroupId, double lastDestinationLatitude, double lastDestinationLongitude, double pickupLatitude, double pickupLongitude, String rejectionReason, LocalDateTime deliveredAt, LocalDateTime deletedAt, LocalDateTime createdAt, LocalDateTime updatedAt, PaymentResponsibility paymentResponsibility, boolean paymentApproval) {
         this.id = id;
         this.name = name;
         this.trackingNumber = trackingNumber;
@@ -228,6 +230,7 @@ public class PackageEntity {
         this.updatedAt = updatedAt;
 
         this.paymentResponsibility = paymentResponsibility;
+        this.paymentApproval = paymentApproval;
 
     }
     public PackageEntity(Builder builder) {
@@ -284,7 +287,17 @@ public class PackageEntity {
         this.rejectionReason = builder.rejectionReason;
         this.deliveredAt = builder.deliveredAt;
         this.paymentResponsibility = builder.paymentResponsibility;
+        this.paymentApproval = builder.paymentApproval;
 
+
+    }
+
+    public boolean getPaymentApproval() {
+        return paymentApproval;
+    }
+
+    public void setPaymentApproval(boolean paymentApproval) {
+        this.paymentApproval = paymentApproval;
     }
 
     public Long getId() {
@@ -743,6 +756,7 @@ public class PackageEntity {
         private boolean isUrgent = false;
         private PaymentMethod paymentMethod;
         private PaymentResponsibility paymentResponsibility;
+        private boolean paymentApproval;
 
         private PackageShape packageShape = PackageShape.BOX;
         private double height;
@@ -825,6 +839,11 @@ public class PackageEntity {
         }
         public Builder paymentMethod(PaymentMethod paymentMethod){
             this.paymentMethod = paymentMethod;
+            return this;
+        }
+
+        public Builder paymentApproval(boolean paymentApproval){
+            this.paymentApproval = paymentApproval;
             return this;
         }
 

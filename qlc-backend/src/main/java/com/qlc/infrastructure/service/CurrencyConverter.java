@@ -11,14 +11,23 @@ import java.util.Map;
 public class CurrencyConverter {
 
     private final RestTemplate restTemplate = new RestTemplate();
-    private final double rateOneDollarForSYP = 11170;
+    public final static double rateOneDollarForSYP = 11170;
 
-    public double convertSypToUsd(double amountInSyp) {
-        return (amountInSyp / rateOneDollarForSYP);
+    public static double getConversionRate() {
+        return 11170;
+    }
+    public static double convertSypToUsd(double amountInSyp) {
+        return (amountInSyp / 11170);
     }
 
-    public double convertUsdToSyp(double amountInUsd) {
-        return (amountInUsd * rateOneDollarForSYP);
+    public static double convertUsdToSyp(double amountInUsd) {
+        return (amountInUsd * 11170);
 
     }
+
+    public static boolean isAmountCloseEnough(double expected, double provided) {
+        double tolerance = 0.0001;
+        return Math.abs(expected - provided) <= tolerance;
+    }
+
 }

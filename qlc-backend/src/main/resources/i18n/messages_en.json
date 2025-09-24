@@ -222,5 +222,15 @@
   "AIR": "Air shipping",
 
   "error.no_driver_available":"Error, No driver available",
-  "PAYMENT_FAILED": "Payment failed"
+  "PAYMENT_FAILED": "Payment failed",
+
+  "cannot_proceed_with_this_step_payment_required": "You cannot proceed payment Step, it is a required step.",
+
+  "package_not_approved_by_employee": "Package not approved by employee",
+  "payment_already_done": "Payment already completed",
+  "receiver_cannot_change_responsibility": "Receiver cannot change payment responsibility",
+  "only_sender_can_assign_to_receiver": "Only sender can assign payment responsibility to receiver",
+  "responsibility_changed_to_receiver": "Responsibility changed to receiver. Receiver will pay.",
+  "only_sender_can_assign_to_himself": "Only sender can assign responsibility to himself",
+  "client_not_responsible_for_payment": "Client not responsible for payment"
 }

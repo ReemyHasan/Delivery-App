@@ -1,6 +1,7 @@
 package com.qlc.modules.payment.model;
 
 import com.qlc.general.enums.PaymentType;
+import com.qlc.general.enums.TransactionType;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -22,7 +23,7 @@ public class PaymentMethod {
     private String logoPath;
 
     @Enumerated(EnumType.STRING)
-    private PaymentType type;
+    private TransactionType type;
     @CreationTimestamp
     @Column(updatable = false)
     protected LocalDateTime createdAt;
@@ -33,7 +34,7 @@ public class PaymentMethod {
     public PaymentMethod() {
     }
 
-    public PaymentMethod(Long id, String nameAr, String nameEn, boolean isActive, String logoPath, PaymentType type, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public PaymentMethod(Long id, String nameAr, String nameEn, boolean isActive, String logoPath, TransactionType type, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.nameAr = nameAr;
         this.nameEn = nameEn;
@@ -109,7 +110,7 @@ public class PaymentMethod {
         private String nameEn;
         private boolean isActive = false;
         private String logoPath;
-        private PaymentType type;
+        private TransactionType type;
 
         public Builder nameAr(String nameAr){
             this.nameAr = nameAr;
@@ -120,7 +121,7 @@ public class PaymentMethod {
             return this;
         }
 
-        public Builder type(PaymentType type){
+        public Builder type(TransactionType type){
             this.type = type;
             return this;
         }
@@ -140,11 +141,11 @@ public class PaymentMethod {
     }
 
 
-    public PaymentType getType() {
+    public TransactionType getType() {
         return type;
     }
 
-    public void setType(PaymentType type) {
+    public void setType(TransactionType type) {
         this.type = type;
     }
 
