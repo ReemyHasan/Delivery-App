@@ -6,6 +6,7 @@ import com.qlc.general.exception.CustomException;
 import com.qlc.general.utils.GenericSpecification;
 import com.qlc.general.utils.ReferenceResolver;
 import com.qlc.infrastructure.service.BarcodeGenerator;
+import com.qlc.infrastructure.service.CurrencyConverter;
 import com.qlc.infrastructure.service.PdfService;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.client.service.ClientDetailsService;
@@ -432,4 +433,33 @@ public class PackageService {
         return result.getPaymentResult();
 
     }
+
+    public PricePerDollar getPricePerDollar(Long packageId, Client client) {
+        PackageEntity pkg = packageRepository.findById(packageId)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
+
+        if (!pkg.getSender().getId().equals(client.getId())) {
+            throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
+        }
+
+        double priceInSyp = pkg.getActualFee();
+        double priceInDollar = CurrencyConverter.convertSypToUsd(priceInSyp);
+        double ratio = CurrencyConverter.getConversionRate();
+
+        return new PricePerDollar(priceInDollar, ratio);
+    }
+
+    public PackageDTO viewPackageByTrackingId(Client client, String trackingId) {
+
+        PackageEntity pkg = packageRepository.findByTrackingNumber(trackingId)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
+
+        if (!pkg.getSender().getId().equals(client.getId()) &&
+                (pkg.getReceiverId() == null ||!pkg.getReceiverId().equals(client.getId()))) {
+            throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
+        }
+
+        return packageMapper.toDto(pkg);
+    }
+
 }

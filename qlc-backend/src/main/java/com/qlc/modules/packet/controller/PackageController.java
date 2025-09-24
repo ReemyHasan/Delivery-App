@@ -7,10 +7,7 @@ import com.qlc.modules.client.model.Client;
 import com.qlc.modules.packet.dto.request.CreatePackageRequest;
 import com.qlc.modules.packet.dto.request.FilterPackagesList;
 import com.qlc.modules.packet.dto.request.CheckPackageBillRequest;
-import com.qlc.modules.packet.dto.response.PackageBillDTO;
-import com.qlc.modules.packet.dto.response.PackageDTO;
-import com.qlc.modules.packet.dto.response.PackageHistoryTrackDTO;
-import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
+import com.qlc.modules.packet.dto.response.*;
 import com.qlc.modules.packet.service.PackageService;
 import com.qlc.modules.payment.dto.request.PaymentRequest;
 import com.qlc.modules.payment.dto.response.PaymentResult;
@@ -231,5 +228,22 @@ public class PackageController {
         return ResponseEntity.ok(new ApiResponse<>(true, "payment_success", result));
     }
 
+    @GetMapping(RouteConstants.ClientPackage.GET_PRICE_PER_DOLLAR)
+    public ResponseEntity<ApiResponse<PricePerDollar>> getPricePerDollar(
+            @AuthenticationPrincipal Client client,
+            @PathVariable Long packageId) throws BadRequestException {
+        PricePerDollar result = packageService.getPricePerDollar(packageId, client);
+        return ResponseEntity.ok(new ApiResponse<>(true, "", result));
+    }
 
+
+    @GetMapping(RouteConstants.ClientPackage.VIEW_PACKAGE_BY_TRACKING_ID)
+    public ResponseEntity<ApiResponse<PackageDTO>> viewPackageByTrackingId(
+            @PathVariable String trackingId,
+            @AuthenticationPrincipal Client client) {
+
+        PackageDTO packageDTO = packageService.viewPackageByTrackingId(client, trackingId);
+
+        return ResponseEntity.ok(new ApiResponse<>(true, "", packageDTO));
+    }
 }
