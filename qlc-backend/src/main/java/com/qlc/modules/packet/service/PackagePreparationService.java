@@ -244,8 +244,7 @@ public class PackagePreparationService {
                     request.getOriginGovernorateId(),
                     request.getOriginCityId(),
                     request.getPickupLatitude(),
-                    request.getPickupLongitude(),
-                    false
+                    request.getPickupLongitude()
             ));
         }
 
@@ -254,8 +253,7 @@ public class PackagePreparationService {
                     request.getDestinationGovernorateId(),
                     request.getDestinationCityId(),
                     request.getLastDestinationLatitude(),
-                    request.getLastDestinationLongitude(),
-                    false
+                    request.getLastDestinationLongitude()
             ));
         }
     }

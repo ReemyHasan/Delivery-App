@@ -35,7 +35,7 @@ public class MediaService {
         String filename = trackingNumber + imageFormat;
         String path = String.format("%s/%s",
                 folder, UUID.randomUUID() + "_" + filename);
-        System.out.println("BA: "+ path);
+
 
         return storageStrategy.write(path, bytes);
 

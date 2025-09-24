@@ -96,6 +96,8 @@ public class EmployeePackageService {
 
 
         employeeDetailsService.validatePermission(employee, "package.update_location");
+
+        validatePaymentStep(pkg);
         List<Map<String, Long>> expectedRoute = fromJson(pkg.getExpectedRouteJson(), new TypeReference<List<Map<String, Long>>>() {
         });
         List<Map<String, Long>> actualRoute = fromJson(pkg.getActualRouteJson(), new TypeReference<List<Map<String, Long>>>() {
@@ -205,7 +207,7 @@ public class EmployeePackageService {
 
         } else {
             pkg.setDeliveryStatus(DeliveryStatus.VERIFIED_AND_APPROVED);
-
+            pkg.setActualFee(pkg.getEstimatedFee());
             List<Map<String, Long>> route = routePlannerService.buildRoute(
                     pkg.getOriginWarehouse(),
                     pkg.getDestinationWarehouse()

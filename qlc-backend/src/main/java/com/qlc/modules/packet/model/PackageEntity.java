@@ -142,8 +142,6 @@ public class PackageEntity {
     private Employee approvedBy;
 
 
-    private Long packageGroupId;
-
 
 //    @Column(precision = 10, scale = 7)
     private double lastDestinationLatitude;
@@ -260,7 +258,6 @@ public class PackageEntity {
         this.currentLocation = currentLocation;
         this.assignedDriver = assignedDriver;
         this.approvedBy = approvedBy;
-        this.packageGroupId = packageGroupId;
         this.lastDestinationLatitude = lastDestinationLatitude;
         this.lastDestinationLongitude = lastDestinationLongitude;
         this.pickupLatitude = pickupLatitude;
@@ -321,7 +318,6 @@ public class PackageEntity {
         this.currentLocation = builder.currentLocation;
         this.assignedDriver = builder.assignedDriver;
         this.approvedBy = builder.approvedBy;
-        this.packageGroupId = builder.packageGroupId;
         this.lastDestinationLatitude = builder.lastDestinationLatitude;
         this.lastDestinationLongitude = builder.lastDestinationLongitude;
         this.pickupLatitude = builder.pickupLatitude;
@@ -706,13 +702,6 @@ public class PackageEntity {
         this.approvedBy = approvedBy;
     }
 
-    public Long getPackageGroupId() {
-        return packageGroupId;
-    }
-
-    public void setPackageGroupId(Long packageGroupId) {
-        this.packageGroupId = packageGroupId;
-    }
 
     public double getLastDestinationLatitude() {
         return lastDestinationLatitude;

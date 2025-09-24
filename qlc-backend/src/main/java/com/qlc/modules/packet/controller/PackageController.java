@@ -226,7 +226,7 @@ public class PackageController {
     public ResponseEntity<ApiResponse<PaymentResult>> payForPackage(
             @AuthenticationPrincipal Client client,
             @PathVariable Long packageId,
-            PaymentRequest paymentRequest) throws BadRequestException {
+            @RequestBody PaymentRequest paymentRequest) throws BadRequestException {
         PaymentResult result = packageService.processPayment(packageId, client,paymentRequest);
         return ResponseEntity.ok(new ApiResponse<>(true, "payment_success", result));
     }

@@ -35,13 +35,12 @@ public class SearchClosestService {
                 throw new CustomException(getMessage("error.no_driver_available"));
             }
         } else {
-            Long warehouseId = findClosestPacketShopId(governorateId, cityId, latitude, longitude, true);
+            Long warehouseId = findClosestPacketShopId(governorateId, cityId, latitude, longitude);
             warehouse = referenceResolver.find(Warehouse.class, warehouseId);
         }
 
 
-        Optional<Employee> driver = warehouse.getEmployees().stream()
-                .filter(e -> e.getRole().getName().equals("Driver")) // adapt if role enum/class differs
+        Optional<Employee> driver = warehouse.getDrivers().stream()
                 .findFirst();
 
         if (driver.isPresent()) {
@@ -54,21 +53,21 @@ public class SearchClosestService {
 
     }
 
-    public Long findClosestPacketShopId(Long governorateId, Long cityId, Double latitude, Double longitude, boolean requireDriver) {
+    public Long findClosestPacketShopId(Long governorateId, Long cityId, Double latitude, Double longitude) {
         List<WarehouseEmployeeDTO> warehouses = warehouseService.getEmployeeSuggestedWarehouses(new FilterWarehousesList(governorateId, cityId));
 
-        WarehouseEmployeeDTO closest = findClosestAllowedWarehouse(warehouses, latitude, longitude, requireDriver);
+        WarehouseEmployeeDTO closest = findClosestAllowedWarehouse(warehouses, latitude, longitude);
 
         if (closest == null) {
             FilterWarehousesList filter = new FilterWarehousesList();
             filter.setGovernorateId(governorateId);
             warehouses = warehouseService.getEmployeeSuggestedWarehouses(filter);
 
-            closest = findClosestAllowedWarehouse(warehouses, latitude, longitude, requireDriver);
+            closest = findClosestAllowedWarehouse(warehouses, latitude, longitude);
         }
 
         if (closest == null) {
-            throw new CustomException(getMessage(requireDriver ? "error.no_driver_available" : "error.no_packet_shop_available"));
+            throw new CustomException(getMessage("error.no_packet_shop_available"));
         }
 
         return closest.getId();
@@ -80,11 +79,9 @@ public class SearchClosestService {
      */
     private WarehouseEmployeeDTO findClosestAllowedWarehouse(List<WarehouseEmployeeDTO> warehouses,
                                                              Double latitude,
-                                                             Double longitude,
-                                                             boolean requireDriver) {
+                                                             Double longitude) {
         return warehouses.stream()
                 .filter(w -> isAllowedWarehouseType(w.getType()))
-                .filter(w -> !requireDriver || !referenceResolver.resolve(Warehouse.class, w.getId()).getDrivers().isEmpty())
                 .min(Comparator.comparingDouble(w ->
                         GeoUtils.calculateDistance(latitude, longitude, w.getLatitude(), w.getLongitude())))
                 .orElse(null);

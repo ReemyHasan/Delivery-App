@@ -2,6 +2,7 @@ package com.qlc.modules.payment.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.qlc.general.enums.Currency;
+import com.qlc.general.enums.PaymentResponsibility;
 import com.qlc.general.enums.TransactionType;
 import com.qlc.general.exception.CustomException;
 import com.qlc.infrastructure.service.RedisCacheService;
@@ -22,8 +23,10 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
+import static com.qlc.general.utils.PublicFunctions.isEmpty;
 import static com.qlc.infrastructure.service.CurrencyConverter.*;
 
 @Service
@@ -79,9 +82,17 @@ public class PaymentService {
     }
 
     public PaymentResponse handlePaymentByMethod(Long clientId, PaymentRequest paymentRequest, PackageEntity packageEntity) throws BadRequestException {
-        PaymentMethodDTO method = validateActivePaymentMethod(paymentRequest.getPaymentMethod());
 
-        if (!method.getPaymentType().equals(TransactionType.CASH) && paymentRequest.getCurrency() != null && !paymentRequest.getCurrency().isEmpty()) {
+        PaymentMethodDTO method = PaymentMethodMapper.toDto(packageEntity.getPaymentMethod());
+
+
+        if(paymentRequest.getPaymentMethod()!= null){
+            method = validateActivePaymentMethod(paymentRequest.getPaymentMethod());
+
+        }
+
+
+        if (!method.getPaymentType().equals(TransactionType.CASH) && !isEmpty(paymentRequest.getCurrency()) ) {
             throw new CustomException("Currency selection allowed only for Cash payments");
         }
 
@@ -89,7 +100,7 @@ public class PaymentService {
         String currency = paymentRequest.getCurrency();
         String chosenCurrency = "SYP";
 
-        double paidAmount ;
+        double paidAmount;
         if (Currency.USD.name().equalsIgnoreCase(currency)) {
             paidAmount  = convertSypToUsd(expectedFee);
             chosenCurrency = "USD";
@@ -100,13 +111,17 @@ public class PaymentService {
 
         double provided = paymentRequest.getAmount();
         if (!isAmountCloseEnough(paidAmount , provided)) {
-            throw new BadRequestException(getMessage("payment_amount_mismatch"));
+            throw new BadRequestException(
+                    String.format("Payment mismatch: expected %.4f %s but received %.4f %s",
+                            paidAmount, chosenCurrency, provided, chosenCurrency)
+            );
         }
 
+        String methodName = method.getNameEn();
         PaymentStrategy strategy = strategies.stream()
-                .filter(s -> s.supports(method.getNameEn()))
+                .filter(s -> s.supports(methodName))
                 .findFirst()
-                .orElseThrow(() -> new CustomException("Unsupported payment method: " + method.getNameEn()));
+                .orElseThrow(() -> new CustomException("Unsupported payment method: " + methodName));
 
         PaymentResult result = strategy.pay(packageEntity, paidAmount, clientId);
 

@@ -40,8 +40,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import static com.qlc.general.utils.PublicFunctions.getMessage;
-import static com.qlc.general.utils.PublicFunctions.safeString;
+import static com.qlc.general.utils.PublicFunctions.*;
 
 @Service
 public class PackageService {
@@ -365,10 +364,13 @@ public class PackageService {
         }
 
         PaymentResponsibility currentResponsibility = pkg.getPaymentResponsibility();
-        PaymentResponsibility newResponsibility = PaymentResponsibility.valueOf(paymentRequest.getPaymentResponsibility());
+        PaymentResponsibility newResponsibility = pkg.getPaymentResponsibility();
+        if(!isEmpty(paymentRequest.getPaymentResponsibility()))
+            newResponsibility = PaymentResponsibility.valueOf(paymentRequest.getPaymentResponsibility());
+
 
         boolean isSender = pkg.getSender().getId().equals(client.getId());
-        boolean isReceiver = pkg.getReceiverId().equals(client.getId());
+            boolean isReceiver = pkg.getReceiverId() != null ? pkg.getReceiverId().equals(client.getId()) : false;
 
         if (isReceiver && currentResponsibility != newResponsibility) {
             throw new AccessDeniedException(getMessage("receiver_cannot_change_responsibility"));
@@ -403,11 +405,10 @@ public class PackageService {
 
 
         PaymentResponse result = paymentService.handlePaymentByMethod(client.getId(), paymentRequest, pkg);
-
         transactionService.createTransaction(
                 pkg,
                 client,
-                paymentRequest.getPaymentMethod(),
+                result.getPaymentMethod().getId(),
                 pkg.getActualFee(),
                 result.getPaymentResult().isSuccessful() ? TransactionStatus.COMPLETED : TransactionStatus.FAILED,
                 result.getPaymentMethod().getPaymentType(),
@@ -416,8 +417,8 @@ public class PackageService {
 
         );
 
-        if (!Objects.equals(paymentRequest.getPaymentMethod(), pkg.getPaymentMethod().getId())) {
-            pkg.setPaymentMethod(referenceResolver.resolve(PaymentMethod.class, paymentRequest.getPaymentMethod()));
+        if (!Objects.equals(result.getPaymentMethod(), pkg.getPaymentMethod().getId())) {
+            pkg.setPaymentMethod(referenceResolver.resolve(PaymentMethod.class, result.getPaymentMethod().getId()));
         }
 
 

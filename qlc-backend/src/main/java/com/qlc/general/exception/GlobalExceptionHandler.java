@@ -100,7 +100,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
     public ResponseEntity<ApiResponse<Void>> handleAccessDeniedException(Exception ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(ApiResponse.error(getMessage("resources_not_allowed")));
+                .body(ApiResponse.error(ex.getMessage()));
     }
 
     // Authentication Failure (401)

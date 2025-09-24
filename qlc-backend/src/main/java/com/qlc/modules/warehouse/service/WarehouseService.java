@@ -114,8 +114,8 @@ public class WarehouseService {
         ));
     }
 
-    public Warehouse findById(Long warehouseId) {
-        Optional<Warehouse> warehouseOpt = warehouseRepository.findById(warehouseId);
+    public Warehouse findWithEmployees(Long warehouseId) {
+        Optional<Warehouse> warehouseOpt = warehouseRepository.findWithEmployees(warehouseId);
 
         return warehouseOpt.orElseThrow(() -> new EntityNotFoundException(
                 getMessage("warehouse_not_exist")

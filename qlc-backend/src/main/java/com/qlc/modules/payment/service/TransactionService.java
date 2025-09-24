@@ -1,5 +1,6 @@
 package com.qlc.modules.payment.service;
 
+import com.qlc.general.enums.PaymentResponsibility;
 import com.qlc.general.enums.TransactionStatus;
 import com.qlc.general.enums.TransactionType;
 import com.qlc.general.utils.ReferenceResolver;
@@ -28,15 +29,33 @@ public class TransactionService {
 
     @Transactional
     public Transaction createTransaction(PackageEntity packageEntity, Client client, Long methodId, Double amount, TransactionStatus status, TransactionType transactionType, String description, String currency) {
+        PaymentMethod paymentMethod = referenceResolver.resolve(PaymentMethod.class, methodId);
         Transaction transaction = new Transaction();
         transaction.setPackageEntity(packageEntity);
         transaction.setClient(client);
-        transaction.setPaymentMethod(referenceResolver.resolve(PaymentMethod.class, methodId));
+        transaction.setPaymentMethod(paymentMethod);
         transaction.setAmount(amount);
         transaction.setStatus(status);
         transaction.setTransactionType(transactionType);
         transaction.setDescription(description);
         transaction.setCurrency(currency);
+
+        if (packageEntity.getPaymentResponsibility() == PaymentResponsibility.SENDER &&
+                packageEntity.getSender() != null &&
+                packageEntity.getSender().getId().equals(client.getId())) {
+
+            // Sender is paying
+            transaction.setPayerPhone(packageEntity.getSenderMobile());
+            transaction.setPayerNationalId(packageEntity.getSenderNationalId());
+
+        } else if (packageEntity.getPaymentResponsibility() == PaymentResponsibility.RECEIVER &&
+                packageEntity.getReceiverId() != null &&
+                packageEntity.getReceiverId().equals(client.getId())) {
+
+            // Receiver is paying
+            transaction.setPayerPhone(packageEntity.getReceiverMobile());
+            transaction.setPayerNationalId(packageEntity.getReceiverNationalId());
+        }
 
         return transactionRepository.save(transaction);
     }

@@ -49,10 +49,8 @@ public class LocalFileStorageStrategy implements FileStorageStrategy {
             Path fullPath = resolvePath(relativePath);
 
             Files.createDirectories(fullPath.getParent());
-            System.out.println("C: "+ fullPath);
 
             Files.write(fullPath, fileBytes);
-            System.out.println("D: "+ fullPath);
 
             return relativePath;
         } catch (IOException e) {

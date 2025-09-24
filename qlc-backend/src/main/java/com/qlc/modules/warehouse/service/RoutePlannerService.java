@@ -66,7 +66,7 @@ public class RoutePlannerService {
 
     private Warehouse findMainHub(Warehouse warehouse) {
         if (warehouse.getType() == WarehouseType.MAIN_HUB) return warehouse;
-        return warehouse.getMainWarehouse(); // for Packet Shop or Gov Hub
+        return warehouse.getMainWarehouse();
     }
 
 
