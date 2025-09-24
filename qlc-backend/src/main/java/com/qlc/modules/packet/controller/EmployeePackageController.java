@@ -10,6 +10,7 @@ import com.qlc.modules.packet.dto.response.PackageDTO;
 import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.service.EmployeePackageService;
 import com.qlc.modules.payment.dto.response.PaymentResult;
+import jakarta.validation.Valid;
 import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -42,31 +43,46 @@ public class EmployeePackageController {
     @PutMapping(RouteConstants.EmployeePackage.UPDATE_PACKAGE)
     public ResponseEntity<ApiResponse<PackageDTO>> updatePackage(@AuthenticationPrincipal Employee employee,
                                                            @PathVariable Long packageId,
-                                                           @RequestBody EmployeeUpdatePackageRequest request) throws BadRequestException {
+                                                                 @Valid @RequestBody EmployeeUpdatePackageRequest request) throws BadRequestException {
         PackageDTO packageDTO = verificationService.updatePackageByEmployee(packageId, request, employee);
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_has_handled_successfully"), packageDTO));
     }
 
-    @PostMapping(RouteConstants.EmployeePackage.RECEIVE_PACKAGE_AT_LOCATION)
-    public ResponseEntity<ApiResponse<Void>> receivePackageAtLocation(@AuthenticationPrincipal Employee employee,
-                                                                 @PathVariable Long packageId) throws BadRequestException {
-        verificationService.receivePackageAtLocation(packageId, employee);
-        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_has_handled_successfully"), null));
+    @PostMapping(RouteConstants.EmployeePackage.CHANGE_LOCATION)
+    public ResponseEntity<ApiResponse<Void>> changePackageLocation(@AuthenticationPrincipal Employee employee,
+                                                                      @PathVariable Long packageId,
+                                                                      @Valid @RequestBody ChangePackageLocationRequest request) throws BadRequestException {
+        verificationService.changePackageLocation(packageId, employee, request);
+        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_location_update_successfully"), null));
     }
 
-    @PostMapping(RouteConstants.EmployeePackage.SEND_PACKAGE_TO_LOCATION)
-    public ResponseEntity<ApiResponse<Void>> sendPackageToLocation(@AuthenticationPrincipal Employee employee,
-                                                                   @PathVariable Long packageId,
-                                                                   @RequestBody UpdatePackageLocationRequest request) throws BadRequestException {
-        verificationService.sendPackageToLocation(packageId, request, employee);
-        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_has_handled_successfully"), null));
-    }
+//    @PostMapping(RouteConstants.EmployeePackage.RECEIVE_PACKAGE_AT_LOCATION)
+//    public ResponseEntity<ApiResponse<Void>> receivePackageAtLocation(@AuthenticationPrincipal Employee employee,
+//                                                                 @PathVariable Long packageId) throws BadRequestException {
+//        verificationService.receivePackageAtLocation(packageId, employee);
+//        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_has_handled_successfully"), null));
+//    }
+//
+//    @PostMapping(RouteConstants.EmployeePackage.SEND_PACKAGE_TO_LOCATION)
+//    public ResponseEntity<ApiResponse<Void>> sendPackageToLocation(@AuthenticationPrincipal Employee employee,
+//                                                                   @PathVariable Long packageId,
+//                                                                   @RequestBody UpdatePackageLocationRequest request) throws BadRequestException {
+//        verificationService.sendPackageToLocation(packageId, request, employee);
+//        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_has_handled_successfully"), null));
+//    }
 
     @GetMapping(RouteConstants.EmployeePackage.GET_PACKAGE)
     public ResponseEntity<ApiResponse<PackageDTO>> getPackage(
             @AuthenticationPrincipal Employee employee,
             @PathVariable Long packageId) throws BadRequestException {
         PackageDTO packageDTO = verificationService.getPackage(packageId, employee);
+        return ResponseEntity.ok(new ApiResponse<>(true, "", packageDTO));
+    }
+    @GetMapping(RouteConstants.EmployeePackage.GET_TRACKING_PACKAGE)
+    public ResponseEntity<ApiResponse<PackageDTO>> getPackage(
+            @AuthenticationPrincipal Employee employee,
+            @PathVariable String trackingNumber) throws BadRequestException {
+        PackageDTO packageDTO = verificationService.getPackage(trackingNumber, employee);
         return ResponseEntity.ok(new ApiResponse<>(true, "", packageDTO));
     }
 
@@ -148,12 +164,12 @@ public class EmployeePackageController {
 
     }
 
-//    @PostMapping(RouteConstants.EmployeePackage.EMPLOYEE_APPROVE_CASH_PAYMENT)
-//    public ResponseEntity<ApiResponse<PaymentResult>> approveCashPayment(
-//            @AuthenticationPrincipal Employee employee,
-//            @PathVariable Long packageId) throws BadRequestException {
-//        verificationService.approveCashPayment(packageId, employee);
-//        return ResponseEntity.ok(new ApiResponse<>(true, "payment_success", null));
-//    }
+    @PostMapping(RouteConstants.EmployeePackage.EMPLOYEE_APPROVE_CASH_PAYMENT)
+    public ResponseEntity<ApiResponse<PaymentResult>> approveCashPayment(
+            @AuthenticationPrincipal Employee employee,
+            @PathVariable Long packageId) throws BadRequestException {
+        verificationService.approveCashPayment(packageId, employee);
+        return ResponseEntity.ok(new ApiResponse<>(true, "payment_success", null));
+    }
 
 }

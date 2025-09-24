@@ -37,6 +37,7 @@ public class WarehouseMapper {
                                 .phoneNumber(warehouse.getManager().getPhoneNumber())
                                 .build()
                         : null)
+                .mainWarehouse(warehouse.getMainWarehouse() != null ?toClientDTO(warehouse.getMainWarehouse()) : null)
                 .build();
     }
 

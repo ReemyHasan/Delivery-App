@@ -18,11 +18,12 @@ public class WarehouseEmployeeDTO {
     private String address;
 
     private ManagerDTO manager;
+    private WarehouseClientDTO mainWarehouse;
 
     public WarehouseEmployeeDTO() {
     }
 
-    public WarehouseEmployeeDTO(Long id, String name, String code, WarehouseType type, GovernorateDTO governorate, CityDTO city, double latitude, double longitude, String address, ManagerDTO manager) {
+    public WarehouseEmployeeDTO(Long id, String name, String code, WarehouseType type, GovernorateDTO governorate, CityDTO city, double latitude, double longitude, String address, ManagerDTO manager, WarehouseClientDTO mainWarehouse) {
         this.id = id;
         this.name = name;
         this.code = code;
@@ -33,6 +34,8 @@ public class WarehouseEmployeeDTO {
         this.longitude = longitude;
         this.address = address;
         this.manager = manager;
+        this.mainWarehouse = mainWarehouse;
+
     }
 
     public WarehouseEmployeeDTO(Builder builder) {
@@ -46,6 +49,8 @@ public class WarehouseEmployeeDTO {
         this.longitude = builder.longitude;
         this.address = builder.address;
         this.manager = builder.manager;
+        this.mainWarehouse = mainWarehouse;
+
     }
 
     public Long getId() {
@@ -210,6 +215,7 @@ public class WarehouseEmployeeDTO {
         private double longitude;
         private String address;
         private ManagerDTO manager;
+        private WarehouseClientDTO mainWarehouse;
 
         public Builder id(Long id){
             this.id = id;
@@ -239,6 +245,11 @@ public class WarehouseEmployeeDTO {
             this.latitude = latitude;
             return this;
         }
+        public Builder mainWarehouse(WarehouseClientDTO mainWarehouse){
+            this.mainWarehouse = mainWarehouse;
+            return this;
+        }
+
         public Builder longitude(double longitude){
             this.longitude = longitude;
             return this;

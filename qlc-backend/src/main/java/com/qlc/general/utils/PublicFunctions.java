@@ -1,5 +1,8 @@
 package com.qlc.general.utils;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ibm.icu.text.ArabicShaping;
 import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
@@ -96,4 +99,35 @@ public class PublicFunctions {
             return input;
         }
     }
+
+
+    public static String toJson(Object obj) {
+        ObjectMapper objectMapper = new ObjectMapper();
+
+        try {
+            return objectMapper.writeValueAsString(obj);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error serializing to JSON", e);
+        }
+    }
+
+    public static <T> T fromJson(String json, TypeReference<T> typeRef) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            return objectMapper.readValue(json, typeRef);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error deserializing from JSON", e);
+        }
+    }
+//    public static <T> T fromJson(String json, Class<T> clazz) {
+//        try {
+//            ObjectMapper objectMapper = new ObjectMapper();
+//
+//            return objectMapper.readValue(json, clazz);
+//        } catch (JsonProcessingException e) {
+//            throw new RuntimeException("Error deserializing from JSON", e);
+//        }
+//    }
+
 }

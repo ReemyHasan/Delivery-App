@@ -20,6 +20,9 @@ public class FilterWarehousesList  implements Filterable<Warehouse> {
         this.governorateId = governorateId;
         this.cityId = cityId;
     }
+    public FilterWarehousesList(Long governorateId) {
+        this.governorateId = governorateId;
+    }
 
     public FilterWarehousesList() {
 

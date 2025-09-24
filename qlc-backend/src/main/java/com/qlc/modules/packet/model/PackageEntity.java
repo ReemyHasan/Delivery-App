@@ -132,6 +132,12 @@ public class PackageEntity {
     private Employee assignedDriver;
 
     @ManyToOne
+    @JoinColumn(name = "assigned_final_driver_id")
+    private Employee assignedFinalDriver;
+
+
+
+    @ManyToOne
     @JoinColumn(name = "approved_by")
     private Employee approvedBy;
 
@@ -167,6 +173,42 @@ public class PackageEntity {
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+
+    @Lob
+    @Column(name = "expected_route", columnDefinition = "json")
+    private String expectedRouteJson;
+
+    @Lob
+    @Column(name = "actual_route", columnDefinition = "json")
+    private String actualRouteJson;
+
+    public Employee getAssignedFinalDriver() {
+        return assignedFinalDriver;
+    }
+
+    public void setAssignedFinalDriver(Employee assignedFinalDriver) {
+        this.assignedFinalDriver = assignedFinalDriver;
+    }
+
+    public String getActualRouteJson() {
+        return actualRouteJson;
+    }
+
+    public void setActualRouteJson(String actualRouteJson) {
+        this.actualRouteJson = actualRouteJson;
+    }
+
+    public String getExpectedRouteJson() {
+        return expectedRouteJson;
+    }
+
+    public void setExpectedRouteJson(String expectedRouteJson) {
+        this.expectedRouteJson = expectedRouteJson;
+    }
+
+    public boolean isPaymentApproval() {
+        return paymentApproval;
+    }
 
     public PackageEntity() {
     }

@@ -51,6 +51,9 @@ public class Warehouse {
     @Column(nullable = false)
     private WarehouseType type;
 
+    @ManyToOne
+    @JoinColumn(name = "main_warehouse_id")
+    private Warehouse mainWarehouse;
     private String address;
 
 //    @Column(precision = 10, scale = 7)
@@ -94,10 +97,18 @@ public class Warehouse {
     @OneToMany(mappedBy = "warehouse")
     private Set<Employee> employees;
 
+    public Warehouse getMainWarehouse() {
+        return mainWarehouse;
+    }
+
+    public void setMainWarehouse(Warehouse mainWarehouse) {
+        this.mainWarehouse = mainWarehouse;
+    }
+
     public Warehouse() {
     }
 
-    public Warehouse(Long id, String name, String code, Governorate governorate, City city, WarehouseType type, String address, double latitude, double longitude, String contactInfo, String contractFile, LocalDate rentExpiryDate, LocalDate rentReminderDate, Employee manager, WarehouseStatus status, Integer order, LocalDateTime deletedAt, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public Warehouse(Long id, String name, String code, Governorate governorate, City city, WarehouseType type, String address, double latitude, double longitude, String contactInfo, String contractFile, LocalDate rentExpiryDate, LocalDate rentReminderDate, Employee manager, WarehouseStatus status, Integer order, LocalDateTime deletedAt, LocalDateTime createdAt, LocalDateTime updatedAt, Warehouse mainWarehouse) {
         this.id = id;
         this.name = name;
         this.code = code;
@@ -117,6 +128,8 @@ public class Warehouse {
         this.deletedAt = deletedAt;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.mainWarehouse = mainWarehouse;
+
     }
 
     public Warehouse(Builder builder) {
@@ -135,6 +148,8 @@ public class Warehouse {
         this.manager = builder.manager;
         this.status = builder.status;
         this.order = builder.order;
+        this.mainWarehouse = builder.mainWarehouse;
+
     }
 
     public Long getId() {
@@ -275,7 +290,7 @@ public class Warehouse {
 
     public Set<Employee> getDrivers() {
         return employees.stream()
-                .filter(e -> "Driver".equals(e.getRole().getName()))
+                .filter(e -> e.getRole() != null && e.getRole().getName().endsWith("Driver"))
                 .collect(Collectors.toSet());
 
     }
@@ -312,7 +327,12 @@ public class Warehouse {
         private Employee manager;
         private WarehouseStatus status = WarehouseStatus.ACTIVE;
         private Integer order;
+        private Warehouse mainWarehouse;
 
+        public Builder mainWarehouse(Warehouse mainWarehouse){
+            this.mainWarehouse = mainWarehouse;
+            return this;
+        }
         public Builder name(String name){
             this.name = name;
             return this;
