@@ -82,22 +82,6 @@ public class RoutePlannerService {
     }
 
 
-    public LocationStatus determineInTransitStatus(LocationStatus current, Warehouse nextWarehouse) {
-        switch (nextWarehouse.getType()) {
-            case PACKET_SHOP:
-                return LocationStatus.IN_TRANSIT_TO_FINAL_DESTINATION;
-            case GOVERNORATE_HUB:
-                return LocationStatus.IN_TRANSIT_TO_DEST_GOVERNORATE_HUB;
-            case MAIN_HUB:
-                if (current.getProgress() < 40) {
-                    return LocationStatus.IN_TRANSIT_TO_SOURCE_MAIN_HUB;
-                } else {
-                    return LocationStatus.IN_TRANSIT_TO_DEST_MAIN_HUB;
-                }
-            default:
-                return current;
-        }
-    }
 
     public LocationStatus determineAtLocationStatus(Warehouse warehouse, LocationStatus locationStatus,
                                                      List<RouteStep> expectedRoute, int stepIndex) {

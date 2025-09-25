@@ -1,7 +1,6 @@
 package com.qlc.modules.packet.service;
 
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.qlc.general.enums.*;
 import com.qlc.general.enums.DeliveryStatus;
 import com.qlc.general.exception.CustomException;
@@ -29,13 +28,9 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
 import static com.qlc.general.utils.PublicFunctions.*;
-import static com.qlc.modules.warehouse.service.RoutePlannerService.inTransitStatuses;
-import static com.qlc.modules.warehouse.service.RoutePlannerService.validInTransitTransitions;
 
 
 @Service
@@ -95,140 +90,7 @@ public class EmployeePackageService {
         return packageMapper.toDto(pkg);
     }
 
-    @Transactional
-    public void changePackageLocation(Long packageId, Employee employee, ChangePackageLocationRequest request) {
 
-        PackageEntity pkg = packageRepository.findById(packageId)
-                .orElseThrow(() -> new IllegalArgumentException(getMessage("package_not_found")));
-
-
-        employeeDetailsService.validatePermission(employee, "package.update_location");
-
-        validatePaymentStep(pkg);
-
-        LocationStatus requestedStatus = LocationStatus.valueOf(request.getNewStatus());
-        LocationStatus currentStatus = pkg.getLocationStatus();
-
-        List<RouteStep> expectedRoute = fromJson(pkg.getExpectedRouteJson(), new TypeReference<>() {});
-        if (expectedRoute.isEmpty()) {
-            throw new CustomException(getMessage("package_route_not_defined"));
-        }
-
-
-
-        if (inTransitStatuses.contains(requestedStatus)) {
-            throw new CustomException(getMessage("invalid_status_transition"));
-        }
-
-        if (!routePlannerService.isTransitionAllowed(currentStatus, requestedStatus)) {
-            throw new CustomException(getMessage("invalid_status_transition"));
-        }
-
-        Long warehouseId = routePlannerService.findWarehouseIdForStatus(expectedRoute, requestedStatus);
-        if (warehouseId == null) {
-            throw new CustomException(getMessage("no_warehouse_for_status"));
-        }
-
-
-        if (requestedStatus == LocationStatus.FINAL_DESTINATION &&
-                (pkg.getDeliveryType().equals(DeliveryType.DOOR_TO_DOOR)
-                || pkg.getDeliveryType().equals(DeliveryType.RECEIVER_TO_DOOR))) {
-            if (pkg.getAssignedFinalDriver() == null || !employee.getId().equals(pkg.getAssignedFinalDriver().getId())) {
-                throw new AccessDeniedException(getMessage("only_assigned_driver_can_update_final_step"));
-            }
-        } else {
-            if (!employee.getWarehouse().getId().equals(warehouseId)) {
-                throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_warehouse"));
-            }
-        }
-
-        Warehouse warehouse = employee.getWarehouse();
-
-        pkg.setLocationStatus(requestedStatus);
-        pkg.setCurrentLocation(warehouse);
-        pkg.setDeliveryStatus(requestedStatus == LocationStatus.FINAL_DESTINATION
-                ? DeliveryStatus.DELIVERED
-                : DeliveryStatus.IN_TRANSIT);
-
-        List<RouteStep> actualRoute = pkg.getActualRouteJson() != null
-                ? fromJson(pkg.getActualRouteJson(), new TypeReference<>() {})
-                : new ArrayList<>();
-        actualRoute.add(new RouteStep(requestedStatus.name(), warehouseId));
-        pkg.setActualRouteJson(toJson(actualRoute));
-
-        packageRepository.save(pkg);
-
-        historyService.recordEvent(
-                pkg,
-                PackageEvent.LOCATION_STATUS_CHANGE,
-                employee.getId(),
-                ActorType.EMPLOYEE.name(),
-                Map.of(
-                        "employeeName", employee.getFullName(),
-                        "currentWarehouseId", warehouse.getId(),
-                        "currentWarehouseGovernorate", warehouse.getGovernorate().getNameEn(),
-                        "currentWarehouseCity", warehouse.getCity().getNameEn()
-                ),
-                true,
-                pkg.getSender().getFcmToken()
-        );
-    }
-
-
-    @Transactional
-    public void markInTransit(Long packageId, Employee employee, ChangePackageLocationRequest request) {
-        PackageEntity pkg = packageRepository.findById(packageId)
-                .orElseThrow(() -> new IllegalArgumentException(getMessage("package_not_found")));
-
-        LocationStatus inTransitStatus = LocationStatus.valueOf(request.getNewStatus());
-        if (!inTransitStatuses.contains(inTransitStatus)) {
-            throw new CustomException(getMessage("invalid_in_transit_status"));
-        }
-
-        List<RouteStep> expectedRoute = fromJson(pkg.getExpectedRouteJson(), new TypeReference<>() {});
-        if (expectedRoute.isEmpty()) {
-            throw new CustomException(getMessage("package_route_not_defined"));
-        }
-
-        LocationStatus currentStatus = pkg.getLocationStatus();
-        List<LocationStatus> allowedNext = validInTransitTransitions.getOrDefault(currentStatus, List.of());
-        if (!allowedNext.contains(inTransitStatus)) {
-            throw new CustomException(getMessage("invalid_previous_status_for_in_transit"));
-        }
-
-        LocationStatus nextAtStatus = routePlannerService.findNextAtStatusAfterInTransit(inTransitStatus);
-        if (nextAtStatus == null) {
-            throw new CustomException(getMessage("no_next_at_status_for_in_transit"));
-        }
-
-        Long warehouseId = routePlannerService.findWarehouseIdForStatus(expectedRoute, nextAtStatus);
-        if (warehouseId == null) {
-            throw new CustomException(getMessage("no_warehouse_for_next_at_status"));
-        }
-
-        if (!employee.getWarehouse().getId().equals(warehouseId)) {
-            throw new AccessDeniedException(getMessage("only_assigned_driver_can_mark_in_transit"));
-        }
-
-//        if (!employee.getId().equals(pkg.getAssignedDriver().getId())) {
-//            throw new AccessDeniedException(getMessage("only_assigned_driver_can_mark_in_transit"));
-//        }
-
-        pkg.setLocationStatus(inTransitStatus);
-        pkg.setDeliveryStatus(DeliveryStatus.IN_TRANSIT);
-
-        packageRepository.save(pkg);
-
-        historyService.recordEvent(
-                pkg,
-                PackageEvent.LOCATION_STATUS_CHANGE,
-                employee.getId(),
-                ActorType.EMPLOYEE.name(),
-                Map.of("driverName", employee.getFullName(), "inTransitStatus", inTransitStatus.name()),
-                true,
-                pkg.getSender().getFcmToken()
-        );
-    }
 
     @Transactional
     public void verifyPackage(Employee employee, VerifyPackageRequest request, Long packageId) {
@@ -240,7 +102,7 @@ public class EmployeePackageService {
                 throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
             }
         } else {
-            employeeDetailsService.validatePermission(employee, "package.confirm");
+            employeeDetailsService.validatePermission(employee, "package.confirm_initialization");
             if (!employee.getWarehouse().getId().equals(pkg.getOriginWarehouse().getId())) {
                 throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_warehouse"));
             }
@@ -273,13 +135,6 @@ public class EmployeePackageService {
             );
 
             pkg.setExpectedRouteJson(toJson(expectedRoute));
-//            pkg.setActualRouteJson(toJson(List.of(pkg.getOriginWarehouse().getId())));
-
-//            List<RouteStep> actualRoute = new ArrayList<>();
-//            if (!expectedRoute.isEmpty()) {
-//                actualRoute.add(expectedRoute.getFirst());
-//            }
-//            pkg.setActualRouteJson(toJson(actualRoute));
 
             packageRepository.save(pkg);
             Warehouse warehouse = employee.getWarehouse();
@@ -338,22 +193,6 @@ public class EmployeePackageService {
         return customPackageRepository.findSummaries(spec, pageable);
     }
 
-    public Page<PackageSummaryRecord> getHandledPackages(FilterPackagesList filters, Employee employee, Pageable pageable) {
-
-        Specification<PackageEntity> approvedBySpec = GenericSpecification.equalsIgnoreNull("approvedBy", employee);
-        // I think we can show the employee the packages that he handled even if it is not on his current warehouse (like if he worked in a different one before)
-        Specification<PackageEntity> originWarehouseSpec = GenericSpecification.equalsIgnoreNull("originWarehouse", employee.getWarehouse());
-        Specification<PackageEntity> base = approvedBySpec.and(originWarehouseSpec);
-
-        Specification<PackageEntity> extra = null;
-        if (filters != null) {
-            extra = filters.toSpecification();
-        }
-
-        Specification<PackageEntity> spec = (extra != null) ? base.and(extra) : base;
-
-        return customPackageRepository.findSummaries(spec, pageable);
-    }
 
     public Long countHandledPackages(FilterPackagesList filters, Employee employee) {
 
@@ -372,24 +211,6 @@ public class EmployeePackageService {
         Specification<PackageEntity> spec = (extra != null) ? base.and(extra) : base;
 
         return customPackageRepository.countSummaries(spec);
-    }
-
-    public Page<PackageSummaryRecord> getUnhandledPackages(FilterUnhandledPackagesList filters, Employee employee, Pageable pageable) {
-
-        Specification<PackageEntity> unhandledSpec = GenericSpecification.equalsIgnoreNull("deliveryStatus", DeliveryStatus.PENDING);
-        Specification<PackageEntity> originWarehouseSpec = GenericSpecification.equalsIgnoreNull("originWarehouse", employee.getWarehouse());
-        Specification<PackageEntity> base = unhandledSpec.and(originWarehouseSpec);
-
-        Specification<PackageEntity> extra = null;
-        if (filters != null) {
-            extra = filters.toSpecification();
-        }
-
-        Specification<PackageEntity> spec = (extra != null) ? base.and(extra) : base;
-
-        return customPackageRepository.findSummaries(spec, pageable);
-
-
     }
 
 

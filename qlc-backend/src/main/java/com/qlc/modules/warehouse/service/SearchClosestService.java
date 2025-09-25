@@ -19,39 +19,11 @@ import static com.qlc.general.utils.PublicFunctions.getMessage;
 @Service
 public class SearchClosestService {
     private final WarehouseService warehouseService;
-    private final ReferenceResolver referenceResolver;
 
-    public SearchClosestService(WarehouseService warehouseService, ReferenceResolver referenceResolver) {
+    public SearchClosestService(WarehouseService warehouseService) {
         this.warehouseService = warehouseService;
-        this.referenceResolver = referenceResolver;
     }
 
-    public Employee findClosestDriver(Long governorateId, Long cityId, Double latitude, Double longitude, Long assignedWarehouseId) {
-        Warehouse warehouse;
-
-        if (assignedWarehouseId != null) {
-            warehouse = referenceResolver.find(Warehouse.class, assignedWarehouseId);
-            if (warehouse.getEmployees().isEmpty()) {
-                throw new CustomException(getMessage("error.no_driver_available"));
-            }
-        } else {
-            Long warehouseId = findClosestPacketShopId(governorateId, cityId, latitude, longitude);
-            warehouse = referenceResolver.find(Warehouse.class, warehouseId);
-        }
-
-
-        Optional<Employee> driver = warehouse.getDrivers().stream()
-                .findFirst();
-
-        if (driver.isPresent()) {
-            return driver.get();
-        }
-
-        return warehouse.getEmployees().stream()
-                .findFirst()
-                .orElseThrow(() -> new CustomException(getMessage("error.no_driver_available")));
-
-    }
 
     public Long findClosestPacketShopId(Long governorateId, Long cityId, Double latitude, Double longitude) {
         List<WarehouseEmployeeDTO> warehouses = warehouseService.getEmployeeSuggestedWarehouses(new FilterWarehousesList(governorateId, cityId));
