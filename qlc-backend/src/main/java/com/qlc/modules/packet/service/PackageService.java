@@ -27,6 +27,7 @@ import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
 import com.qlc.modules.shared.event.OtpRequestEvent;
 import com.qlc.modules.shared.service.OtpService;
 import com.qlc.modules.shared.service.security.BlockService;
+import com.qlc.modules.warehouse.model.Warehouse;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.apache.coyote.BadRequestException;
@@ -114,10 +115,13 @@ public class PackageService {
             throw new BadRequestException(getMessage("cannot_send_package_to_your_self"));
         }
 
-        String trackingNumber = barcodeGenerator.generateTrackingNumber();
-        String barcodePath = barcodeGenerator.generateBarcodeImage(trackingNumber);
 
         PackageContext context = packagePreparationService.prepareContext(request);
+        Warehouse destinationWarehouse = referenceResolver.resolve(Warehouse.class, request.getDestinationWarehouseId());
+        String prefix = destinationWarehouse.getCode();
+        String trackingNumber = barcodeGenerator.generateTrackingNumber(prefix);
+        String barcodePath = barcodeGenerator.generateBarcodeImage(trackingNumber);
+
 
         PackageEntity pkg = packageFactory.createFromRequest(request, sender, receiver, trackingNumber, barcodePath, context);
         packageRepository.save(pkg);
@@ -145,7 +149,10 @@ public class PackageService {
         Client receiver = clientService.findByPhoneNumberAcceptNull(request.getReceiverMobile());
         if (request.getSenderMobile().equals(request.getReceiverMobile())) {
             throw new BadRequestException(getMessage("cannot_send_package_to_your_mobile"));
-
+        }
+        if(sender.getPhoneNumber().equals(request.getReceiverMobile()))
+        {
+            throw new BadRequestException(getMessage("cannot_send_package_to_your_self"));
         }
 
         // Status validation
@@ -155,6 +162,17 @@ public class PackageService {
 
         PackageContext context = packagePreparationService.prepareContext(request);
 
+
+        Warehouse newDestinationWarehouse = referenceResolver.resolve(Warehouse.class, request.getDestinationWarehouseId());
+        if (!pkg.getDestinationWarehouse().getId().equals(newDestinationWarehouse.getId())) {
+            // Generate new tracking number + barcode
+            String prefix = newDestinationWarehouse.getCode();
+            String newTrackingNumber = barcodeGenerator.generateTrackingNumber(prefix);
+            String newBarcodePath = barcodeGenerator.generateBarcodeImage(newTrackingNumber);
+
+            pkg.setTrackingNumber(newTrackingNumber);
+            pkg.setBarcodeImagePath(newBarcodePath);
+        }
 
         packageRepository.save(packageFactory.updateFromRequest(request, sender, receiver, context, pkg));
 

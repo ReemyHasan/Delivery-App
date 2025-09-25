@@ -87,11 +87,19 @@ public class BarcodeGenerator {
     }
 
 
-    public String generateTrackingNumber() {
-        return UUID.randomUUID().toString().replace("-", "").substring(0, 24).toUpperCase();
-//        String base = String.format("%012d", new Random().nextInt(1_000_000_000));
-//        String checkDigit = calculateCheckDigit(base);
-//        return base + checkDigit;
+//    public String generateTrackingNumber() {
+//        return UUID.randomUUID().toString().replace("-", "").substring(0, 24).toUpperCase();
+////        String base = String.format("%012d", new Random().nextInt(1_000_000_000));
+////        String checkDigit = calculateCheckDigit(base);
+////        return base + checkDigit;
+//    }
+
+    public String generateTrackingNumber(String prefix) {
+        // Generate random part
+        String randomPart = UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
+
+        // Concatenate warehouse code + random part
+        return prefix + randomPart;
     }
 
     public String generateBarcodeImage(String trackingNumber) throws BadRequestException {
