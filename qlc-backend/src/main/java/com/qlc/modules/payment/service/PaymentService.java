@@ -125,8 +125,15 @@ public class PaymentService {
 
         PaymentResult result = strategy.pay(packageEntity, paidAmount, clientId);
 
-        String description = String.format("Original amount: %.4f SYP, Paid amount: %.4f %s, Conversion rate: %.4f",
-                expectedFee, paidAmount, chosenCurrency, getConversionRate());
+        String description = String.format(
+                "Payment for package [Tracking ID: %s, Name: %s] - Original amount: %.4f SYP, Paid amount: %.4f %s, Conversion rate: %.4f",
+                packageEntity.getTrackingNumber(),
+                packageEntity.getName(),
+                expectedFee,
+                paidAmount,
+                chosenCurrency,
+                getConversionRate()
+        );
 
         return new PaymentResponse(result, method, description, chosenCurrency);
     }
