@@ -48,21 +48,21 @@ public class EmployeePackageController {
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_has_handled_successfully"), packageDTO));
     }
 
-    @PostMapping(RouteConstants.EmployeePackage.CHANGE_LOCATION)
-    public ResponseEntity<ApiResponse<Void>> changePackageLocation(@AuthenticationPrincipal Employee employee,
-                                                                      @PathVariable Long packageId,
-                                                                      @Valid @RequestBody ChangePackageLocationRequest request) throws BadRequestException {
-        verificationService.changePackageLocation(packageId, employee, request);
-        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_location_update_successfully"), null));
-    }
-
-    @PostMapping(RouteConstants.EmployeePackage.MARK_IN_TRANSIT)
-    public ResponseEntity<ApiResponse<Void>> markInTransit(@AuthenticationPrincipal Employee employee,
-                                                                   @PathVariable Long packageId,
-                                                                   @Valid @RequestBody ChangePackageLocationRequest request) throws BadRequestException {
-        verificationService.markInTransit(packageId, employee, request);
-        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_location_update_successfully"), null));
-    }
+//    @PostMapping(RouteConstants.EmployeePackage.CHANGE_LOCATION)
+//    public ResponseEntity<ApiResponse<Void>> changePackageLocation(@AuthenticationPrincipal Employee employee,
+//                                                                      @PathVariable Long packageId,
+//                                                                      @Valid @RequestBody ChangePackageLocationRequest request) throws BadRequestException {
+//        verificationService.changePackageLocation(packageId, employee, request);
+//        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_location_update_successfully"), null));
+//    }
+//
+//    @PostMapping(RouteConstants.EmployeePackage.MARK_IN_TRANSIT)
+//    public ResponseEntity<ApiResponse<Void>> markInTransit(@AuthenticationPrincipal Employee employee,
+//                                                                   @PathVariable Long packageId,
+//                                                                   @Valid @RequestBody ChangePackageLocationRequest request) throws BadRequestException {
+//        verificationService.markInTransit(packageId, employee, request);
+//        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_location_update_successfully"), null));
+//    }
 
 
 
