@@ -89,6 +89,10 @@ public class PackagePreparationService {
                 request.getDestinationGovernorateId()
         );
 
+        if(originWarehouse.getType().equals(WarehouseType.MAIN_HUB) || destinationWarehouse.getType().equals(WarehouseType.MAIN_HUB)  ){
+            throw new CustomException(getMessage("warehouse_not_allowed"));
+        }
+
         return buildContext(request, originWarehouse, destinationWarehouse);
 
      }
@@ -103,6 +107,17 @@ public class PackagePreparationService {
                                         Warehouse origin,
                                         Warehouse destination) throws BadRequestException {
 
+        boolean isSenderDoor = request.getDeliveryType().equals(DeliveryType.DOOR_TO_DOOR.name()) || request.getDeliveryType().equals(DeliveryType.SENDER_TO_DOOR.name());
+        boolean isReceiverDoor = request.getDeliveryType().equals(DeliveryType.DOOR_TO_DOOR.name()) || request.getDeliveryType().equals(DeliveryType.RECEIVER_TO_DOOR.name());
+
+        if(!isSenderDoor){
+            request.setPickupLatitude(null);
+            request.setPickupLongitude(null);
+        }
+        if(!isReceiverDoor){
+            request.setLastDestinationLatitude(null);
+            request.setLastDestinationLongitude(null);
+        }
         validateLocation(request);
 
         double pickupLat = request.getPickupLatitude() != null
