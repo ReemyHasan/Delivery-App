@@ -411,7 +411,9 @@ public class PackageService {
                 client,
                 result.getPaymentMethod().getId(),
                 pkg.getActualFee(),
-                result.getPaymentResult().isSuccessful() ? TransactionStatus.COMPLETED : TransactionStatus.FAILED,
+                result.getPaymentResult().isSuccessful() ?
+                        result.getPaymentMethod().getPaymentType().equals(TransactionType.CASH)?
+                                TransactionStatus.AWAITING_APPROVE:TransactionStatus.COMPLETED:TransactionStatus.FAILED,
                 result.getPaymentMethod().getPaymentType(),
                 result.getTransactionDescription(),
                 result.getChosenCurrency()
@@ -424,7 +426,7 @@ public class PackageService {
 
 
         if (result.getPaymentResult().isSuccessful()) {
-            pkg.setPaymentStatus(PaymentStatus.PAID);
+            pkg.setPaymentStatus(result.getPaymentMethod().getPaymentType().equals(TransactionType.CASH)?PaymentStatus.UNPAID : PaymentStatus.PAID);
             pkg.setPaymentApproval(result.getPaymentMethod().getPaymentType() == TransactionType.CREDIT);
 
             packageRepository.save(pkg);
@@ -442,7 +444,7 @@ public class PackageService {
             throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
         }
 
-        double priceInSyp = pkg.getActualFee();
+        double priceInSyp = pkg.getActualFee()!=0?pkg.getActualFee():pkg.getEstimatedFee();
         double priceInDollar = CurrencyConverter.convertSypToUsd(priceInSyp);
         double ratio = CurrencyConverter.getConversionRate();
 

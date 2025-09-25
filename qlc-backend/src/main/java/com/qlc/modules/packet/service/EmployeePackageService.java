@@ -16,6 +16,7 @@ import com.qlc.modules.packet.mapper.PackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
+import com.qlc.modules.payment.service.TransactionService;
 import com.qlc.modules.warehouse.dto.response.RouteStep;
 import com.qlc.modules.warehouse.model.Warehouse;
 import com.qlc.modules.warehouse.service.RoutePlannerService;
@@ -48,8 +49,9 @@ public class EmployeePackageService {
     private final PackageFactory packageFactory;
     private final PackageMapper packageMapper;
     private final RoutePlannerService routePlannerService;
+    private final TransactionService transactionService;
 
-    public EmployeePackageService(PackageRepository packageRepository, CustomPackageRepository customPackageRepository, PackageHistoryService historyService, EmployeeDetailsService employeeDetailsService, PackagePreparationService packagePreparationService, PackageFactory packageFactory, PackageMapper packageMapper, RoutePlannerService routePlannerService) {
+    public EmployeePackageService(PackageRepository packageRepository, CustomPackageRepository customPackageRepository, PackageHistoryService historyService, EmployeeDetailsService employeeDetailsService, PackagePreparationService packagePreparationService, PackageFactory packageFactory, PackageMapper packageMapper, RoutePlannerService routePlannerService, TransactionService transactionService) {
         this.packageRepository = packageRepository;
         this.customPackageRepository = customPackageRepository;
         this.historyService = historyService;
@@ -58,6 +60,7 @@ public class EmployeePackageService {
         this.packageFactory = packageFactory;
         this.packageMapper = packageMapper;
         this.routePlannerService = routePlannerService;
+        this.transactionService = transactionService;
     }
 
 
@@ -395,15 +398,17 @@ public class EmployeePackageService {
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
-        if (pkg.getPaymentStatus() != PaymentStatus.PAID) {
-            throw new CustomException(getMessage("payment_not_made_yet"));
-        }
         if (pkg.getPaymentMethod().getType() != TransactionType.CASH) {
             throw new CustomException(getMessage("payment_approval_by_system"));
         }
 
         if (pkg.getPaymentApproval()) {
             throw new CustomException(getMessage("payment_already_approved"));
+        }
+
+        boolean isAwaiting = transactionService.checkAwaiting(pkg);
+        if (!isAwaiting) {
+            throw new CustomException(getMessage("payment_not_made_yet"));
         }
 
         if (pkg.getPaymentResponsibility() == PaymentResponsibility.RECEIVER) {
@@ -431,9 +436,11 @@ public class EmployeePackageService {
             }
         }
 
-
+        pkg.setPaymentStatus(PaymentStatus.PAID);
         pkg.setPaymentApproval(true);
         packageRepository.save(pkg);
+
+        transactionService.markComplete(pkg);
 
         historyService.recordEvent(pkg, PackageEvent.PAYMENT_APPROVED, employee.getId(),
                 ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()), true, pkg.getSender().getFcmToken());

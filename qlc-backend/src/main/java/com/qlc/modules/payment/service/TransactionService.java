@@ -3,6 +3,7 @@ package com.qlc.modules.payment.service;
 import com.qlc.general.enums.PaymentResponsibility;
 import com.qlc.general.enums.TransactionStatus;
 import com.qlc.general.enums.TransactionType;
+import com.qlc.general.exception.CustomException;
 import com.qlc.general.utils.ReferenceResolver;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.packet.model.PackageEntity;
@@ -12,6 +13,8 @@ import com.qlc.modules.payment.repository.TransactionRepository;
 import com.qlc.modules.shared.model.Governorate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 
 @Service
@@ -58,5 +61,21 @@ public class TransactionService {
         }
 
         return transactionRepository.save(transaction);
+    }
+
+    public void markComplete(PackageEntity pkg) {
+        Transaction transaction = transactionRepository.findTopByPackageEntityIdOrderByCreatedAtDesc(pkg.getId())
+                .orElseThrow(() -> new CustomException(getMessage("error.transaction_not_initialized")));
+
+
+        transaction.setStatus(TransactionStatus.COMPLETED);
+        transactionRepository.save(transaction);
+    }
+
+    public boolean checkAwaiting(PackageEntity pkg) {
+        Transaction transaction = transactionRepository.findTopByPackageEntityIdOrderByCreatedAtDesc(pkg.getId())
+                .orElseThrow(() -> new CustomException(getMessage("error.transaction_not_initialized")));
+
+        return transaction.getStatus() == TransactionStatus.AWAITING_APPROVE;
     }
 }
