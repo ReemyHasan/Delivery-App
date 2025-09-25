@@ -4,6 +4,7 @@ import com.qlc.general.enums.*;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.payment.model.PaymentMethod;
+import com.qlc.modules.payment.model.Transaction;
 import com.qlc.modules.shared.model.City;
 import com.qlc.modules.shared.model.Governorate;
 import com.qlc.modules.warehouse.model.Warehouse;
@@ -52,6 +53,11 @@ public class PackageEntity {
     @ManyToOne
     @JoinColumn(name = "payment_method_id")
     private PaymentMethod paymentMethod;
+
+    @OneToOne
+    @JoinColumn(name = "transaction_id")
+    private Transaction transaction;
+
 
     @Enumerated(EnumType.STRING)
     private PaymentResponsibility paymentResponsibility;
@@ -179,6 +185,14 @@ public class PackageEntity {
     @Lob
     @Column(name = "actual_route", columnDefinition = "json")
     private String actualRouteJson;
+
+    public Transaction getTransaction() {
+        return transaction;
+    }
+
+    public void setTransaction(Transaction transaction) {
+        this.transaction = transaction;
+    }
 
     public Employee getAssignedFinalDriver() {
         return assignedFinalDriver;
@@ -824,7 +838,6 @@ public class PackageEntity {
         private Warehouse currentLocation;
         private Employee assignedDriver;
         private Employee approvedBy;
-        private Long packageGroupId;
         private double lastDestinationLatitude;
         private double lastDestinationLongitude;
         private double pickupLatitude;
@@ -1020,10 +1033,6 @@ public class PackageEntity {
         }
         public Builder approvedBy(Employee approvedBy){
             this.approvedBy = approvedBy;
-            return this;
-        }
-        public Builder packageGroupId(Long packageGroupId){
-            this.packageGroupId = packageGroupId;
             return this;
         }
         public Builder lastDestinationLatitude(double lastDestinationLatitude){

@@ -34,7 +34,6 @@ public class TransactionService {
     public Transaction createTransaction(PackageEntity packageEntity, Client client, Long methodId, Double amount, TransactionStatus status, TransactionType transactionType, String description, String currency) {
         PaymentMethod paymentMethod = referenceResolver.resolve(PaymentMethod.class, methodId);
         Transaction transaction = new Transaction();
-        transaction.setPackageEntity(packageEntity);
         transaction.setClient(client);
         transaction.setPaymentMethod(paymentMethod);
         transaction.setAmount(amount);
@@ -63,18 +62,13 @@ public class TransactionService {
         return transactionRepository.save(transaction);
     }
 
-    public void markComplete(PackageEntity pkg) {
-        Transaction transaction = transactionRepository.findTopByPackageEntityIdOrderByCreatedAtDesc(pkg.getId())
-                .orElseThrow(() -> new CustomException(getMessage("error.transaction_not_initialized")));
-
+    public void markComplete(Transaction transaction) {
 
         transaction.setStatus(TransactionStatus.COMPLETED);
         transactionRepository.save(transaction);
     }
 
-    public boolean checkAwaiting(PackageEntity pkg) {
-        Transaction transaction = transactionRepository.findTopByPackageEntityIdOrderByCreatedAtDesc(pkg.getId())
-                .orElseThrow(() -> new CustomException(getMessage("error.transaction_not_initialized")));
+    public boolean checkAwaiting(Transaction transaction) {
 
         return transaction.getStatus() == TransactionStatus.AWAITING_APPROVE;
     }

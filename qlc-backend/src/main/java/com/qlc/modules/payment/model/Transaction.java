@@ -4,7 +4,6 @@ import com.qlc.general.enums.TransactionStatus;
 import com.qlc.general.enums.TransactionType;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.employee.model.Employee;
-import com.qlc.modules.packet.model.PackageEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -31,9 +30,6 @@ public class Transaction {
     @JoinColumn(name = "employee_id")
     private Employee employee;
 
-    @ManyToOne
-    @JoinColumn(name = "package_id")
-    private PackageEntity packageEntity;
 
     private String payerPhone;
     private String description;
@@ -70,14 +66,6 @@ public class Transaction {
 
     public void setClient(Client client) {
         this.client = client;
-    }
-
-    public PackageEntity getPackageEntity() {
-        return packageEntity;
-    }
-
-    public void setPackageEntity(PackageEntity packageEntity) {
-        this.packageEntity = packageEntity;
     }
 
     public void setPayerPhone(String payerPhone) {
@@ -117,7 +105,6 @@ public class Transaction {
 
     public Transaction(Builder builder) {
         this.paymentMethod = builder.paymentMethod;
-        this.packageEntity = builder.packageEntity;
         this.client = builder.client;
         this.employee = builder.employee;
         this.payerPhone = builder.payerPhone;
@@ -135,9 +122,6 @@ public class Transaction {
         return id;
     }
 
-    public PackageEntity getPkg() {
-        return packageEntity;
-    }
 
     public PaymentMethod getPaymentMethod() {
         return paymentMethod;
@@ -197,7 +181,6 @@ public class Transaction {
 
     public static class Builder {
         private PaymentMethod paymentMethod;
-        private PackageEntity packageEntity;
         private Client client;
         private Employee employee;
         private String payerPhone;
@@ -210,10 +193,6 @@ public class Transaction {
 
         public Builder paymentMethod(PaymentMethod paymentMethod){
             this.paymentMethod = paymentMethod;
-            return this;
-        }
-        public Builder packageEntity(PackageEntity packageEntity){
-            this.packageEntity = packageEntity;
             return this;
         }
         public Builder client(Client client){

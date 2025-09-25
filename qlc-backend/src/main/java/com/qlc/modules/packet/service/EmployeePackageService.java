@@ -398,15 +398,11 @@ public class EmployeePackageService {
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
-        if (pkg.getPaymentMethod().getType() != TransactionType.CASH) {
-            throw new CustomException(getMessage("payment_approval_by_system"));
-        }
-
         if (pkg.getPaymentApproval()) {
             throw new CustomException(getMessage("payment_already_approved"));
         }
 
-        boolean isAwaiting = transactionService.checkAwaiting(pkg);
+        boolean isAwaiting = transactionService.checkAwaiting(pkg.getTransaction());
         if (!isAwaiting) {
             throw new CustomException(getMessage("payment_not_made_yet"));
         }
@@ -440,7 +436,7 @@ public class EmployeePackageService {
         pkg.setPaymentApproval(true);
         packageRepository.save(pkg);
 
-        transactionService.markComplete(pkg);
+        transactionService.markComplete(pkg.getTransaction());
 
         historyService.recordEvent(pkg, PackageEvent.PAYMENT_APPROVED, employee.getId(),
                 ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()), true, pkg.getSender().getFcmToken());

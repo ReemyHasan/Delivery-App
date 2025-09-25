@@ -20,6 +20,7 @@ import com.qlc.modules.payment.dto.request.PaymentRequest;
 import com.qlc.modules.payment.dto.response.PaymentResponse;
 import com.qlc.modules.payment.dto.response.PaymentResult;
 import com.qlc.modules.payment.model.PaymentMethod;
+import com.qlc.modules.payment.model.Transaction;
 import com.qlc.modules.payment.service.PaymentService;
 import com.qlc.modules.payment.service.TransactionService;
 import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
@@ -406,7 +407,7 @@ public class PackageService {
 
 
         PaymentResponse result = paymentService.handlePaymentByMethod(client.getId(), paymentRequest, pkg);
-        transactionService.createTransaction(
+        Transaction transaction = transactionService.createTransaction(
                 pkg,
                 client,
                 result.getPaymentMethod().getId(),
@@ -420,6 +421,7 @@ public class PackageService {
 
         );
 
+        pkg.setTransaction(transaction);
         if (!Objects.equals(result.getPaymentMethod(), pkg.getPaymentMethod().getId())) {
             pkg.setPaymentMethod(referenceResolver.resolve(PaymentMethod.class, result.getPaymentMethod().getId()));
         }
