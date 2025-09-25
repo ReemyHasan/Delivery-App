@@ -118,6 +118,7 @@ public class RouteConstants {
         public static final String APPROVE_PACKAGE = ROOT + "/{packageId}/approve";
         public static final String UPDATE_PACKAGE = ROOT + "/{packageId}/update";
         public static final String CHANGE_LOCATION = ROOT + "/{packageId}/change-location";
+        public static final String MARK_IN_TRANSIT = ROOT + "/{packageId}/mark-in-transit";
         public static final String UPDATE_STATUS = ROOT + "/{packageId}/update-status";
 
 //        public static final String RECEIVE_PACKAGE_AT_LOCATION = ROOT + "/{packageId}/receive-at-location";

@@ -213,6 +213,31 @@
   "only_sender_can_assign_to_receiver": "Nur der Absender kann Zahlungszuständigkeit dem Empfänger zuweisen",
   "responsibility_changed_to_receiver": "Zuständigkeit auf Empfänger übertragen. Empfänger zahlt.",
   "only_sender_can_assign_to_himself": "Nur der Absender kann die Zuständigkeit auf sich selbst übertragen",
-  "client_not_responsible_for_payment": "Kunde nicht verantwortlich für Zahlung"
+  "client_not_responsible_for_payment": "Kunde nicht verantwortlich für Zahlung",
+
+  "client_not_owner_of_package": "Der Kunde ist nicht Eigentümer dieses Pakets",
+  "package_must_verified_by_client": "Das Paket muss vom Kunden bestätigt werden",
+  "package_not_editable": "Dieses Paket kann nicht bearbeitet werden",
+  "payment_success": "Zahlung erfolgreich abgeschlossen",
+  "employee_not_allowed_wrong_origin_warehouse": "Mitarbeiter nicht erlaubt: falsches Ursprungs-Lager",
+  "no_warehouse_for_status": "Kein Lager für diesen Status verfügbar",
+  "invalid_status_transition": "Ungültiger Statuswechsel",
+  "package_location_update_successfully": "Paketstandort erfolgreich aktualisiert",
+  "invalid_previous_status_for_in_transit": "Ungültiger vorheriger Status für 'Unterwegs'",
+  "no_warehouse_for_next_at_status": "Kein Lager für den nächsten Status verfügbar",
+  "payment_not_made_yet": "Zahlung wurde noch nicht geleistet",
+  "only_assigned_driver_can_approve": "Nur der zugewiesene Fahrer kann dies genehmigen",
+  "employee_not_allowed_wrong_destination_warehouse": "Mitarbeiter nicht erlaubt: falsches Ziel-Lager",
+  "payment_already_approved": "Zahlung wurde bereits genehmigt",
+  "only_assigned_driver_can_mark_in_transit": "Nur der zugewiesene Fahrer kann das Paket als 'Unterwegs' markieren",
+  "no_next_at_status_for_in_transit": "Kein nächster Status für 'Unterwegs' verfügbar",
+  "package_route_not_defined": "Paketroute ist nicht definiert",
+  "invalid_in_transit_status": "Ungültiger 'Unterwegs'-Status",
+  "only_assigned_driver_can_update_final_step": "Nur der zugewiesene Fahrer kann den letzten Schritt aktualisieren",
+  "transaction_not_found": "Transaktion nicht gefunden",
+  "warehouse_not_allowed": "Lager nicht erlaubt",
+  "cannot_send_package_to_your_self": "Sie können kein Paket an sich selbst senden"
+
+
 
 }

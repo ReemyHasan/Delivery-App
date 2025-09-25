@@ -30,6 +30,7 @@ import java.util.Map;
 
 import static com.qlc.general.constants.Constants.DEFAULT_PAGE_SIZE;
 import static com.qlc.general.utils.PublicFunctions.*;
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 
 @RestController
 @Validated
@@ -225,7 +226,7 @@ public class PackageController {
             @PathVariable Long packageId,
             @RequestBody PaymentRequest paymentRequest) throws BadRequestException {
         PaymentResult result = packageService.processPayment(packageId, client,paymentRequest);
-        return ResponseEntity.ok(new ApiResponse<>(true, "payment_success", result));
+        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("payment_success"), result));
     }
 
     @GetMapping(RouteConstants.ClientPackage.GET_PRICE_PER_DOLLAR)

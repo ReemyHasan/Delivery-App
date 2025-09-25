@@ -2,6 +2,8 @@ package com.qlc.modules.packet.service;
 
 import com.qlc.general.enums.DeliveryType;
 import com.qlc.general.enums.PackageShape;
+import com.qlc.general.enums.WarehouseType;
+import com.qlc.general.exception.CustomException;
 import com.qlc.general.records.ShapeParams;
 import com.qlc.general.utils.GeoUtils;
 import com.qlc.modules.packet.dto.request.*;
@@ -20,6 +22,7 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 import static com.qlc.general.utils.PublicFunctions.toDouble;
 
 @Service
@@ -49,6 +52,7 @@ public class PackagePreparationService {
         paymentService.validateActivePaymentMethod(request.getPaymentMethodId());
 
         assignMissingWarehouses(request);
+//        assignDriverIfNeeded(request);
 
         Warehouse originWarehouse = warehouseService.validateWarehouseBelongsToLocation(
                 request.getOriginWarehouseId(),
@@ -61,6 +65,10 @@ public class PackagePreparationService {
                 request.getDestinationCityId(),
                 request.getDestinationGovernorateId()
         );
+
+        if(originWarehouse.getType().equals(WarehouseType.MAIN_HUB) | destinationWarehouse.getType().equals(WarehouseType.MAIN_HUB)  ){
+            throw new CustomException(getMessage("warehouse_not_allowed"));
+        }
 
         return buildContext(request, originWarehouse, destinationWarehouse);
     }
@@ -81,6 +89,10 @@ public class PackagePreparationService {
                 request.getDestinationGovernorateId()
         );
 
+        if(originWarehouse.getType().equals(WarehouseType.MAIN_HUB) || destinationWarehouse.getType().equals(WarehouseType.MAIN_HUB)  ){
+            throw new CustomException(getMessage("warehouse_not_allowed"));
+        }
+
         return buildContext(request, originWarehouse, destinationWarehouse);
 
      }
@@ -95,6 +107,17 @@ public class PackagePreparationService {
                                         Warehouse origin,
                                         Warehouse destination) throws BadRequestException {
 
+        boolean isSenderDoor = request.getDeliveryType().equals(DeliveryType.DOOR_TO_DOOR.name()) || request.getDeliveryType().equals(DeliveryType.SENDER_TO_DOOR.name());
+        boolean isReceiverDoor = request.getDeliveryType().equals(DeliveryType.DOOR_TO_DOOR.name()) || request.getDeliveryType().equals(DeliveryType.RECEIVER_TO_DOOR.name());
+
+        if(!isSenderDoor){
+            request.setPickupLatitude(null);
+            request.setPickupLongitude(null);
+        }
+        if(!isReceiverDoor){
+            request.setLastDestinationLatitude(null);
+            request.setLastDestinationLongitude(null);
+        }
         validateLocation(request);
 
         double pickupLat = request.getPickupLatitude() != null
