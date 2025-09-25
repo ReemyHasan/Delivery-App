@@ -56,6 +56,16 @@ public class EmployeePackageController {
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_location_update_successfully"), null));
     }
 
+    @PostMapping(RouteConstants.EmployeePackage.MARK_IN_TRANSIT)
+    public ResponseEntity<ApiResponse<Void>> markInTransit(@AuthenticationPrincipal Employee employee,
+                                                                   @PathVariable Long packageId,
+                                                                   @Valid @RequestBody ChangePackageLocationRequest request) throws BadRequestException {
+        verificationService.markInTransit(packageId, employee, request);
+        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_location_update_successfully"), null));
+    }
+
+
+
 //    @PostMapping(RouteConstants.EmployeePackage.RECEIVE_PACKAGE_AT_LOCATION)
 //    public ResponseEntity<ApiResponse<Void>> receivePackageAtLocation(@AuthenticationPrincipal Employee employee,
 //                                                                 @PathVariable Long packageId) throws BadRequestException {
@@ -169,7 +179,7 @@ public class EmployeePackageController {
             @AuthenticationPrincipal Employee employee,
             @PathVariable Long packageId) throws BadRequestException {
         verificationService.approveCashPayment(packageId, employee);
-        return ResponseEntity.ok(new ApiResponse<>(true, "payment_success", null));
+        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("payment_success"), null));
     }
 
 }
