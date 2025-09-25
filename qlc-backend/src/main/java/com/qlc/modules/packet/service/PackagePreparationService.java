@@ -2,6 +2,8 @@ package com.qlc.modules.packet.service;
 
 import com.qlc.general.enums.DeliveryType;
 import com.qlc.general.enums.PackageShape;
+import com.qlc.general.enums.WarehouseType;
+import com.qlc.general.exception.CustomException;
 import com.qlc.general.records.ShapeParams;
 import com.qlc.general.utils.GeoUtils;
 import com.qlc.modules.packet.dto.request.*;
@@ -20,6 +22,7 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.qlc.general.utils.PublicFunctions.getMessage;
 import static com.qlc.general.utils.PublicFunctions.toDouble;
 
 @Service
@@ -49,7 +52,7 @@ public class PackagePreparationService {
         paymentService.validateActivePaymentMethod(request.getPaymentMethodId());
 
         assignMissingWarehouses(request);
-        assignDriverIfNeeded(request);
+//        assignDriverIfNeeded(request);
 
         Warehouse originWarehouse = warehouseService.validateWarehouseBelongsToLocation(
                 request.getOriginWarehouseId(),
@@ -62,6 +65,10 @@ public class PackagePreparationService {
                 request.getDestinationCityId(),
                 request.getDestinationGovernorateId()
         );
+
+        if(originWarehouse.getType().equals(WarehouseType.MAIN_HUB) | destinationWarehouse.getType().equals(WarehouseType.MAIN_HUB)  ){
+            throw new CustomException(getMessage("warehouse_not_allowed"));
+        }
 
         return buildContext(request, originWarehouse, destinationWarehouse);
     }

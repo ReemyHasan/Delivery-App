@@ -372,7 +372,13 @@ public class PackageService {
 
 
         boolean isSender = pkg.getSender().getId().equals(client.getId());
-            boolean isReceiver = pkg.getReceiverId() != null ? pkg.getReceiverId().equals(client.getId()) : false;
+        boolean isReceiver =  false;
+        if(pkg.getReceiverId() != null){
+            isReceiver = pkg.getReceiverId().equals(client.getId());
+        }
+        else {
+            isReceiver = pkg.getReceiverMobile().equals(client.getPhoneNumber());
+        }
 
         if (isReceiver && currentResponsibility != newResponsibility) {
             throw new AccessDeniedException(getMessage("receiver_cannot_change_responsibility"));

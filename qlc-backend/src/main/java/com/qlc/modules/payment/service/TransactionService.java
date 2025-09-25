@@ -69,7 +69,9 @@ public class TransactionService {
     }
 
     public boolean checkAwaiting(Transaction transaction) {
-
+        if(transaction == null){
+            throw new CustomException(getMessage("transaction_not_found"));
+        }
         return transaction.getStatus() == TransactionStatus.AWAITING_APPROVE;
     }
 }
