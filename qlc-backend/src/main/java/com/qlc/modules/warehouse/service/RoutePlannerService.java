@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 public class RoutePlannerService {
@@ -28,20 +29,20 @@ public class RoutePlannerService {
             if (id != null) route.add(new RouteStep(key, id));
         };
 
-        addStep.accept("origin_packet_shop",origin.getId());
+        addStep.accept("AT_SOURCE_PACKET_SHOP",origin.getId());
 
         if (origin.getType() == WarehouseType.PACKET_SHOP) {
             Warehouse mainHub = origin.getMainWarehouse();
             WarehouseEmployeeDTO govHub = findGovernorateHub(origin);
             if (govHub != null) {
-                addStep.accept("origin_governorate_hub",govHub.getId());
+                addStep.accept("AT_SOURCE_GOVERNORATE_HUB",govHub.getId());
             }
             if (mainHub != null) {
-                addStep.accept("origin_main_hub",mainHub.getId());
+                addStep.accept("AT_SOURCE_MAIN_HUB",mainHub.getId());
             }
         } else if (origin.getType() == WarehouseType.GOVERNORATE_HUB) {
             if (origin.getMainWarehouse() != null) {
-                addStep.accept("origin_main_hub", origin.getMainWarehouse().getId());
+                addStep.accept("AT_SOURCE_MAIN_HUB", origin.getMainWarehouse().getId());
             }
         }
 
@@ -49,17 +50,17 @@ public class RoutePlannerService {
         Warehouse destMain = findMainHub(destination);
 
         if (!sourceMain.getId().equals(destMain.getId())) {
-            addStep.accept("destination_main_hub", destMain.getId());
+            addStep.accept("AT_DEST_MAIN_HUB", destMain.getId());
         }
 
         if (destination.getType() == WarehouseType.GOVERNORATE_HUB) {
-            addStep.accept("destination_governorate_hub",destination.getId());
+            addStep.accept("AT_DEST_GOVERNORATE_HUB",destination.getId());
         } else if (destination.getType() == WarehouseType.PACKET_SHOP) {
             WarehouseEmployeeDTO govHub = findGovernorateHub(destination);
             if (govHub != null) {
-                addStep.accept("destination_governorate_hub", govHub.getId());
+                addStep.accept("AT_DEST_GOVERNORATE_HUB", govHub.getId());
             }
-            addStep.accept("destination_packet_shop", destination.getId());
+            addStep.accept("AT_DEST_PACKET_SHOP", destination.getId());
         }
 
         return route;
@@ -118,5 +119,78 @@ public class RoutePlannerService {
             default:
                 return locationStatus;
         }
+    }
+
+
+    private final Map<LocationStatus, List<LocationStatus>> validTransitions = Map.ofEntries(
+            Map.entry(LocationStatus.AT_SOURCE_LOCATION, List.of(
+                    LocationStatus.AT_SOURCE_PACKET_SHOP,
+                    LocationStatus.AT_SOURCE_GOVERNORATE_HUB
+            )),
+            Map.entry(LocationStatus.AT_SOURCE_PACKET_SHOP, List.of(
+                    LocationStatus.AT_SOURCE_GOVERNORATE_HUB,
+                    LocationStatus.AT_SOURCE_MAIN_HUB
+            )),
+            Map.entry(LocationStatus.AT_SOURCE_GOVERNORATE_HUB, List.of(
+                    LocationStatus.AT_SOURCE_MAIN_HUB
+            )),
+            Map.entry(LocationStatus.AT_SOURCE_MAIN_HUB, List.of(
+                    LocationStatus.AT_DEST_MAIN_HUB
+            )),
+            Map.entry(LocationStatus.AT_DEST_MAIN_HUB, List.of(
+                    LocationStatus.AT_DEST_GOVERNORATE_HUB,
+                    LocationStatus.AT_DEST_PACKET_SHOP
+            )),
+            Map.entry(LocationStatus.AT_DEST_GOVERNORATE_HUB, List.of(
+                    LocationStatus.AT_DEST_PACKET_SHOP,
+                    LocationStatus.FINAL_DESTINATION
+            )),
+            Map.entry(LocationStatus.AT_DEST_PACKET_SHOP, List.of(
+                    LocationStatus.FINAL_DESTINATION
+            )),
+            Map.entry(LocationStatus.FINAL_DESTINATION, List.of())
+    );
+
+    public boolean isTransitionAllowed(LocationStatus current, LocationStatus requested) {
+        return validTransitions.getOrDefault(current, List.of()).contains(requested);
+    }
+
+    public Long findWarehouseIdForStatus(List<RouteStep> expectedRoute, LocationStatus requestedStatus) {
+
+        return expectedRoute.stream()
+                .filter(step -> step.getStepName().equals(requestedStatus.name()))
+                .map(RouteStep::getWarehouseId)
+                .findFirst()
+                .orElse(null);
+    }
+
+    public static final Set<LocationStatus> inTransitStatuses = Set.of(
+            LocationStatus.IN_TRANSIT_TO_SOURCE_GOVERNORATE_HUB,
+            LocationStatus.IN_TRANSIT_TO_SOURCE_MAIN_HUB,
+            LocationStatus.IN_TRANSIT_TO_DEST_MAIN_HUB,
+            LocationStatus.IN_TRANSIT_TO_DEST_GOVERNORATE_HUB,
+            LocationStatus.IN_TRANSIT_TO_DEST_PACKET_SHOP,
+            LocationStatus.IN_TRANSIT_TO_FINAL_DESTINATION
+    );
+    public static final Map<LocationStatus, List<LocationStatus>> validInTransitTransitions = Map.ofEntries(
+            Map.entry(LocationStatus.AT_SOURCE_PACKET_SHOP, List.of(LocationStatus.IN_TRANSIT_TO_SOURCE_GOVERNORATE_HUB, LocationStatus.IN_TRANSIT_TO_SOURCE_MAIN_HUB)),
+            Map.entry(LocationStatus.AT_SOURCE_GOVERNORATE_HUB, List.of(LocationStatus.IN_TRANSIT_TO_SOURCE_MAIN_HUB)),
+            Map.entry(LocationStatus.AT_SOURCE_MAIN_HUB, List.of(LocationStatus.IN_TRANSIT_TO_DEST_MAIN_HUB)),
+            Map.entry(LocationStatus.AT_DEST_MAIN_HUB, List.of(LocationStatus.IN_TRANSIT_TO_DEST_GOVERNORATE_HUB, LocationStatus.IN_TRANSIT_TO_DEST_PACKET_SHOP)),
+            Map.entry(LocationStatus.AT_DEST_GOVERNORATE_HUB, List.of(LocationStatus.IN_TRANSIT_TO_DEST_PACKET_SHOP, LocationStatus.IN_TRANSIT_TO_FINAL_DESTINATION)),
+            Map.entry(LocationStatus.AT_DEST_PACKET_SHOP, List.of(LocationStatus.IN_TRANSIT_TO_FINAL_DESTINATION))
+    );
+
+    private final Map<LocationStatus, LocationStatus> nextAtStatusForInTransit = Map.of(
+            LocationStatus.IN_TRANSIT_TO_SOURCE_GOVERNORATE_HUB, LocationStatus.AT_SOURCE_GOVERNORATE_HUB,
+            LocationStatus.IN_TRANSIT_TO_SOURCE_MAIN_HUB, LocationStatus.AT_SOURCE_MAIN_HUB,
+            LocationStatus.IN_TRANSIT_TO_DEST_MAIN_HUB, LocationStatus.AT_DEST_MAIN_HUB,
+            LocationStatus.IN_TRANSIT_TO_DEST_GOVERNORATE_HUB, LocationStatus.AT_DEST_GOVERNORATE_HUB,
+            LocationStatus.IN_TRANSIT_TO_DEST_PACKET_SHOP, LocationStatus.AT_DEST_PACKET_SHOP,
+            LocationStatus.IN_TRANSIT_TO_FINAL_DESTINATION, LocationStatus.FINAL_DESTINATION
+    );
+
+    public LocationStatus findNextAtStatusAfterInTransit(LocationStatus inTransitStatus) {
+        return nextAtStatusForInTransit.get(inTransitStatus);
     }
 }

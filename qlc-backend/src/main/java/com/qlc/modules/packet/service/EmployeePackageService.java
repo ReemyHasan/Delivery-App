@@ -33,6 +33,8 @@ import java.util.List;
 import java.util.Map;
 
 import static com.qlc.general.utils.PublicFunctions.*;
+import static com.qlc.modules.warehouse.service.RoutePlannerService.inTransitStatuses;
+import static com.qlc.modules.warehouse.service.RoutePlannerService.validInTransitTransitions;
 
 
 @Service
@@ -100,59 +102,55 @@ public class EmployeePackageService {
         employeeDetailsService.validatePermission(employee, "package.update_location");
 
         validatePaymentStep(pkg);
-        List<RouteStep> expectedRoute = fromJson(pkg.getExpectedRouteJson(), new TypeReference<List<RouteStep>>() {
-        });
-        List<RouteStep> actualRoute = fromJson(pkg.getActualRouteJson(), new TypeReference<List<RouteStep>>() {
-        });
 
+        LocationStatus requestedStatus = LocationStatus.valueOf(request.getNewStatus());
+        LocationStatus currentStatus = pkg.getLocationStatus();
+
+        List<RouteStep> expectedRoute = fromJson(pkg.getExpectedRouteJson(), new TypeReference<>() {});
         if (expectedRoute.isEmpty()) {
             throw new CustomException(getMessage("package_route_not_defined"));
         }
 
-        int currentIndex = actualRoute.size() - 1;
-        RouteStep currentStep = actualRoute.get(currentIndex);
 
-        if (currentIndex >= expectedRoute.size() - 1) {
-            throw new CustomException(getMessage("package_already_at_final_destination"));
+
+        if (inTransitStatuses.contains(requestedStatus)) {
+            throw new CustomException(getMessage("invalid_status_transition"));
         }
 
-        RouteStep nextStep = expectedRoute.get(currentIndex + 1);
-        actualRoute.add(nextStep);
-        pkg.setActualRouteJson(toJson(actualRoute));
-        Long nextWarehouseId = nextStep.getWarehouseId();
+        if (!routePlannerService.isTransitionAllowed(currentStatus, requestedStatus)) {
+            throw new CustomException(getMessage("invalid_status_transition"));
+        }
 
-        if (nextWarehouseId != null) {
-            // must be warehouse employee
-            if (!employee.getWarehouse().getId().equals(nextWarehouseId)) {
-                throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_warehouse"));
-            }
-        } else {
-            // must be driver (door-to-door case)
-            if (pkg.getAssignedDriver() == null || !employee.getId().equals(pkg.getAssignedDriver().getId())) {
+        Long warehouseId = routePlannerService.findWarehouseIdForStatus(expectedRoute, requestedStatus);
+        if (warehouseId == null) {
+            throw new CustomException(getMessage("no_warehouse_for_status"));
+        }
+
+
+        if (requestedStatus == LocationStatus.FINAL_DESTINATION &&
+                (pkg.getDeliveryType().equals(DeliveryType.DOOR_TO_DOOR)
+                || pkg.getDeliveryType().equals(DeliveryType.RECEIVER_TO_DOOR))) {
+            if (pkg.getAssignedFinalDriver() == null || !employee.getId().equals(pkg.getAssignedFinalDriver().getId())) {
                 throw new AccessDeniedException(getMessage("only_assigned_driver_can_update_final_step"));
             }
-        }
-
-
-        Warehouse currentWarehouse = employee.getWarehouse();
-
-        LocationStatus newStatus;
-        if (pkg.getLocationStatus().name().startsWith("AT_")) {
-            newStatus = routePlannerService.determineInTransitStatus(pkg.getLocationStatus(), currentWarehouse);
         } else {
-            newStatus = routePlannerService.determineAtLocationStatus(currentWarehouse, pkg.getLocationStatus(), expectedRoute, currentIndex + 1);
+            if (!employee.getWarehouse().getId().equals(warehouseId)) {
+                throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_warehouse"));
+            }
         }
 
-        pkg.setCurrentLocation(currentWarehouse);
-        pkg.setLocationStatus(newStatus);
+        Warehouse warehouse = employee.getWarehouse();
 
-        if (newStatus == LocationStatus.FINAL_DESTINATION) {
-            pkg.setDeliveryStatus(DeliveryStatus.DELIVERED);
-        } else {
-            pkg.setDeliveryStatus(DeliveryStatus.IN_TRANSIT);
-        }
+        pkg.setLocationStatus(requestedStatus);
+        pkg.setCurrentLocation(warehouse);
+        pkg.setDeliveryStatus(requestedStatus == LocationStatus.FINAL_DESTINATION
+                ? DeliveryStatus.DELIVERED
+                : DeliveryStatus.IN_TRANSIT);
 
-        actualRoute.add(nextStep);
+        List<RouteStep> actualRoute = pkg.getActualRouteJson() != null
+                ? fromJson(pkg.getActualRouteJson(), new TypeReference<>() {})
+                : new ArrayList<>();
+        actualRoute.add(new RouteStep(requestedStatus.name(), warehouseId));
         pkg.setActualRouteJson(toJson(actualRoute));
 
         packageRepository.save(pkg);
@@ -164,12 +162,66 @@ public class EmployeePackageService {
                 ActorType.EMPLOYEE.name(),
                 Map.of(
                         "employeeName", employee.getFullName(),
-                        "currentWarehouseId", currentWarehouse.getId(),
-                        "currentWarehouseLongitude", currentWarehouse.getLongitude(),
-                        "currentWarehouseLatitude", currentWarehouse.getLatitude(),
-                        "currentWarehouseGovernorate", currentWarehouse.getGovernorate().getNameEn(),
-                        "currentWarehouseCity", currentWarehouse.getCity().getNameEn()
+                        "currentWarehouseId", warehouse.getId(),
+                        "currentWarehouseGovernorate", warehouse.getGovernorate().getNameEn(),
+                        "currentWarehouseCity", warehouse.getCity().getNameEn()
                 ),
+                true,
+                pkg.getSender().getFcmToken()
+        );
+    }
+
+
+    @Transactional
+    public void markInTransit(Long packageId, Employee employee, ChangePackageLocationRequest request) {
+        PackageEntity pkg = packageRepository.findById(packageId)
+                .orElseThrow(() -> new IllegalArgumentException(getMessage("package_not_found")));
+
+        LocationStatus inTransitStatus = LocationStatus.valueOf(request.getNewStatus());
+        if (!inTransitStatuses.contains(inTransitStatus)) {
+            throw new CustomException(getMessage("invalid_in_transit_status"));
+        }
+
+        List<RouteStep> expectedRoute = fromJson(pkg.getExpectedRouteJson(), new TypeReference<>() {});
+        if (expectedRoute.isEmpty()) {
+            throw new CustomException(getMessage("package_route_not_defined"));
+        }
+
+        LocationStatus currentStatus = pkg.getLocationStatus();
+        List<LocationStatus> allowedNext = validInTransitTransitions.getOrDefault(currentStatus, List.of());
+        if (!allowedNext.contains(inTransitStatus)) {
+            throw new CustomException(getMessage("invalid_previous_status_for_in_transit"));
+        }
+
+        LocationStatus nextAtStatus = routePlannerService.findNextAtStatusAfterInTransit(inTransitStatus);
+        if (nextAtStatus == null) {
+            throw new CustomException(getMessage("no_next_at_status_for_in_transit"));
+        }
+
+        Long warehouseId = routePlannerService.findWarehouseIdForStatus(expectedRoute, nextAtStatus);
+        if (warehouseId == null) {
+            throw new CustomException(getMessage("no_warehouse_for_next_at_status"));
+        }
+
+        if (!employee.getWarehouse().getId().equals(warehouseId)) {
+            throw new AccessDeniedException(getMessage("only_assigned_driver_can_mark_in_transit"));
+        }
+
+//        if (!employee.getId().equals(pkg.getAssignedDriver().getId())) {
+//            throw new AccessDeniedException(getMessage("only_assigned_driver_can_mark_in_transit"));
+//        }
+
+        pkg.setLocationStatus(inTransitStatus);
+        pkg.setDeliveryStatus(DeliveryStatus.IN_TRANSIT);
+
+        packageRepository.save(pkg);
+
+        historyService.recordEvent(
+                pkg,
+                PackageEvent.LOCATION_STATUS_CHANGE,
+                employee.getId(),
+                ActorType.EMPLOYEE.name(),
+                Map.of("driverName", employee.getFullName(), "inTransitStatus", inTransitStatus.name()),
                 true,
                 pkg.getSender().getFcmToken()
         );
@@ -218,13 +270,13 @@ public class EmployeePackageService {
             );
 
             pkg.setExpectedRouteJson(toJson(expectedRoute));
-            pkg.setActualRouteJson(toJson(List.of(pkg.getOriginWarehouse().getId())));
+//            pkg.setActualRouteJson(toJson(List.of(pkg.getOriginWarehouse().getId())));
 
-            List<RouteStep> actualRoute = new ArrayList<>();
-            if (!expectedRoute.isEmpty()) {
-                actualRoute.add(expectedRoute.getFirst());
-            }
-            pkg.setActualRouteJson(toJson(actualRoute));
+//            List<RouteStep> actualRoute = new ArrayList<>();
+//            if (!expectedRoute.isEmpty()) {
+//                actualRoute.add(expectedRoute.getFirst());
+//            }
+//            pkg.setActualRouteJson(toJson(actualRoute));
 
             packageRepository.save(pkg);
             Warehouse warehouse = employee.getWarehouse();
