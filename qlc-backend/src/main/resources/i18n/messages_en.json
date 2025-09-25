@@ -232,5 +232,27 @@
   "only_sender_can_assign_to_receiver": "Only sender can assign payment responsibility to receiver",
   "responsibility_changed_to_receiver": "Responsibility changed to receiver. Receiver will pay.",
   "only_sender_can_assign_to_himself": "Only sender can assign responsibility to himself",
-  "client_not_responsible_for_payment": "Client not responsible for payment"
+  "client_not_responsible_for_payment": "Client not responsible for payment",
+
+  "client_not_owner_of_package": "The client does not own this package",
+  "package_must_verified_by_client": "The package must be verified by the client",
+  "package_not_editable": "This package cannot be edited",
+  "payment_success": "Payment completed successfully",
+  "employee_not_allowed_wrong_origin_warehouse": "Employee not allowed: wrong origin warehouse",
+  "no_warehouse_for_status": "No warehouse available for this status",
+  "invalid_status_transition": "Invalid status change",
+  "package_location_update_successfully": "Package location updated successfully",
+  "invalid_previous_status_for_in_transit": "Invalid previous status for marking as in transit",
+  "no_warehouse_for_next_at_status": "No warehouse available for the next status",
+  "payment_not_made_yet": "Payment has not been made yet",
+  "only_assigned_driver_can_approve": "Only the assigned driver can approve this",
+  "employee_not_allowed_wrong_destination_warehouse": "Employee not allowed: wrong destination warehouse",
+  "payment_already_approved": "Payment has already been approved",
+  "only_assigned_driver_can_mark_in_transit": "Only the assigned driver can mark the package as in transit",
+  "no_next_at_status_for_in_transit": "No next status available for in transit",
+  "package_route_not_defined": "Package route is not defined",
+  "invalid_in_transit_status": "Invalid in transit status",
+  "only_assigned_driver_can_update_final_step": "Only the assigned driver can update the final step",
+  "transaction_not_found": "Transaction not found",
+  "warehouse_not_allowed": "Warehouse not allowed"
 }

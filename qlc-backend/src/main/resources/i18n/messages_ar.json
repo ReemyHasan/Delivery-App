@@ -227,6 +227,28 @@
   "only_sender_can_assign_to_receiver": "فقط المرسل يمكنه تعيين المسؤولية للمستلم",
   "responsibility_changed_to_receiver": "تم تحويل المسؤولية إلى المستلم. يجب على المستلم الدفع.",
   "only_sender_can_assign_to_himself": "فقط المرسل يمكنه تعيين المسؤولية لنفسه",
-  "client_not_responsible_for_payment": "العميل غير مسؤول عن الدفع"
+  "client_not_responsible_for_payment": "العميل غير مسؤول عن الدفع",
+
+  "client_not_owner_of_package": "العميل لا يملك هذه الطرد",
+  "package_must_verified_by_client": "يجب أن يتم تأكيد الطرد من قبل العميل",
+  "package_not_editable": "لا يمكن تعديل هذا الطرد",
+  "payment_success": "تم الدفع بنجاح",
+  "employee_not_allowed_wrong_origin_warehouse": "غير مسموح للموظف: مستودع مصدر خاطئ",
+  "no_warehouse_for_status": "لا يوجد مستودع لهذه الحالة",
+  "invalid_status_transition": "تغيير حالة غير صالح",
+  "package_location_update_successfully": "تم تحديث موقع الطرد بنجاح",
+  "invalid_previous_status_for_in_transit": "حالة سابقة غير صالحة لوضع قيد النقل",
+  "no_warehouse_for_next_at_status": "لا يوجد مستودع للحالة التالية",
+  "payment_not_made_yet": "لم يتم الدفع بعد",
+  "only_assigned_driver_can_approve": "السائق المخصص فقط يمكنه الموافقة",
+  "employee_not_allowed_wrong_destination_warehouse": "غير مسموح للموظف: مستودع وجهة خاطئ",
+  "payment_already_approved": "تمت الموافقة على الدفع بالفعل",
+  "only_assigned_driver_can_mark_in_transit": "السائق المخصص فقط يمكنه وضع الطرد قيد النقل",
+  "no_next_at_status_for_in_transit": "لا يوجد حالة تالية لقيد النقل",
+  "package_route_not_defined": "مسار الطرد غير معرف",
+  "invalid_in_transit_status": "حالة قيد النقل غير صالحة",
+  "only_assigned_driver_can_update_final_step": "السائق المخصص فقط يمكنه تحديث الخطوة النهائية",
+  "transaction_not_found": "لم يتم العثور على المعاملة",
+  "warehouse_not_allowed": "المستودع غير مسموح"
 
 }
