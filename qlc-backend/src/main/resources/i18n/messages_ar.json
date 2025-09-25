@@ -249,6 +249,7 @@
   "invalid_in_transit_status": "حالة قيد النقل غير صالحة",
   "only_assigned_driver_can_update_final_step": "السائق المخصص فقط يمكنه تحديث الخطوة النهائية",
   "transaction_not_found": "لم يتم العثور على المعاملة",
-  "warehouse_not_allowed": "المستودع غير مسموح"
+  "warehouse_not_allowed": "المستودع غير مسموح",
+  "cannot_send_package_to_your_self": "لا يمكنك إرسال طرد إلى نفسك"
 
 }

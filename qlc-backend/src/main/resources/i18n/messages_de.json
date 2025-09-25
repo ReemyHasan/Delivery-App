@@ -235,7 +235,8 @@
   "invalid_in_transit_status": "Ungültiger 'Unterwegs'-Status",
   "only_assigned_driver_can_update_final_step": "Nur der zugewiesene Fahrer kann den letzten Schritt aktualisieren",
   "transaction_not_found": "Transaktion nicht gefunden",
-  "warehouse_not_allowed": "Lager nicht erlaubt"
+  "warehouse_not_allowed": "Lager nicht erlaubt",
+  "cannot_send_package_to_your_self": "Sie können kein Paket an sich selbst senden"
 
 
 

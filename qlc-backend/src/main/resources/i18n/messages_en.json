@@ -254,5 +254,7 @@
   "invalid_in_transit_status": "Invalid in transit status",
   "only_assigned_driver_can_update_final_step": "Only the assigned driver can update the final step",
   "transaction_not_found": "Transaction not found",
-  "warehouse_not_allowed": "Warehouse not allowed"
+  "warehouse_not_allowed": "Warehouse not allowed",
+  "cannot_send_package_to_your_self": "You cannot send a package to yourself"
+
 }

@@ -108,8 +108,12 @@ public class PackageService {
         Client receiver = clientService.findByPhoneNumberAcceptNull(request.getReceiverMobile());
         if (request.getSenderMobile().equals(request.getReceiverMobile())) {
             throw new BadRequestException(getMessage("cannot_send_package_to_your_mobile"));
-
         }
+        if(sender.getPhoneNumber().equals(request.getReceiverMobile()))
+        {
+            throw new BadRequestException(getMessage("cannot_send_package_to_your_self"));
+        }
+
         String trackingNumber = barcodeGenerator.generateTrackingNumber();
         String barcodePath = barcodeGenerator.generateBarcodeImage(trackingNumber);
 
