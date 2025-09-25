@@ -49,7 +49,6 @@ public class PackagePreparationService {
         paymentService.validateActivePaymentMethod(request.getPaymentMethodId());
 
         assignMissingWarehouses(request);
-        assignDriverIfNeeded(request);
 
         Warehouse originWarehouse = warehouseService.validateWarehouseBelongsToLocation(
                 request.getOriginWarehouseId(),
@@ -258,20 +257,4 @@ public class PackagePreparationService {
         }
     }
 
-    private void assignDriverIfNeeded(CreatePackageRequest request) {
-        String deliveryType = request.getDeliveryType();
-        if (DeliveryType.DOOR_TO_DOOR.name().equals(deliveryType) ||
-                DeliveryType.SENDER_TO_DOOR.name().equals(deliveryType)) {
-
-            Long driverId = searchClosestService.findClosestDriver(
-                    request.getOriginGovernorateId(),
-                    request.getOriginCityId(),
-                    request.getPickupLatitude(),
-                    request.getPickupLongitude(),
-                    request.getOriginWarehouseId()
-            ).getId();
-
-            request.setAssignedDriverId(driverId);
-        }
-    }
 }

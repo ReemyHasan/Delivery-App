@@ -48,27 +48,12 @@ public class EmployeePackageController {
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_has_handled_successfully"), packageDTO));
     }
 
-    @PostMapping(RouteConstants.EmployeePackage.CHANGE_LOCATION)
-    public ResponseEntity<ApiResponse<Void>> changePackageLocation(@AuthenticationPrincipal Employee employee,
-                                                                      @PathVariable Long packageId,
-                                                                      @Valid @RequestBody ChangePackageLocationRequest request) throws BadRequestException {
-        verificationService.changePackageLocation(packageId, employee, request);
-        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_location_update_successfully"), null));
-    }
-
-//    @PostMapping(RouteConstants.EmployeePackage.RECEIVE_PACKAGE_AT_LOCATION)
-//    public ResponseEntity<ApiResponse<Void>> receivePackageAtLocation(@AuthenticationPrincipal Employee employee,
-//                                                                 @PathVariable Long packageId) throws BadRequestException {
-//        verificationService.receivePackageAtLocation(packageId, employee);
-//        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_has_handled_successfully"), null));
-//    }
-//
-//    @PostMapping(RouteConstants.EmployeePackage.SEND_PACKAGE_TO_LOCATION)
-//    public ResponseEntity<ApiResponse<Void>> sendPackageToLocation(@AuthenticationPrincipal Employee employee,
-//                                                                   @PathVariable Long packageId,
-//                                                                   @RequestBody UpdatePackageLocationRequest request) throws BadRequestException {
-//        verificationService.sendPackageToLocation(packageId, request, employee);
-//        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_has_handled_successfully"), null));
+//    @PostMapping(RouteConstants.EmployeePackage.CHANGE_LOCATION)
+//    public ResponseEntity<ApiResponse<Void>> changePackageLocation(@AuthenticationPrincipal Employee employee,
+//                                                                      @PathVariable Long packageId,
+//                                                                      @Valid @RequestBody ChangePackageLocationRequest request) throws BadRequestException {
+//        verificationService.changePackageLocation(packageId, employee, request);
+//        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_location_update_successfully"), null));
 //    }
 
     @GetMapping(RouteConstants.EmployeePackage.GET_PACKAGE)
@@ -87,82 +72,6 @@ public class EmployeePackageController {
     }
 
 
-    // this gives all packages (handled or not) for today for the warehouse of the employee (even if it was not handled by him
-    @GetMapping(RouteConstants.EmployeePackage.GET_PACKAGES)
-    public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> getPackages(
-            @AuthenticationPrincipal Employee employee,
-            @ModelAttribute EmployeeFilterPackagesList request,
-            @RequestParam(defaultValue = "0") int page) throws BadRequestException {
-
-        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE, Sort.by("createdAt").descending());
-
-
-        Page<PackageSummaryRecord> responsePage = verificationService.getPackages(request, employee, pageable);
-
-        PaginatedResponse<PackageSummaryRecord> paginatedResponse = new PaginatedResponse<>(
-                responsePage.getContent(),
-                responsePage.getNumber(),
-                responsePage.getSize(),
-                responsePage.getTotalElements(),
-                responsePage.getTotalPages()
-        );
-
-        return ResponseEntity.ok( new ApiResponse<>(true, "", paginatedResponse));
-    }
-
-    // this gives handled packages (approved or rejected) by the employee
-    @GetMapping(RouteConstants.EmployeePackage.GET_HANDLED_PACKAGES)
-    public ResponseEntity<ApiResponse<HandledPackagesSummaryRecord<PackageSummaryRecord>>> handledPackages(
-            @AuthenticationPrincipal Employee employee,
-            @ModelAttribute FilterPackagesList request,
-            @RequestParam(defaultValue = "0") int page) throws BadRequestException {
-
-        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE, Sort.by("createdAt").descending());
-
-
-        Page<PackageSummaryRecord> responsePage = verificationService.getHandledPackages(request, employee, pageable);
-
-        PaginatedResponse<PackageSummaryRecord> paginatedResponse = new PaginatedResponse<>(
-                responsePage.getContent(),
-                responsePage.getNumber(),
-                responsePage.getSize(),
-                responsePage.getTotalElements(),
-                responsePage.getTotalPages()
-        );
-
-        long rejected = verificationService.countHandledPackages(request, employee);
-        long confirmed =  responsePage.getTotalElements() - rejected;
-        HandledPackagesSummaryRecord<PackageSummaryRecord> response = new HandledPackagesSummaryRecord<>(
-                paginatedResponse,
-                confirmed,
-                rejected
-        );
-        return ResponseEntity.ok( new ApiResponse<>(true, "", response));
-    }
-
-    // this gives unhandled packages that are on same warehouse as the package request
-    @GetMapping(RouteConstants.EmployeePackage.GET_UNHANDLED_PACKAGES)
-    public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> unhandledPackages(
-            @AuthenticationPrincipal Employee employee,
-            @ModelAttribute FilterUnhandledPackagesList request,
-            @RequestParam(defaultValue = "0") int page) throws BadRequestException {
-
-        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE, Sort.by("createdAt").descending());
-
-
-        Page<PackageSummaryRecord> responsePage = verificationService.getUnhandledPackages(request, employee, pageable);
-
-        PaginatedResponse<PackageSummaryRecord> paginatedResponse = new PaginatedResponse<>(
-                responsePage.getContent(),
-                responsePage.getNumber(),
-                responsePage.getSize(),
-                responsePage.getTotalElements(),
-                responsePage.getTotalPages()
-        );
-
-        return ResponseEntity.ok( new ApiResponse<>(true, "", paginatedResponse));
-
-    }
 
     @PostMapping(RouteConstants.EmployeePackage.EMPLOYEE_APPROVE_CASH_PAYMENT)
     public ResponseEntity<ApiResponse<PaymentResult>> approveCashPayment(
