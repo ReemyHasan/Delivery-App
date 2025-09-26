@@ -1,6 +1,8 @@
 package com.qlc.modules.packet.service;
 
 import com.qlc.general.enums.ActorType;
+import com.qlc.general.enums.ShipmentStatus;
+import com.qlc.general.enums.WarehouseType;
 import com.qlc.general.exception.BadRequestException;
 import com.qlc.general.exception.CustomException;
 import com.qlc.general.utils.ReferenceResolver;
@@ -9,11 +11,13 @@ import com.qlc.modules.employee.service.EmployeeDetailsService;
 import com.qlc.modules.packet.dto.request.CreateShipmentRequest;
 import com.qlc.modules.packet.dto.request.PackageLocationProjection;
 import com.qlc.modules.packet.dto.response.ShipmentResponse;
+import com.qlc.modules.packet.dto.response.ShipmentSummaryRecord;
 import com.qlc.modules.packet.mapper.ShipmentMapper;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.Shipment;
 import com.qlc.modules.packet.repository.PackageRepository;
 import com.qlc.modules.packet.repository.ShipmentRepository;
+import com.qlc.modules.warehouse.dto.response.WarehouseEmployeeDTO;
 import com.qlc.modules.warehouse.model.Warehouse;
 import com.qlc.modules.warehouse.service.WarehouseService;
 import org.springframework.security.access.AccessDeniedException;
@@ -52,7 +56,9 @@ public class ShipmentService {
 
         Warehouse fromWarehouse = employee.getWarehouse();
 
-        warehouseService.isAllowedShipmentDestination(fromWarehouse.getId(), request.getToWarehouseId());
+        if(!warehouseService.isAllowedShipmentDestination(fromWarehouse.getId(), request.getToWarehouseId())){
+            throw new CustomException(getMessage("shipment_to_warehouse_not_allowed"))   ;
+        }
 
         validatePackages(request.getPackageIds(), fromWarehouse);
 
@@ -99,5 +105,42 @@ public class ShipmentService {
             throw new CustomException(getMessage("one_or_package_already_in_shipment") + activePackageIds);
         }
     }
+    public List<WarehouseEmployeeDTO> getAllowedWarehousesForShipment(Employee employee) {
+        if(!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)){
+            throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
+        }
+        return warehouseService.getAllowedWarehousesForShipment(employee.getWarehouse().getId());
+    }
 
+    public List<ShipmentSummaryRecord> getShipments(Employee employee) {
+        if(!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)){
+            throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
+        }
+        return shipmentRepository.findByFromWarehouseId(employee.getWarehouse().getId());
+    }
+
+    public ShipmentSummaryRecord getShipmentById(Long ShipmentId, Employee employee) {
+        if(!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)){
+            throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
+        }
+
+        return shipmentRepository.findByIdAndFromWarehouseId(ShipmentId, employee.getWarehouse().getId())
+                .orElseThrow(()->new CustomException(getMessage("shipment_not_found")));
+    }
+
+    public List<ShipmentSummaryRecord> getAssignedShipmentsForDriver(Employee employee, ShipmentStatus status) {
+
+        employeeDetailsService.validatePermission(employee, "shipment.shipment_transport");
+
+        List<ShipmentSummaryRecord> shipments;
+
+        if (status != null) {
+            shipments = shipmentRepository.findByAssignedDriverIdAndStatus(employee.getId(), status);
+        } else {
+            shipments = shipmentRepository.findByAssignedDriverId(employee.getId());
+        }
+
+        return shipments;
+
+    }
 }

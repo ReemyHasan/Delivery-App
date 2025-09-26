@@ -250,6 +250,10 @@
   "only_assigned_driver_can_update_final_step": "السائق المخصص فقط يمكنه تحديث الخطوة النهائية",
   "transaction_not_found": "لم يتم العثور على المعاملة",
   "warehouse_not_allowed": "المستودع غير مسموح",
-  "cannot_send_package_to_your_self": "لا يمكنك إرسال طرد إلى نفسك"
+  "cannot_send_package_to_your_self": "لا يمكنك إرسال طرد إلى نفسك",
+
+  "not_allowed_wrong_warehouse_type": "العملية غير مسموح بها لهذا النوع من المستودعات",
+  "shipment_not_found": "لم يتم العثور على الشحنة",
+  "shipment_to_warehouse_not_allowed": "لا يُسمح بإرسال الشحنة إلى هذا المستودع"
 
 }

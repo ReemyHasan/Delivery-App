@@ -31,6 +31,8 @@ public class ShipmentMapper {
                 shipment.getStatus(),
                 shipment.getDispatchedAt(),
                 shipment.getDeliveredAt(),
+                shipment.getCreatedBy(),
+                shipment.getCreatedByType(),
                 shipment.getCreatedAt(),
                 shipment.getUpdatedAt(),
                 packages
