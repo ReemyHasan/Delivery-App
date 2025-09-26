@@ -23,9 +23,9 @@ public interface PackageRepository extends JpaRepository<PackageEntity, Long>, J
              and (
                   (p.deliveryType in (WAREHOUSE_PICKUP,
                                       RECEIVER_TO_DOOR)
-                   and p.approvedBy is not null)
-                  or (p.deliveryType not in (WAREHOUSE_PICKUP,
-                                             RECEIVER_TO_DOOR))
+                   and p.approvedBy is not null and p.deliveryStatus = VERIFIED_AND_APPROVED)
+                  or (p.deliveryType in (SENDER_TO_DOOR,
+                                             DOOR_TO_DOOR))
                   )
 """)
     List<PackageLocationProjection> findPackageLocations(@Param("packageIds") List<Long> packageIds);
