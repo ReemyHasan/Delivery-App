@@ -35,14 +35,5 @@ public class WarehouseController {
 
 
 
-    @GetMapping(RouteConstants.EmployeeWarehouse.WAREHOUSES)
-    public ResponseEntity<ApiResponse<List<WarehouseEmployeeDTO>>> employeeWarehouses(
-            @Valid @ModelAttribute FilterWarehousesList request){
-
-        List<WarehouseEmployeeDTO> response = warehouseService.getEmployeeSuggestedWarehouses(request);
-        return ResponseEntity.ok( new ApiResponse<>(true, "", response));
-
-    }
-
 
 }

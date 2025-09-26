@@ -6,6 +6,7 @@ import com.qlc.general.utils.ReferenceResolver;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.employee.service.EmployeeDetailsService;
 import com.qlc.modules.packet.dto.request.CreateShipmentRequest;
+import com.qlc.modules.packet.dto.request.PackageLocationProjection;
 import com.qlc.modules.packet.dto.response.ShipmentResponse;
 import com.qlc.modules.packet.mapper.ShipmentMapper;
 import com.qlc.modules.packet.model.PackageEntity;
@@ -13,6 +14,7 @@ import com.qlc.modules.packet.model.Shipment;
 import com.qlc.modules.packet.repository.PackageRepository;
 import com.qlc.modules.packet.repository.ShipmentRepository;
 import com.qlc.modules.warehouse.model.Warehouse;
+import com.qlc.modules.warehouse.service.WarehouseService;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,13 +33,15 @@ public class ShipmentService {
     private final PackageRepository packageRepository;
     private final ReferenceResolver referenceResolver;
     private final ShipmentMapper shipmentMapper;
+    private final WarehouseService warehouseService;
 
-    public ShipmentService(ShipmentRepository shipmentRepository, EmployeeDetailsService employeeDetailsService, PackageRepository packageRepository, ReferenceResolver referenceResolver, ShipmentMapper shipmentMapper) {
+    public ShipmentService(ShipmentRepository shipmentRepository, EmployeeDetailsService employeeDetailsService, PackageRepository packageRepository, ReferenceResolver referenceResolver, ShipmentMapper shipmentMapper, WarehouseService warehouseService) {
         this.shipmentRepository = shipmentRepository;
         this.employeeDetailsService = employeeDetailsService;
         this.packageRepository = packageRepository;
         this.referenceResolver = referenceResolver;
         this.shipmentMapper = shipmentMapper;
+        this.warehouseService = warehouseService;
     }
 
     @Transactional
@@ -45,47 +49,52 @@ public class ShipmentService {
 
         employeeDetailsService.validatePermission(employee, "package.generate_shipment");
 
-        if (request.getFromWarehouseId() != null && !employee.getWarehouse().getId().equals(request.getFromWarehouseId())) {
-            throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_warehouse"));
-        }
+        Warehouse fromWarehouse = employee.getWarehouse();
 
-        validatePackages(request.getPackageIds(), employee.getWarehouse());
+        warehouseService.isAllowedShipmentDestination(fromWarehouse.getId(), request.getToWarehouseId());
+
+        validatePackages(request.getPackageIds(), fromWarehouse);
+
 
         Shipment shipment = Shipment.builder()
-                .shipmentPackages(request.getPackageIds().stream()
-                        .map(packageId -> referenceResolver.resolve(PackageEntity.class, packageId))
-                        .collect(Collectors.toList()))
-//                .fromWarehouse(referenceResolver.resolve(Warehouse.class,request.getFromWarehouseId()))
-//                .toWarehouse(referenceResolver.resolve(Warehouse.class,request.getToWarehouseId()))
+                .fromWarehouse(fromWarehouse)
+                .toWarehouse(request.getToWarehouseId() != null
+                        ? referenceResolver.resolve(Warehouse.class, request.getToWarehouseId())
+                        : null)
+                .shipmentPackages(
+                        request.getPackageIds().stream()
+                                .map(packageId -> referenceResolver.resolve(PackageEntity.class, packageId))
+                                .collect(Collectors.toList())
+                )
                 .build();
 
         shipment = shipmentRepository.save(shipment);
-        return shipmentMapper.toResponse(shipment);
+        return shipmentMapper.toDTO(shipment);
 
     }
 
     private void validatePackages(List<Long> packageIds, Warehouse warehouse) {
-        packageIds.forEach(packageId -> {
-            PackageEntity pkg = packageRepository.findById(packageId)
-                    .orElseThrow(() -> new IllegalArgumentException(getMessage("one_or_more_package_not_found")));
 
-            // additional validation required for when the package is approved by the employee and the otp verify
+        List<PackageLocationProjection> packages = packageRepository.findPackageLocations(packageIds);
 
-            if (pkg.getCurrentLocation() == null) {
-                if (!Objects.equals(pkg.getOriginWarehouse().getId(), warehouse.getId())) {
-                    throw new CustomException(getMessage("one_or_package_not_in_warehouse"));
-                }
-            } else {
-                if (!Objects.equals(pkg.getCurrentLocation().getId(), warehouse.getId())) {
-                    throw new CustomException(getMessage("one_or_package_not_in_warehouse"));
-                }
+        if (packages.size() != packageIds.size()) {
+            throw new CustomException(getMessage("one_or_more_package_not_found"));
+        }
+
+        for (PackageLocationProjection pkg : packages) {
+            Long currentWarehouseId = pkg.getCurrentLocationId() != null
+                    ? pkg.getCurrentLocationId()
+                    : pkg.getOriginWarehouseId();
+
+            if (!Objects.equals(currentWarehouseId, warehouse.getId())) {
+                throw new CustomException(getMessage("one_or_package_not_in_warehouse"));
             }
+        }
 
-            if(shipmentRepository.existsActiveByPackageId(packageId)){
-                throw new CustomException(getMessage("one_or_package_already_in_shipment"));
-            }
-
-        });
+        List<Long> activePackageIds = shipmentRepository.findActivePackageIds(packageIds);
+        if (!activePackageIds.isEmpty()) {
+            throw new CustomException(getMessage("one_or_package_already_in_shipment") + activePackageIds);
+        }
     }
 
 }

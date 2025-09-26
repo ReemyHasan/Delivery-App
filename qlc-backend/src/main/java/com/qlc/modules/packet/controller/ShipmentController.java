@@ -19,14 +19,13 @@ import static com.qlc.general.utils.PublicFunctions.getMessage;
 @RestController
 public class ShipmentController {
 
-    private final
-    ShipmentService shipmentService;
+    private final ShipmentService shipmentService;
 
     public ShipmentController(ShipmentService shipmentService) {
         this.shipmentService = shipmentService;
     }
 
-    @PostMapping(RouteConstants.Shipment.CREATE)
+    @PostMapping(RouteConstants.EmployeeShipment.CREATE)
     public ResponseEntity<ApiResponse<ShipmentResponse>> createShipment(
             @Valid @RequestBody CreateShipmentRequest request,
             @AuthenticationPrincipal Employee employee) throws BadRequestException {

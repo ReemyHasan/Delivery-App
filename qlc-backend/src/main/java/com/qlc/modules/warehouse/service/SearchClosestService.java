@@ -26,14 +26,14 @@ public class SearchClosestService {
 
 
     public Long findClosestPacketShopId(Long governorateId, Long cityId, Double latitude, Double longitude) {
-        List<WarehouseEmployeeDTO> warehouses = warehouseService.getEmployeeSuggestedWarehouses(new FilterWarehousesList(governorateId, cityId));
+        List<WarehouseEmployeeDTO> warehouses = warehouseService.getAllWarehouses(new FilterWarehousesList(governorateId, cityId));
 
         WarehouseEmployeeDTO closest = findClosestAllowedWarehouse(warehouses, latitude, longitude);
 
         if (closest == null) {
             FilterWarehousesList filter = new FilterWarehousesList();
             filter.setGovernorateId(governorateId);
-            warehouses = warehouseService.getEmployeeSuggestedWarehouses(filter);
+            warehouses = warehouseService.getAllWarehouses(filter);
 
             closest = findClosestAllowedWarehouse(warehouses, latitude, longitude);
         }

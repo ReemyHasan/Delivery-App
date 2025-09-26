@@ -133,7 +133,7 @@ public class RouteConstants {
 
     }
 
-    public static class Shipment {
+    public static class EmployeeShipment {
         public static final String ROOT = API + "/employee/shipment";
         public static final String CREATE = ROOT ;
 

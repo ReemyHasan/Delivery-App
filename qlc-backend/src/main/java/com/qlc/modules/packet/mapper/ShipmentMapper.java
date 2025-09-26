@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 @Component
 public class ShipmentMapper {
 
-    public ShipmentResponse toResponse(Shipment shipment){
+    public ShipmentResponse toDTO(Shipment shipment){
         Long driverId = shipment.getAssignedDriver() != null
                 ? shipment.getAssignedDriver().getId()
                 : null;

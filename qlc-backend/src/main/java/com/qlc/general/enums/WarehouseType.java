@@ -1,10 +1,8 @@
 package com.qlc.general.enums;
 
-    public enum WarehouseType {
+public enum WarehouseType {
+    PACKET_SHOP,
+    GOVERNORATE_HUB,
+    MAIN_HUB
 
-
-        PACKET_SHOP,
-        GOVERNORATE_HUB,
-        MAIN_HUB
-
-    }
+}

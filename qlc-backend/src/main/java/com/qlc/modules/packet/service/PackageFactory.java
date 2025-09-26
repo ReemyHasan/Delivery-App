@@ -69,9 +69,7 @@ public class PackageFactory {
 
                 .paymentMethod(referenceResolver.resolve(PaymentMethod.class, request.getPaymentMethodId()))
                 .receiverId((receiver != null) ? receiver.getId() : null)
-                .assignedDriver(
-                        (request.getAssignedDriverId() != null) ? referenceResolver.resolve(Employee.class, request.getAssignedDriverId()) : null
-                )
+
 
 
                 .estimatedFee(context.getBill().getTotal())
@@ -144,9 +142,7 @@ public class PackageFactory {
         pkg.setPaymentResponsibility(PaymentResponsibility.valueOf(request.getPaymentResponsibility()));
 
 
-        if (request.getAssignedDriverId() != null) {
-            pkg.setAssignedDriver(referenceResolver.resolve(Employee.class, request.getAssignedDriverId()));
-        }
+
 
         return pkg;
 

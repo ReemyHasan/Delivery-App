@@ -134,16 +134,6 @@ public class PackageEntity {
 
 
     @ManyToOne
-    @JoinColumn(name = "assigned_driver_id")
-    private Employee assignedDriver;
-
-    @ManyToOne
-    @JoinColumn(name = "assigned_final_driver_id")
-    private Employee assignedFinalDriver;
-
-
-
-    @ManyToOne
     @JoinColumn(name = "approved_by")
     private Employee approvedBy;
 
@@ -194,13 +184,6 @@ public class PackageEntity {
         this.transaction = transaction;
     }
 
-    public Employee getAssignedFinalDriver() {
-        return assignedFinalDriver;
-    }
-
-    public void setAssignedFinalDriver(Employee assignedFinalDriver) {
-        this.assignedFinalDriver = assignedFinalDriver;
-    }
 
     public String getActualRouteJson() {
         return actualRouteJson;
@@ -225,7 +208,24 @@ public class PackageEntity {
     public PackageEntity() {
     }
 
-    public PackageEntity(Long id, String name, String trackingNumber, String barcodeImagePath, DeliveryStatus deliveryStatus, PaymentStatus paymentStatus, LocationStatus locationStatus, DeliveryType deliveryType, TransportMode transportMode, boolean isUrgent, PaymentMethod paymentMethod, PackageShape packageShape, double height, double width, double length, double radius, double weight, double size, double actualFee, double baseFee, double billableFee, double extraDistanceFee, double discount, double estimatedFee, double extraDistance, Long feeCalcStrategyUsedId, Client sender, String senderMobile, String senderFullName, String senderNationalId, Boolean senderVerified, String senderAddress, String receiverAddress, Long receiverId, String receiverMobile, String receiverFullName, String receiverNationalId, Governorate originGovernorate, City originCity, Warehouse originWarehouse, Governorate destinationGovernorate, City destinationCity, Warehouse destinationWarehouse, Warehouse currentLocation, Employee assignedDriver, Employee approvedBy, Long packageGroupId, double lastDestinationLatitude, double lastDestinationLongitude, double pickupLatitude, double pickupLongitude, String rejectionReason, LocalDateTime deliveredAt, LocalDateTime deletedAt, LocalDateTime createdAt, LocalDateTime updatedAt, PaymentResponsibility paymentResponsibility, boolean paymentApproval) {
+    public PackageEntity(Long id, String name, String trackingNumber,
+                         String barcodeImagePath, DeliveryStatus deliveryStatus,
+                         PaymentStatus paymentStatus, LocationStatus locationStatus,
+                         DeliveryType deliveryType, TransportMode transportMode, boolean isUrgent,
+                         PaymentMethod paymentMethod, PackageShape packageShape,
+                         double height, double width, double length, double radius, double weight, double size,
+                         double actualFee, double baseFee, double billableFee, double extraDistanceFee,
+                         double discount, double estimatedFee, double extraDistance,
+                         Long feeCalcStrategyUsedId, Client sender, String senderMobile, String senderFullName,
+                         String senderNationalId, Boolean senderVerified, String senderAddress, String receiverAddress,
+                         Long receiverId, String receiverMobile, String receiverFullName, String receiverNationalId,
+                         Governorate originGovernorate, City originCity, Warehouse originWarehouse,
+                         Governorate destinationGovernorate, City destinationCity, Warehouse destinationWarehouse,
+                         Warehouse currentLocation, Employee approvedBy, double lastDestinationLatitude,
+                         double lastDestinationLongitude, double pickupLatitude,
+                         double pickupLongitude, String rejectionReason, LocalDateTime deliveredAt,
+                         LocalDateTime deletedAt, LocalDateTime createdAt, LocalDateTime updatedAt,
+                         PaymentResponsibility paymentResponsibility, boolean paymentApproval) {
         this.id = id;
         this.name = name;
         this.trackingNumber = trackingNumber;
@@ -270,7 +270,6 @@ public class PackageEntity {
         this.destinationCity = destinationCity;
         this.destinationWarehouse = destinationWarehouse;
         this.currentLocation = currentLocation;
-        this.assignedDriver = assignedDriver;
         this.approvedBy = approvedBy;
         this.lastDestinationLatitude = lastDestinationLatitude;
         this.lastDestinationLongitude = lastDestinationLongitude;
@@ -330,7 +329,6 @@ public class PackageEntity {
         this.destinationCity = builder.destinationCity;
         this.destinationWarehouse = builder.destinationWarehouse;
         this.currentLocation = builder.currentLocation;
-        this.assignedDriver = builder.assignedDriver;
         this.approvedBy = builder.approvedBy;
         this.lastDestinationLatitude = builder.lastDestinationLatitude;
         this.lastDestinationLongitude = builder.lastDestinationLongitude;
@@ -700,14 +698,6 @@ public class PackageEntity {
         this.currentLocation = currentLocation;
     }
 
-    public Employee getAssignedDriver() {
-        return assignedDriver;
-    }
-
-    public void setAssignedDriver(Employee assignedDriver) {
-        this.assignedDriver = assignedDriver;
-    }
-
     public Employee getApprovedBy() {
         return approvedBy;
     }
@@ -836,7 +826,7 @@ public class PackageEntity {
         private City destinationCity;
         private Warehouse destinationWarehouse;
         private Warehouse currentLocation;
-        private Employee assignedDriver;
+//        private Employee assignedDriver;
         private Employee approvedBy;
         private double lastDestinationLatitude;
         private double lastDestinationLongitude;
@@ -1027,10 +1017,10 @@ public class PackageEntity {
             this.currentLocation = currentLocation;
             return this;
         }
-        public Builder assignedDriver(Employee assignedDriver){
-            this.assignedDriver = assignedDriver;
-            return this;
-        }
+//        public Builder assignedDriver(Employee assignedDriver){
+//            this.assignedDriver = assignedDriver;
+//            return this;
+//        }
         public Builder approvedBy(Employee approvedBy){
             this.approvedBy = approvedBy;
             return this;

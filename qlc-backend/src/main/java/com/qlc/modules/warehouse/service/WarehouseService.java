@@ -17,6 +17,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -38,7 +39,7 @@ public class WarehouseService {
     private static final String WAREHOUSE_LIST_KEY = "warehouses:";
 //    private static final String WAREHOUSE_KEY_PREFIX = "warehouse:"; // warehouse:123
     private static final int SAVED_DATA_IN_MINUTES = 60;
-
+    private static final String ALLOWED_WAREHOUSES_KEY = "allowed_warehouses:";
     public List<WarehouseClientDTO> getSuggestedWarehouses(FilterWarehousesList filters) {
         String cacheKey = WAREHOUSE_LIST_KEY;
         if (filters != null && filters.getGovernorateId() != null) {
@@ -71,8 +72,8 @@ public class WarehouseService {
     }
 
 
-    public List<WarehouseEmployeeDTO> getEmployeeSuggestedWarehouses(FilterWarehousesList filters) {
-        String cacheKey = WAREHOUSE_LIST_KEY+":employee";
+    public List<WarehouseEmployeeDTO> getAllWarehouses(FilterWarehousesList filters) {
+        String cacheKey = WAREHOUSE_LIST_KEY+":all";
         if (filters != null && filters.getGovernorateId() != null) {
             cacheKey += ":gov:" + filters.getGovernorateId();
             if(filters.getCityId()!=null){
@@ -122,5 +123,42 @@ public class WarehouseService {
         ));
     }
 
+
+    public List<WarehouseEmployeeDTO> getAllowedWarehousesForShipment(Long warehouseId) {
+        String cacheKey = ALLOWED_WAREHOUSES_KEY + warehouseId;
+
+        List<WarehouseEmployeeDTO> cached = redisCacheService.get(cacheKey, new TypeReference<>() {});
+        if (cached != null) {
+            return cached;
+        }
+
+        Warehouse source = warehouseRepository.findById(warehouseId)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("warehouse_not_exist")));
+
+        List<Warehouse> allowed = new ArrayList<>();
+
+        if (source.getMainWarehouse() != null && !source.getMainWarehouse().getId().equals(source.getId())) {
+            allowed.add(source.getMainWarehouse());
+        }
+
+        List<Warehouse> hubs = warehouseRepository.findByGovernorateIdAndType(
+                source.getGovernorate().getId(),
+                WarehouseType.GOVERNORATE_HUB
+        );
+        allowed.addAll(hubs);
+
+        List<WarehouseEmployeeDTO> result = allowed.stream()
+                .map(WarehouseMapper::toEmployeeDTO)
+                .toList();
+
+        redisCacheService.put(cacheKey, result, Duration.ofMinutes(SAVED_DATA_IN_MINUTES));
+        return result;
+    }
+
+
+    public boolean isAllowedShipmentDestination(Long warehouseId, Long targetWarehouseId) {
+        return getAllowedWarehousesForShipment(warehouseId).stream()
+                .anyMatch(w -> w.getId().equals(targetWarehouseId));
+    }
 
 }

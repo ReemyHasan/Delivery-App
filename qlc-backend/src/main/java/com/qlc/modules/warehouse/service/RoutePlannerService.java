@@ -73,7 +73,7 @@ public class RoutePlannerService {
 
 
     private WarehouseEmployeeDTO findGovernorateHub(Warehouse warehouse) {
-        return warehouseService.getEmployeeSuggestedWarehouses(
+        return warehouseService.getAllWarehouses(
                 new FilterWarehousesList(warehouse.getGovernorate().getId())).stream()
                 .filter(w -> w.getType() == WarehouseType.GOVERNORATE_HUB)
                 .findFirst()
@@ -135,46 +135,5 @@ public class RoutePlannerService {
             Map.entry(LocationStatus.FINAL_DESTINATION, List.of())
     );
 
-    public boolean isTransitionAllowed(LocationStatus current, LocationStatus requested) {
-        return validTransitions.getOrDefault(current, List.of()).contains(requested);
-    }
 
-    public Long findWarehouseIdForStatus(List<RouteStep> expectedRoute, LocationStatus requestedStatus) {
-
-        return expectedRoute.stream()
-                .filter(step -> step.getStepName().equals(requestedStatus.name()))
-                .map(RouteStep::getWarehouseId)
-                .findFirst()
-                .orElse(null);
-    }
-
-    public static final Set<LocationStatus> inTransitStatuses = Set.of(
-            LocationStatus.IN_TRANSIT_TO_SOURCE_GOVERNORATE_HUB,
-            LocationStatus.IN_TRANSIT_TO_SOURCE_MAIN_HUB,
-            LocationStatus.IN_TRANSIT_TO_DEST_MAIN_HUB,
-            LocationStatus.IN_TRANSIT_TO_DEST_GOVERNORATE_HUB,
-            LocationStatus.IN_TRANSIT_TO_DEST_PACKET_SHOP,
-            LocationStatus.IN_TRANSIT_TO_FINAL_DESTINATION
-    );
-    public static final Map<LocationStatus, List<LocationStatus>> validInTransitTransitions = Map.ofEntries(
-            Map.entry(LocationStatus.AT_SOURCE_PACKET_SHOP, List.of(LocationStatus.IN_TRANSIT_TO_SOURCE_GOVERNORATE_HUB, LocationStatus.IN_TRANSIT_TO_SOURCE_MAIN_HUB)),
-            Map.entry(LocationStatus.AT_SOURCE_GOVERNORATE_HUB, List.of(LocationStatus.IN_TRANSIT_TO_SOURCE_MAIN_HUB)),
-            Map.entry(LocationStatus.AT_SOURCE_MAIN_HUB, List.of(LocationStatus.IN_TRANSIT_TO_DEST_MAIN_HUB)),
-            Map.entry(LocationStatus.AT_DEST_MAIN_HUB, List.of(LocationStatus.IN_TRANSIT_TO_DEST_GOVERNORATE_HUB, LocationStatus.IN_TRANSIT_TO_DEST_PACKET_SHOP)),
-            Map.entry(LocationStatus.AT_DEST_GOVERNORATE_HUB, List.of(LocationStatus.IN_TRANSIT_TO_DEST_PACKET_SHOP, LocationStatus.IN_TRANSIT_TO_FINAL_DESTINATION)),
-            Map.entry(LocationStatus.AT_DEST_PACKET_SHOP, List.of(LocationStatus.IN_TRANSIT_TO_FINAL_DESTINATION))
-    );
-
-    private final Map<LocationStatus, LocationStatus> nextAtStatusForInTransit = Map.of(
-            LocationStatus.IN_TRANSIT_TO_SOURCE_GOVERNORATE_HUB, LocationStatus.AT_SOURCE_GOVERNORATE_HUB,
-            LocationStatus.IN_TRANSIT_TO_SOURCE_MAIN_HUB, LocationStatus.AT_SOURCE_MAIN_HUB,
-            LocationStatus.IN_TRANSIT_TO_DEST_MAIN_HUB, LocationStatus.AT_DEST_MAIN_HUB,
-            LocationStatus.IN_TRANSIT_TO_DEST_GOVERNORATE_HUB, LocationStatus.AT_DEST_GOVERNORATE_HUB,
-            LocationStatus.IN_TRANSIT_TO_DEST_PACKET_SHOP, LocationStatus.AT_DEST_PACKET_SHOP,
-            LocationStatus.IN_TRANSIT_TO_FINAL_DESTINATION, LocationStatus.FINAL_DESTINATION
-    );
-
-    public LocationStatus findNextAtStatusAfterInTransit(LocationStatus inTransitStatus) {
-        return nextAtStatusForInTransit.get(inTransitStatus);
-    }
 }

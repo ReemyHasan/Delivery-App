@@ -97,16 +97,16 @@ public class EmployeePackageService {
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new IllegalArgumentException(getMessage("package_not_found")));
 
-        if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.SENDER_TO_DOOR) {
-            if (!pkg.getAssignedDriver().getId().equals(employee.getId())) {
-                throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
-            }
-        } else {
+//        if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.SENDER_TO_DOOR) {
+//            if (!pkg.getAssignedDriver().getId().equals(employee.getId())) {
+//                throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
+//            }
+//        } else {
             employeeDetailsService.validatePermission(employee, "package.confirm_initialization");
             if (!employee.getWarehouse().getId().equals(pkg.getOriginWarehouse().getId())) {
                 throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_warehouse"));
             }
-        }
+//        }
 
 
         if (pkg.getSenderVerified() == false) {
@@ -230,9 +230,9 @@ public class EmployeePackageService {
 
         if (pkg.getPaymentResponsibility() == PaymentResponsibility.RECEIVER) {
             if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.RECEIVER_TO_DOOR) {
-                if (!pkg.getAssignedDriver().getId().equals(employee.getId())) {
-                    throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
-                }
+//                if (!pkg.getAssignedDriver().getId().equals(employee.getId())) {
+//                    throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
+//                }
             } else {
                 employeeDetailsService.validatePermission(employee, "package.approve_payment");
 
@@ -242,9 +242,9 @@ public class EmployeePackageService {
             }
         } else {
             if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.SENDER_TO_DOOR) {
-                if (!pkg.getAssignedDriver().getId().equals(employee.getId())) {
-                    throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
-                }
+//                if (!pkg.getAssignedDriver().getId().equals(employee.getId())) {
+//                    throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
+//                }
             } else {
                 employeeDetailsService.validatePermission(employee, "package.approve_payment");
                 if (!employee.getWarehouse().getId().equals(pkg.getOriginWarehouse().getId())) {

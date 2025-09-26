@@ -11,15 +11,10 @@ public class CreateShipmentRequest {
     @NotEmpty(message = "At least one package must be included")
     private List<Long> packageIds;
 
-    private Long fromWarehouseId;
     private Long toWarehouseId;
 
     public List<Long> getPackageIds() {
         return packageIds;
-    }
-
-    public Long getFromWarehouseId() {
-        return fromWarehouseId;
     }
 
     public Long getToWarehouseId() {
