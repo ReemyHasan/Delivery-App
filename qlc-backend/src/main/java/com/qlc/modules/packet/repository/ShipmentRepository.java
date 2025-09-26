@@ -1,5 +1,7 @@
 package com.qlc.modules.packet.repository;
 
+import com.qlc.general.enums.ShipmentStatus;
+import com.qlc.modules.packet.dto.response.ShipmentSummaryRecord;
 import com.qlc.modules.packet.model.Shipment;
 import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -7,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ShipmentRepository extends JpaRepository<Shipment, Long> {
@@ -24,4 +27,11 @@ public interface ShipmentRepository extends JpaRepository<Shipment, Long> {
     """)
     List<Long> findActivePackageIds(@Param("packageIds") List<Long> packageIds);
 
+    List<ShipmentSummaryRecord> findByFromWarehouseId(Long warehouseId);
+
+    Optional<ShipmentSummaryRecord> findByIdAndFromWarehouseId(Long shipmentId, Long fromWarehouseId);
+
+    List<ShipmentSummaryRecord> findByAssignedDriverIdAndStatus(Long driverId, ShipmentStatus status);
+
+    List<ShipmentSummaryRecord> findByAssignedDriverId(Long driverId);
 }

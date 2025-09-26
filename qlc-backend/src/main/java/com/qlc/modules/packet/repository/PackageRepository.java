@@ -19,6 +19,14 @@ public interface PackageRepository extends JpaRepository<PackageEntity, Long>, J
            p.currentLocation.id as currentLocationId
     from PackageEntity p
     where p.id in :packageIds
+          and p.senderVerified = true
+             and (
+                  (p.deliveryType in (WAREHOUSE_PICKUP,
+                                      RECEIVER_TO_DOOR)
+                   and p.approvedBy is not null)
+                  or (p.deliveryType not in (WAREHOUSE_PICKUP,
+                                             RECEIVER_TO_DOOR))
+                  )
 """)
     List<PackageLocationProjection> findPackageLocations(@Param("packageIds") List<Long> packageIds);
 

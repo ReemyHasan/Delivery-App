@@ -136,6 +136,11 @@ public class RouteConstants {
     public static class EmployeeShipment {
         public static final String ROOT = API + "/employee/shipment";
         public static final String CREATE = ROOT ;
+        public static final String SHIPMENT_ALLOWED_WAREHOUSES = ROOT + "/allowed-warehouses";
+        public static final String GET_BY_PACKET_SHOP = ROOT + "/my-shipments";
+        public static final String GET_BY_ID = ROOT + "/{shipmentId}";
+        public static final String MY_ASSIGNED = ROOT + "/my-assigned";
+
 
 
     }

@@ -236,8 +236,11 @@
   "only_assigned_driver_can_update_final_step": "Nur der zugewiesene Fahrer kann den letzten Schritt aktualisieren",
   "transaction_not_found": "Transaktion nicht gefunden",
   "warehouse_not_allowed": "Lager nicht erlaubt",
-  "cannot_send_package_to_your_self": "Sie können kein Paket an sich selbst senden"
+  "cannot_send_package_to_your_self": "Sie können kein Paket an sich selbst senden",
 
+  "not_allowed_wrong_warehouse_type": "Vorgang für diesen Lagertyp nicht erlaubt",
+  "shipment_not_found": "Sendung nicht gefunden",
+  "shipment_to_warehouse_not_allowed": "Sendung zu diesem Lager nicht erlaubt"
 
 
 }

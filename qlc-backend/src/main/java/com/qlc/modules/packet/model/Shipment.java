@@ -151,7 +151,7 @@ public class Shipment {
         private Employee assignedDriver;
         private Warehouse fromWarehouse;
         private Warehouse toWarehouse;
-        private ShipmentStatus status;
+        private ShipmentStatus status = ShipmentStatus.CREATED;
         private LocalDateTime dispatchedAt;
         private LocalDateTime deliveredAt;
         private List<PackageEntity> shipmentPackages;

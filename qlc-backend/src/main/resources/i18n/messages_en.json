@@ -255,6 +255,9 @@
   "only_assigned_driver_can_update_final_step": "Only the assigned driver can update the final step",
   "transaction_not_found": "Transaction not found",
   "warehouse_not_allowed": "Warehouse not allowed",
-  "cannot_send_package_to_your_self": "You cannot send a package to yourself"
+  "cannot_send_package_to_your_self": "You cannot send a package to yourself",
 
+  "not_allowed_wrong_warehouse_type": "Operation not allowed for this warehouse type",
+  "shipment_not_found": "Shipment not found",
+  "shipment_to_warehouse_not_allowed": "Shipment to this warehouse is not allowed"
 }
