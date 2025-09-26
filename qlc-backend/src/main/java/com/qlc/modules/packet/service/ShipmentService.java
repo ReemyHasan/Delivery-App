@@ -1,5 +1,6 @@
 package com.qlc.modules.packet.service;
 
+import com.qlc.general.enums.ActorType;
 import com.qlc.general.exception.BadRequestException;
 import com.qlc.general.exception.CustomException;
 import com.qlc.general.utils.ReferenceResolver;
@@ -58,6 +59,8 @@ public class ShipmentService {
 
         Shipment shipment = Shipment.builder()
                 .fromWarehouse(fromWarehouse)
+                .createdBy(employee.getId())
+                .createdByType(ActorType.EMPLOYEE.name())
                 .toWarehouse(request.getToWarehouseId() != null
                         ? referenceResolver.resolve(Warehouse.class, request.getToWarehouseId())
                         : null)

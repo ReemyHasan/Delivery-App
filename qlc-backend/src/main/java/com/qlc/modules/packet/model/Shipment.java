@@ -37,6 +37,12 @@ public class Shipment {
 
     private LocalDateTime deliveredAt;
 
+
+    private Long createdBy;
+
+    private String createdByType;// employee, admin
+
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 
@@ -91,7 +97,27 @@ public class Shipment {
         return shipmentPackages;
     }
 
-    public Shipment(Long id, Employee assignedDriver, Warehouse fromWarehouse, Warehouse toWarehouse, ShipmentStatus status, LocalDateTime dispatchedAt, LocalDateTime deliveredAt, LocalDateTime createdAt, LocalDateTime updatedAt, List<PackageEntity> shipmentPackages) {
+    public Long getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(Long createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public String getCreatedByType() {
+        return createdByType;
+    }
+
+    public void setCreatedByType(String createdByType) {
+        this.createdByType = createdByType;
+    }
+
+    public Shipment(Long id, Employee assignedDriver, Warehouse fromWarehouse,
+                    Warehouse toWarehouse, ShipmentStatus status, LocalDateTime dispatchedAt,
+                    LocalDateTime deliveredAt, LocalDateTime createdAt, LocalDateTime updatedAt,
+                    List<PackageEntity> shipmentPackages,
+                    Long createdBy, String createdByType) {
         this.id = id;
         this.assignedDriver = assignedDriver;
         this.fromWarehouse = fromWarehouse;
@@ -102,6 +128,10 @@ public class Shipment {
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.shipmentPackages = shipmentPackages;
+
+        this.createdBy = createdBy;
+        this.createdByType = createdByType;
+
     }
 
     public Shipment(Builder builder) {
@@ -112,6 +142,9 @@ public class Shipment {
         this.dispatchedAt = builder.dispatchedAt;
         this.deliveredAt = builder.deliveredAt;
         this.shipmentPackages = builder.shipmentPackages;
+
+        this.createdBy = builder.createdBy;
+        this.createdByType = builder.createdByType;
     }
 
     public static class Builder {
@@ -122,6 +155,17 @@ public class Shipment {
         private LocalDateTime dispatchedAt;
         private LocalDateTime deliveredAt;
         private List<PackageEntity> shipmentPackages;
+        private Long createdBy;
+        private String createdByType;
+
+        public Builder createdBy(Long createdBy) {
+            this.createdBy = createdBy;
+            return this;
+        }
+        public Builder createdByType(String createdByType) {
+            this.createdByType = createdByType;
+            return this;
+        }
 
         public Builder assignedDriver(Employee assignedDriver) {
             this.assignedDriver = assignedDriver;
