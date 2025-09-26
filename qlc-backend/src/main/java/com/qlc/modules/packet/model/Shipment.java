@@ -1,0 +1,161 @@
+package com.qlc.modules.packet.model;
+
+import com.qlc.general.enums.ShipmentStatus;
+import com.qlc.modules.employee.model.Employee;
+import com.qlc.modules.warehouse.model.Warehouse;
+import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Entity
+@Table(name = "shipments")
+public class Shipment {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "assigned_driver_id")
+    private Employee assignedDriver;
+
+    @ManyToOne
+    @JoinColumn(name = "from_warehouse_id")
+    private Warehouse fromWarehouse;
+
+    @ManyToOne
+    @JoinColumn(name = "to_warehouse_id")
+    private Warehouse toWarehouse;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ShipmentStatus status = ShipmentStatus.CREATED;
+
+    private LocalDateTime dispatchedAt;
+
+    private LocalDateTime deliveredAt;
+
+    @CreationTimestamp
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
+
+    @ManyToMany
+    @JoinTable(
+            name = "shipment_packages",
+            joinColumns = @JoinColumn(name = "shipment_id"),
+            inverseJoinColumns = @JoinColumn(name = "package_id")
+    )
+    private List<PackageEntity> shipmentPackages;
+
+    public Long getId() {
+        return id;
+    }
+
+    public Employee getAssignedDriver() {
+        return assignedDriver;
+    }
+
+    public Warehouse getFromWarehouse() {
+        return fromWarehouse;
+    }
+
+    public Warehouse getToWarehouse() {
+        return toWarehouse;
+    }
+
+    public ShipmentStatus getStatus() {
+        return status;
+    }
+
+    public LocalDateTime getDispatchedAt() {
+        return dispatchedAt;
+    }
+
+    public LocalDateTime getDeliveredAt() {
+        return deliveredAt;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public List<PackageEntity> getShipmentPackages() {
+        return shipmentPackages;
+    }
+
+    public Shipment(Long id, Employee assignedDriver, Warehouse fromWarehouse, Warehouse toWarehouse, ShipmentStatus status, LocalDateTime dispatchedAt, LocalDateTime deliveredAt, LocalDateTime createdAt, LocalDateTime updatedAt, List<PackageEntity> shipmentPackages) {
+        this.id = id;
+        this.assignedDriver = assignedDriver;
+        this.fromWarehouse = fromWarehouse;
+        this.toWarehouse = toWarehouse;
+        this.status = status;
+        this.dispatchedAt = dispatchedAt;
+        this.deliveredAt = deliveredAt;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.shipmentPackages = shipmentPackages;
+    }
+
+    public Shipment(Builder builder) {
+        this.assignedDriver = builder.assignedDriver;
+        this.fromWarehouse = builder.fromWarehouse;
+        this.toWarehouse = builder.toWarehouse;
+        this.status = builder.status;
+        this.dispatchedAt = builder.dispatchedAt;
+        this.deliveredAt = builder.deliveredAt;
+        this.shipmentPackages = builder.shipmentPackages;
+    }
+
+    public static class Builder {
+        private Employee assignedDriver;
+        private Warehouse fromWarehouse;
+        private Warehouse toWarehouse;
+        private ShipmentStatus status;
+        private LocalDateTime dispatchedAt;
+        private LocalDateTime deliveredAt;
+        private List<PackageEntity> shipmentPackages;
+
+        public Builder assignedDriver(Employee assignedDriver) {
+            this.assignedDriver = assignedDriver;
+            return this;
+        }
+        public Builder fromWarehouse(Warehouse fromWarehouse) {
+            this.fromWarehouse = fromWarehouse; return this;
+        }
+        public Builder toWarehouse(Warehouse toWarehouse) {
+            this.toWarehouse = toWarehouse; return this;
+        }
+        public Builder status(ShipmentStatus status) {
+            this.status = status;
+            return this;
+        }
+        public Builder dispatchedAt(LocalDateTime dispatchedAt) {
+            this.dispatchedAt = dispatchedAt;
+            return this;
+        }
+        public Builder deliveredAt(LocalDateTime deliveredAt) {
+            this.deliveredAt = deliveredAt;
+            return this;
+        }
+        public Builder shipmentPackages(List<PackageEntity> shipmentPackages) {
+            this.shipmentPackages = shipmentPackages;
+            return this;
+        }
+
+        public Shipment build(){
+            return new Shipment(this);
+        }
+    }
+    public static Builder builder() {
+        return new Builder();
+    }
+
+}

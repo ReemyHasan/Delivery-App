@@ -132,4 +132,11 @@ public class RouteConstants {
         public static final String EMPLOYEE_APPROVE_CASH_PAYMENT = ROOT + "/{packageId}/approve-cash-payment";
 
     }
+
+    public static class Shipment {
+        public static final String ROOT = API + "/employee/shipment";
+        public static final String CREATE = ROOT ;
+
+
+    }
 }
