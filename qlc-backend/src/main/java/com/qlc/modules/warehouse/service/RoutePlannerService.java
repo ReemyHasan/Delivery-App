@@ -88,25 +88,25 @@ public class RoutePlannerService {
                     LocationStatus.AT_SOURCE_PACKET_SHOP,
                     LocationStatus.AT_SOURCE_GOVERNORATE_HUB
             )),
-            Map.entry(LocationStatus.AT_SOURCE_PACKET_SHOP, List.of(
-                    LocationStatus.AT_SOURCE_GOVERNORATE_HUB,
-                    LocationStatus.AT_SOURCE_MAIN_HUB
+            Map.entry(LocationStatus.IN_TRANSIT_TO_SOURCE_GOVERNORATE_HUB, List.of(
+                    LocationStatus.AT_SOURCE_GOVERNORATE_HUB
             )),
+            Map.entry(LocationStatus.IN_TRANSIT_TO_SOURCE_MAIN_HUB, List.of(
+                    LocationStatus.AT_SOURCE_MAIN_HUB
+                    )),
             Map.entry(LocationStatus.AT_SOURCE_GOVERNORATE_HUB, List.of(
                     LocationStatus.AT_SOURCE_MAIN_HUB
             )),
-            Map.entry(LocationStatus.AT_SOURCE_MAIN_HUB, List.of(
+            Map.entry(LocationStatus.IN_TRANSIT_TO_DEST_MAIN_HUB, List.of(
                     LocationStatus.AT_DEST_MAIN_HUB
             )),
-            Map.entry(LocationStatus.AT_DEST_MAIN_HUB, List.of(
-                    LocationStatus.AT_DEST_GOVERNORATE_HUB,
+            Map.entry(LocationStatus.IN_TRANSIT_TO_DEST_GOVERNORATE_HUB, List.of(
+                    LocationStatus.AT_DEST_GOVERNORATE_HUB
+            )),
+            Map.entry(LocationStatus.IN_TRANSIT_TO_DEST_PACKET_SHOP, List.of(
                     LocationStatus.AT_DEST_PACKET_SHOP
             )),
-            Map.entry(LocationStatus.AT_DEST_GOVERNORATE_HUB, List.of(
-                    LocationStatus.AT_DEST_PACKET_SHOP,
-                    LocationStatus.FINAL_DESTINATION
-            )),
-            Map.entry(LocationStatus.AT_DEST_PACKET_SHOP, List.of(
+            Map.entry(LocationStatus.IN_TRANSIT_TO_FINAL_DESTINATION, List.of(
                     LocationStatus.FINAL_DESTINATION
             )),
             Map.entry(LocationStatus.FINAL_DESTINATION, List.of())
