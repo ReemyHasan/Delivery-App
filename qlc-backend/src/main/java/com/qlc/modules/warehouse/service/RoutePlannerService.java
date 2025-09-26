@@ -18,6 +18,7 @@ public class RoutePlannerService {
 
 
     private final WarehouseService warehouseService;
+
     public RoutePlannerService(WarehouseService warehouseService) {
         this.warehouseService = warehouseService;
     }
@@ -29,16 +30,16 @@ public class RoutePlannerService {
             if (id != null) route.add(new RouteStep(key, id));
         };
 
-        addStep.accept("AT_SOURCE_PACKET_SHOP",origin.getId());
+        addStep.accept("AT_SOURCE_PACKET_SHOP", origin.getId());
 
         if (origin.getType() == WarehouseType.PACKET_SHOP) {
             Warehouse mainHub = origin.getMainWarehouse();
             WarehouseEmployeeDTO govHub = findGovernorateHub(origin);
             if (govHub != null) {
-                addStep.accept("AT_SOURCE_GOVERNORATE_HUB",govHub.getId());
+                addStep.accept("AT_SOURCE_GOVERNORATE_HUB", govHub.getId());
             }
             if (mainHub != null) {
-                addStep.accept("AT_SOURCE_MAIN_HUB",mainHub.getId());
+                addStep.accept("AT_SOURCE_MAIN_HUB", mainHub.getId());
             }
         } else if (origin.getType() == WarehouseType.GOVERNORATE_HUB) {
             if (origin.getMainWarehouse() != null) {
@@ -54,7 +55,7 @@ public class RoutePlannerService {
         }
 
         if (destination.getType() == WarehouseType.GOVERNORATE_HUB) {
-            addStep.accept("AT_DEST_GOVERNORATE_HUB",destination.getId());
+            addStep.accept("AT_DEST_GOVERNORATE_HUB", destination.getId());
         } else if (destination.getType() == WarehouseType.PACKET_SHOP) {
             WarehouseEmployeeDTO govHub = findGovernorateHub(destination);
             if (govHub != null) {
@@ -74,35 +75,11 @@ public class RoutePlannerService {
 
     private WarehouseEmployeeDTO findGovernorateHub(Warehouse warehouse) {
         return warehouseService.getAllWarehouses(
-                new FilterWarehousesList(warehouse.getGovernorate().getId())).stream()
+                        new FilterWarehousesList(warehouse.getGovernorate().getId())).stream()
                 .filter(w -> w.getType() == WarehouseType.GOVERNORATE_HUB)
                 .findFirst()
                 .orElse(null);
 
-    }
-
-
-
-    public LocationStatus determineAtLocationStatus(Warehouse warehouse, LocationStatus locationStatus,
-                                                     List<RouteStep> expectedRoute, int stepIndex) {
-        switch (warehouse.getType()) {
-            case PACKET_SHOP:
-                if (stepIndex == expectedRoute.size() - 1) {
-                    return LocationStatus.FINAL_DESTINATION;
-                } else {
-                    return LocationStatus.AT_SOURCE_PACKET_SHOP;
-                }
-            case GOVERNORATE_HUB:
-                return (locationStatus.getProgress() < 50)
-                        ? LocationStatus.AT_SOURCE_GOVERNORATE_HUB
-                        : LocationStatus.AT_DEST_GOVERNORATE_HUB;
-            case MAIN_HUB:
-                return (locationStatus.getProgress() < 50)
-                        ? LocationStatus.AT_SOURCE_MAIN_HUB
-                        : LocationStatus.AT_DEST_MAIN_HUB;
-            default:
-                return locationStatus;
-        }
     }
 
 
@@ -135,5 +112,40 @@ public class RoutePlannerService {
             Map.entry(LocationStatus.FINAL_DESTINATION, List.of())
     );
 
+    public boolean isLocationAllowed(LocationStatus current, LocationStatus requested) {
+        return validTransitions.getOrDefault(current, List.of()).contains(requested);
+    }
+    public LocationStatus getAllowedTransitions(
+            Warehouse destinationWarehouse,
+            LocationStatus currentLocationStatus) {
 
+
+        if (destinationWarehouse.getType() == WarehouseType.MAIN_HUB &&
+                (currentLocationStatus.equals(LocationStatus.AT_SOURCE_GOVERNORATE_HUB)
+                        || currentLocationStatus.equals(LocationStatus.AT_SOURCE_PACKET_SHOP))) {
+            return LocationStatus.IN_TRANSIT_TO_SOURCE_MAIN_HUB;
+        }
+
+
+        if (destinationWarehouse.getType() == WarehouseType.MAIN_HUB &&
+                currentLocationStatus.equals(LocationStatus.AT_SOURCE_MAIN_HUB)) {
+            return LocationStatus.IN_TRANSIT_TO_DEST_MAIN_HUB;
+        }
+
+
+        if (destinationWarehouse.getType() == WarehouseType.GOVERNORATE_HUB) {
+            if (currentLocationStatus.getProgress() < 50) {
+                return LocationStatus.IN_TRANSIT_TO_SOURCE_GOVERNORATE_HUB;
+            } else {
+                return LocationStatus.IN_TRANSIT_TO_DEST_GOVERNORATE_HUB;
+            }
+        }
+
+        if (destinationWarehouse.getType() == WarehouseType.PACKET_SHOP) {
+            return LocationStatus.IN_TRANSIT_TO_DEST_PACKET_SHOP;
+
+        }
+
+        return null;
+    }
 }

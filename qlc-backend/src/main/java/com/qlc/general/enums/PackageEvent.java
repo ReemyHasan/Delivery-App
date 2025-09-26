@@ -3,8 +3,6 @@ package com.qlc.general.enums;
 public enum PackageEvent {
     LOST,
     LOCATION_STATUS_CHANGE,
-    GROUP_ASSIGNMENT_CHANGE,
-    DRIVER_ASSIGNMENT,
     UPDATE_PACKAGE_BY_EMPLOYEE,
     CANCELLED,
     REJECTED,

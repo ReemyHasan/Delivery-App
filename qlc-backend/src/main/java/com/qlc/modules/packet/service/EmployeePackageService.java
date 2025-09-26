@@ -137,14 +137,8 @@ public class EmployeePackageService {
             pkg.setExpectedRouteJson(toJson(expectedRoute));
 
             packageRepository.save(pkg);
-            Warehouse warehouse = employee.getWarehouse();
             historyService.recordEvent(pkg, PackageEvent.APPROVED, employee.getId(), ActorType.EMPLOYEE.name(),
-                    Map.of("employeeName", employee.getFullName(),
-                            "nextWarehouseId", warehouse.getId(),
-                            "nextWarehouseLongitude", warehouse.getLongitude(),
-                            "nextWarehouseLatitude", warehouse.getLatitude(),
-                            "nextWarehouseGovernorate", warehouse.getGovernorate().getNameEn(),
-                            "nextWarehouseCity", warehouse.getCity().getNameEn()
+                    Map.of("employeeName", employee.getFullName()
                     ), true, pkg.getSender().getFcmToken());
 
 
