@@ -14,6 +14,7 @@ import com.qlc.modules.packet.dto.response.PackageDTO;
 import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.mapper.PackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
+import com.qlc.modules.packet.model.Shipment;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
 import com.qlc.modules.payment.service.TransactionService;
@@ -46,8 +47,9 @@ public class EmployeePackageService {
     private final PackageMapper packageMapper;
     private final RoutePlannerService routePlannerService;
     private final TransactionService transactionService;
+    private final ShipmentService shipmentService;
 
-    public EmployeePackageService(PackageRepository packageRepository, CustomPackageRepository customPackageRepository, PackageHistoryService historyService, EmployeeDetailsService employeeDetailsService, PackagePreparationService packagePreparationService, PackageFactory packageFactory, PackageMapper packageMapper, RoutePlannerService routePlannerService, TransactionService transactionService) {
+    public EmployeePackageService(PackageRepository packageRepository, CustomPackageRepository customPackageRepository, PackageHistoryService historyService, EmployeeDetailsService employeeDetailsService, PackagePreparationService packagePreparationService, PackageFactory packageFactory, PackageMapper packageMapper, RoutePlannerService routePlannerService, TransactionService transactionService, ShipmentService shipmentService) {
         this.packageRepository = packageRepository;
         this.customPackageRepository = customPackageRepository;
         this.historyService = historyService;
@@ -57,6 +59,7 @@ public class EmployeePackageService {
         this.packageMapper = packageMapper;
         this.routePlannerService = routePlannerService;
         this.transactionService = transactionService;
+        this.shipmentService = shipmentService;
     }
 
 
@@ -98,16 +101,23 @@ public class EmployeePackageService {
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new IllegalArgumentException(getMessage("package_not_found")));
 
-//        if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.SENDER_TO_DOOR) {
-//            if (!pkg.getAssignedDriver().getId().equals(employee.getId())) {
-//                throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
-//            }
-//        } else {
+        if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.SENDER_TO_DOOR) {
+
+            Shipment shipment = shipmentService.getActiveShipmentForPackage(packageId);
+            if(shipment.getAssignedDriver()==null){
+                throw new CustomException(getMessage("no_driver_assigned_to_shipment"));
+            }
+
+            if (!shipment.getAssignedDriver().getId().equals(employee.getId())) {
+                throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
+            }
+
+        } else {
             employeeDetailsService.validatePermission(employee, "package.confirm_initialization");
             if (!employee.getWarehouse().getId().equals(pkg.getOriginWarehouse().getId())) {
                 throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_warehouse"));
             }
-//        }
+        }
 
 
         if (pkg.getSenderVerified() == false) {
@@ -274,4 +284,5 @@ public class EmployeePackageService {
 
         return packageRepository.findAvailablePackagesForShipment(employee.getWarehouse().getId(), pageable);
     }
+
 }

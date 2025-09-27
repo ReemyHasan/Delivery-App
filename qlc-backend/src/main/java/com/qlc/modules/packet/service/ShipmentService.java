@@ -197,4 +197,9 @@ public class ShipmentService {
         return shipmentMapper.toSummaryRecord(shipmentRepository.save(shipment));
     }
 
+
+    public Shipment getActiveShipmentForPackage(Long packageId) {
+        return shipmentRepository.findActiveShipmentForPackage(packageId)
+                .orElseThrow(() -> new CustomException(getMessage("package_not_in_shipment")));
+    }
 }
