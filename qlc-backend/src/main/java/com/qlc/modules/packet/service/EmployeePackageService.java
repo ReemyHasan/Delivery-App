@@ -15,6 +15,7 @@ import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.mapper.PackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.Shipment;
+import com.qlc.modules.packet.model.ShipmentPackage;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
 import com.qlc.modules.payment.service.TransactionService;
@@ -22,6 +23,8 @@ import com.qlc.modules.warehouse.dto.response.RouteStep;
 import com.qlc.modules.warehouse.model.Warehouse;
 import com.qlc.modules.warehouse.service.RoutePlannerService;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -186,16 +189,27 @@ public class EmployeePackageService {
     public Page<PackageSummaryRecord> getPackages(EmployeeFilterPackagesList filters, Employee employee, Pageable pageable) {
         employeeDetailsService.validatePermission(employee, "package.view");
 
-        Specification<PackageEntity> originWarehouseSpec = GenericSpecification.equalsIgnoreNull("originWarehouse", employee.getWarehouse());
+        if(employee.getRole().getName().equals("Packet Shop Employee")){
+            employeeDetailsService.validatePermission(employee, "package.view_all_in_packet_shop");
 
-        Specification<PackageEntity> extra = null;
-        if (filters != null) {
-            extra = filters.toSpecification();
+            Specification<PackageEntity> employeeSpec = GenericSpecification.equalsIgnoreNull("currentLocation", employee.getWarehouse());
+            Specification<PackageEntity> extra = null;
+            if (filters != null) {
+                extra = filters.toSpecification();
+            }
+            Specification<PackageEntity> spec = (extra != null) ? employeeSpec.and(extra) : employeeSpec;
+            return customPackageRepository.findSummaries(spec, pageable);
         }
-
-        Specification<PackageEntity> spec = (extra != null) ? originWarehouseSpec.and(extra) : originWarehouseSpec;
-
-        return customPackageRepository.findSummaries(spec, pageable);
+        else if(employee.getRole().getName().contains("Driver")){
+            Specification<PackageEntity> extra = null;
+            if (filters != null) {
+                extra = filters.toSpecification();
+            }
+            return customPackageRepository.findSummariesForDriver(employee.getId(), extra, pageable);
+        }
+        else {
+            return Page.empty(pageable);
+        }
     }
 
 

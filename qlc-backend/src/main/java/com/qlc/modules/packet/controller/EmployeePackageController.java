@@ -96,4 +96,26 @@ public class EmployeePackageController {
         return ResponseEntity.ok(new ApiResponse<>(true, "", paginatedResponse));
     }
 
+    @GetMapping(RouteConstants.EmployeePackage.GET_PACKAGES)
+    public ResponseEntity<ApiResponse<PaginatedResponse<PackageSummaryRecord>>> getPackages(
+            @AuthenticationPrincipal Employee employee,
+            @ModelAttribute EmployeeFilterPackagesList request,
+            @RequestParam(defaultValue = "0") int page) throws BadRequestException {
+
+        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE);
+
+
+        Page<PackageSummaryRecord> responsePage = verificationService.getPackages(request, employee, pageable);
+
+        PaginatedResponse<PackageSummaryRecord> paginatedResponse = new PaginatedResponse<>(
+                responsePage.getContent(),
+                responsePage.getNumber(),
+                responsePage.getSize(),
+                responsePage.getTotalElements(),
+                responsePage.getTotalPages()
+        );
+
+        return ResponseEntity.ok( new ApiResponse<>(true, "", paginatedResponse));
+    }
+
 }
