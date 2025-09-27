@@ -5,6 +5,7 @@ import com.qlc.general.response.ApiResponse;
 import com.qlc.general.utils.PaginatedResponse;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.packet.dto.request.*;
+import com.qlc.modules.packet.dto.response.AvailablePackageProjection;
 import com.qlc.modules.packet.dto.response.HandledPackagesSummaryRecord;
 import com.qlc.modules.packet.dto.response.PackageDTO;
 import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
@@ -72,6 +73,27 @@ public class EmployeePackageController {
             @PathVariable Long packageId) throws BadRequestException {
         verificationService.approveCashPayment(packageId, employee);
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("payment_success"), null));
+    }
+
+
+    @GetMapping(RouteConstants.EmployeePackage.GET_AVAILABLE_PACKAGES_FOR_SHIPMENT)
+    public ResponseEntity<ApiResponse<PaginatedResponse<AvailablePackageProjection>>> getAvailablePackagesForShipment(
+            @RequestParam(defaultValue = "0") int page,
+            @AuthenticationPrincipal Employee employee) {
+
+        Pageable pageable = PageRequest.of(page, DEFAULT_PAGE_SIZE, Sort.by("createdAt").descending());
+
+        Page<AvailablePackageProjection> responsePage = verificationService.getAvailablePackagesForShipment(employee, pageable);
+
+        PaginatedResponse<AvailablePackageProjection> paginatedResponse = new PaginatedResponse<>(
+                responsePage.getContent(),
+                responsePage.getNumber(),
+                responsePage.getSize(),
+                responsePage.getTotalElements(),
+                responsePage.getTotalPages()
+        );
+
+        return ResponseEntity.ok(new ApiResponse<>(true, "", paginatedResponse));
     }
 
 }

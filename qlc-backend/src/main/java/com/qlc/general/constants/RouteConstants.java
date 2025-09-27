@@ -131,6 +131,8 @@ public class RouteConstants {
 
         public static final String EMPLOYEE_APPROVE_CASH_PAYMENT = ROOT + "/{packageId}/approve-cash-payment";
 
+        public static final String GET_AVAILABLE_PACKAGES_FOR_SHIPMENT = ROOT + "/ready-for-shipment";
+
     }
 
     public static class EmployeeShipment {

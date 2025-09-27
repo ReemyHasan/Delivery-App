@@ -8,6 +8,7 @@ import com.qlc.general.utils.GenericSpecification;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.employee.service.EmployeeDetailsService;
 import com.qlc.modules.packet.dto.request.*;
+import com.qlc.modules.packet.dto.response.AvailablePackageProjection;
 import com.qlc.modules.packet.dto.response.PackageContext;
 import com.qlc.modules.packet.dto.response.PackageDTO;
 import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
@@ -263,5 +264,14 @@ public class EmployeePackageService {
         if (pkg.getPaymentStatus().equals(PaymentStatus.UNPAID) && pkg.getPaymentResponsibility().equals(PaymentResponsibility.SENDER)) {
             throw new CustomException(getMessage("cannot_proceed_with_this_step_payment_required"));
         }
+    }
+
+    public Page<AvailablePackageProjection> getAvailablePackagesForShipment(Employee employee, Pageable pageable) {
+
+        if(!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)){
+            throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
+        }
+
+        return packageRepository.findAvailablePackagesForShipment(employee.getWarehouse().getId(), pageable);
     }
 }

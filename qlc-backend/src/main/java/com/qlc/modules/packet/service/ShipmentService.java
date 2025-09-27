@@ -197,14 +197,4 @@ public class ShipmentService {
         return shipmentMapper.toSummaryRecord(shipmentRepository.save(shipment));
     }
 
-    public List<PackageEntity> getAvailablePackagesForShipment(Employee employee) {
-        if(!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)){
-            throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
-        }
-
-        employeeDetailsService.validatePermission(employee, "package.generate_shipment");
-
-        return packageRepository.findPackagesNotInActiveShipment(employee.getWarehouse().getId());
-    }
-
 }
