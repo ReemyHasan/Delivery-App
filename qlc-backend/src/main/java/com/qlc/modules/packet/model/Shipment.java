@@ -113,6 +113,17 @@ public class Shipment {
         this.createdByType = createdByType;
     }
 
+    public void setStatus(ShipmentStatus status) {
+        this.status = status;
+    }
+
+    public void setDispatchedAt(LocalDateTime dispatchedAt) {
+        this.dispatchedAt = dispatchedAt;
+    }
+
+    public Shipment() {
+    }
+
     public Shipment(Long id, Employee assignedDriver, Warehouse fromWarehouse,
                     Warehouse toWarehouse, ShipmentStatus status, LocalDateTime dispatchedAt,
                     LocalDateTime deliveredAt, LocalDateTime createdAt, LocalDateTime updatedAt,

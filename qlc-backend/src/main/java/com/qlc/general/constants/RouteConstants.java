@@ -141,6 +141,11 @@ public class RouteConstants {
         public static final String GET_BY_ID = ROOT + "/{shipmentId}";
         public static final String MY_ASSIGNED = ROOT + "/my-assigned";
 
+        public static final String DISPATCH_PACKAGE = ROOT + "/{shipmentId}/dispatch-package/{trackingNumber}";
+        public static final String IGNORE_PACKAGE = ROOT + "/{shipmentId}/ignore-package/{trackingNumber}";
+
+        public static final String MARK_IN_TRANSIT = ROOT + "/{shipmentId}/mark-in-transit";
+
 
 
     }

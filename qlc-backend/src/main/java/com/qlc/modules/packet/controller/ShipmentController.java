@@ -70,4 +70,14 @@ public class ShipmentController {
         List<ShipmentSummaryRecord> response = shipmentService.getAssignedShipmentsForDriver(employee, status);
         return ResponseEntity.ok(new ApiResponse<>(true, "", response));
     }
+
+    @PostMapping(RouteConstants.EmployeeShipment.MARK_IN_TRANSIT)
+    public ResponseEntity<ApiResponse<ShipmentSummaryRecord>> markShipmentInTransit(
+            @AuthenticationPrincipal Employee employee,
+            @PathVariable Long shipmentId) throws BadRequestException {
+
+        ShipmentSummaryRecord response = shipmentService.markShipmentInTransit(employee, shipmentId);
+        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("shipment_status_changed_successfully"), response));
+    }
+
 }

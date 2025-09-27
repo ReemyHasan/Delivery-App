@@ -1,10 +1,12 @@
 package com.qlc.modules.packet.repository;
 
+import com.qlc.general.enums.LocationStatus;
 import com.qlc.modules.packet.dto.request.PackageLocationProjection;
 import com.qlc.modules.packet.model.PackageEntity;
 import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -33,4 +35,14 @@ public interface PackageRepository extends JpaRepository<PackageEntity, Long>, J
 
 
     Optional<PackageEntity> findByTrackingNumber(String trackingNumber);
+
+    @Modifying
+    @Query("""
+       UPDATE PackageEntity p
+       SET p.locationStatus = :newStatus
+       WHERE p.id IN :packageIds
+       """)
+    int updateStatusByIds(@Param("packageIds") List<Long> packageIds,
+                          @Param("newStatus") LocationStatus newStatus);
+
 }
