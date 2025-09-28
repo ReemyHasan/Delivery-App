@@ -27,7 +27,9 @@ import com.qlc.modules.shared.dto.request.VerifyOtpRequest;
 import com.qlc.modules.shared.event.OtpRequestEvent;
 import com.qlc.modules.shared.service.OtpService;
 import com.qlc.modules.shared.service.security.BlockService;
+import com.qlc.modules.warehouse.dto.response.RouteStep;
 import com.qlc.modules.warehouse.model.Warehouse;
+import com.qlc.modules.warehouse.service.RoutePlannerService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.apache.coyote.BadRequestException;
@@ -63,6 +65,7 @@ public class PackageService {
     private final PaymentService paymentService;
     private final TransactionService transactionService;
     private final ReferenceResolver referenceResolver;
+    private final RoutePlannerService routePlannerService;
 
     public PackageService(PackageRepository packageRepository, ClientDetailsService clientService,
                           PackageMapper packageMapper,
@@ -75,7 +78,7 @@ public class PackageService {
                           PackageHistoryService historyService, PdfService pdfService, PaymentService paymentService,
                           TransactionService transactionService,
                           ApplicationEventPublisher eventPublisher,
-                          ReferenceResolver referenceResolver) {
+                          ReferenceResolver referenceResolver, RoutePlannerService routePlannerService) {
         this.packageRepository = packageRepository;
         this.clientService = clientService;
         this.packageMapper = packageMapper;
@@ -93,6 +96,7 @@ public class PackageService {
         this.referenceResolver = referenceResolver;
 
 
+        this.routePlannerService = routePlannerService;
     }
 
     /// ////////////////////////////////////////////////////////////////////////
@@ -227,6 +231,15 @@ public class PackageService {
         otpService.verifyOtp(pkg.getSenderMobile(), code, OTPRelatedType.PACKAGE, pkg.getId(), fingerprint);
 
         pkg.setSenderVerified(true);
+
+        List<RouteStep> expectedRoute = routePlannerService.buildRoute(
+                pkg.getOriginWarehouse(),
+                pkg.getDestinationWarehouse()
+        );
+
+        pkg.setExpectedRouteJson(toJson(expectedRoute));
+
+
         packageRepository.save(pkg);
 
     }

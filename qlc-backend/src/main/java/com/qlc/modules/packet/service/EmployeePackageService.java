@@ -143,12 +143,6 @@ public class EmployeePackageService {
         } else {
             pkg.setDeliveryStatus(DeliveryStatus.VERIFIED_AND_APPROVED);
             pkg.setActualFee(pkg.getEstimatedFee());
-            List<RouteStep> expectedRoute = routePlannerService.buildRoute(
-                    pkg.getOriginWarehouse(),
-                    pkg.getDestinationWarehouse()
-            );
-
-            pkg.setExpectedRouteJson(toJson(expectedRoute));
 
             packageRepository.save(pkg);
             historyService.recordEvent(pkg, PackageEvent.APPROVED, employee.getId(), ActorType.EMPLOYEE.name(),

@@ -30,13 +30,7 @@ public class WarehouseMapper {
                         warehouse.getCity() == null ? null : CityMapper.toDto(warehouse.getCity())
 
                 )
-                .manager(warehouse.getManager() != null ?
-                        WarehouseEmployeeDTO.ManagerDTO.builder()
-                                .id(warehouse.getManager().getId())
-                                .fullName(warehouse.getManager().getFullName())
-                                .phoneNumber(warehouse.getManager().getPhoneNumber())
-                                .build()
-                        : null)
+
                 .mainWarehouse(warehouse.getMainWarehouse() != null ?toClientDTO(warehouse.getMainWarehouse()) : null)
                 .build();
     }
