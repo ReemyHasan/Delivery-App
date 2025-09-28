@@ -122,7 +122,8 @@ public class RoutePlannerService {
 
         if (destinationWarehouse.getType() == WarehouseType.MAIN_HUB &&
                 (currentLocationStatus.equals(LocationStatus.AT_SOURCE_GOVERNORATE_HUB)
-                        || currentLocationStatus.equals(LocationStatus.AT_SOURCE_PACKET_SHOP))) {
+                        || currentLocationStatus.equals(LocationStatus.AT_SOURCE_PACKET_SHOP)
+                        || currentLocationStatus.equals(LocationStatus.AT_SOURCE_LOCATION))) {
             return LocationStatus.IN_TRANSIT_TO_SOURCE_MAIN_HUB;
         }
 

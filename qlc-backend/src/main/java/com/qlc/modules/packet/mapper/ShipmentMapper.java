@@ -2,6 +2,7 @@ package com.qlc.modules.packet.mapper;
 
 import com.qlc.modules.packet.dto.response.ShipmentPackageResponse;
 import com.qlc.modules.packet.dto.response.ShipmentResponse;
+import com.qlc.modules.packet.dto.response.ShipmentSummaryRecord;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.Shipment;
 import org.springframework.stereotype.Component;
@@ -36,6 +37,28 @@ public class ShipmentMapper {
                 shipment.getCreatedAt(),
                 shipment.getUpdatedAt(),
                 packages
+        );
+    }
+
+    public ShipmentSummaryRecord toSummaryRecord(Shipment shipment){
+        Long driverId = shipment.getAssignedDriver() != null
+                ? shipment.getAssignedDriver().getId()
+                : null;
+
+
+
+        return new ShipmentSummaryRecord(
+                shipment.getId(),
+                driverId,
+                shipment.getFromWarehouse().getId(),
+                shipment.getToWarehouse().getId(),
+                shipment.getStatus(),
+                shipment.getDispatchedAt(),
+                shipment.getDeliveredAt(),
+                shipment.getCreatedBy(),
+                shipment.getCreatedByType(),
+                shipment.getCreatedAt(),
+                shipment.getUpdatedAt()
         );
     }
 }

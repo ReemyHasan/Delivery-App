@@ -1,13 +1,21 @@
 package com.qlc.modules.packet.repository;
 
+import com.qlc.general.enums.DeliveryType;
+import com.qlc.general.enums.LocationStatus;
 import com.qlc.modules.packet.dto.request.PackageLocationProjection;
+import com.qlc.modules.packet.dto.response.AvailablePackageProjection;
+import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.model.PackageEntity;
 import io.lettuce.core.dynamic.annotation.Param;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,4 +41,42 @@ public interface PackageRepository extends JpaRepository<PackageEntity, Long>, J
 
 
     Optional<PackageEntity> findByTrackingNumber(String trackingNumber);
+
+    @Modifying
+    @Query("""
+       UPDATE PackageEntity p
+       SET p.locationStatus = :newStatus
+       WHERE p.id IN :packageIds
+       """)
+    int updateStatusByIds(@Param("packageIds") List<Long> packageIds,
+                          @Param("newStatus") LocationStatus newStatus);
+
+    @Query("""
+        SELECT p.id as id,
+               p.trackingNumber as trackingNumber,
+               p.createdAt as createdAt,
+               p.locationStatus as locationStatus,
+               p.deliveryType as deliveryType
+        FROM PackageEntity p
+        WHERE p.id NOT IN (
+            SELECT sp.pkg.id
+            FROM ShipmentPackage sp
+        )
+        AND (p.currentLocation.id = :warehouseId OR p.originWarehouse.id = :warehouseId)
+        AND p.senderVerified = true
+        AND (
+          (p.deliveryType IN (
+              WAREHOUSE_PICKUP,
+              RECEIVER_TO_DOOR
+          ) AND p.approvedBy IS NOT NULL AND p.deliveryStatus = VERIFIED_AND_APPROVED)
+          OR (p.deliveryType IN (
+              SENDER_TO_DOOR,
+              DOOR_TO_DOOR
+          ))
+        )
+        """)
+    Page<AvailablePackageProjection> findAvailablePackagesForShipment(
+            @Param("warehouseId") Long warehouseId,
+            Pageable pageable
+    );
 }

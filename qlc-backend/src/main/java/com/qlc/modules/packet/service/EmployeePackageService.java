@@ -8,11 +8,14 @@ import com.qlc.general.utils.GenericSpecification;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.employee.service.EmployeeDetailsService;
 import com.qlc.modules.packet.dto.request.*;
+import com.qlc.modules.packet.dto.response.AvailablePackageProjection;
 import com.qlc.modules.packet.dto.response.PackageContext;
 import com.qlc.modules.packet.dto.response.PackageDTO;
 import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.mapper.PackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
+import com.qlc.modules.packet.model.Shipment;
+import com.qlc.modules.packet.model.ShipmentPackage;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
 import com.qlc.modules.payment.service.TransactionService;
@@ -20,6 +23,8 @@ import com.qlc.modules.warehouse.dto.response.RouteStep;
 import com.qlc.modules.warehouse.model.Warehouse;
 import com.qlc.modules.warehouse.service.RoutePlannerService;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -45,8 +50,9 @@ public class EmployeePackageService {
     private final PackageMapper packageMapper;
     private final RoutePlannerService routePlannerService;
     private final TransactionService transactionService;
+    private final ShipmentService shipmentService;
 
-    public EmployeePackageService(PackageRepository packageRepository, CustomPackageRepository customPackageRepository, PackageHistoryService historyService, EmployeeDetailsService employeeDetailsService, PackagePreparationService packagePreparationService, PackageFactory packageFactory, PackageMapper packageMapper, RoutePlannerService routePlannerService, TransactionService transactionService) {
+    public EmployeePackageService(PackageRepository packageRepository, CustomPackageRepository customPackageRepository, PackageHistoryService historyService, EmployeeDetailsService employeeDetailsService, PackagePreparationService packagePreparationService, PackageFactory packageFactory, PackageMapper packageMapper, RoutePlannerService routePlannerService, TransactionService transactionService, ShipmentService shipmentService) {
         this.packageRepository = packageRepository;
         this.customPackageRepository = customPackageRepository;
         this.historyService = historyService;
@@ -56,6 +62,7 @@ public class EmployeePackageService {
         this.packageMapper = packageMapper;
         this.routePlannerService = routePlannerService;
         this.transactionService = transactionService;
+        this.shipmentService = shipmentService;
     }
 
 
@@ -97,16 +104,23 @@ public class EmployeePackageService {
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new IllegalArgumentException(getMessage("package_not_found")));
 
-//        if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.SENDER_TO_DOOR) {
-//            if (!pkg.getAssignedDriver().getId().equals(employee.getId())) {
-//                throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
-//            }
-//        } else {
+        if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.SENDER_TO_DOOR) {
+
+            Shipment shipment = shipmentService.getActiveShipmentForPackage(packageId);
+            if(shipment.getAssignedDriver()==null){
+                throw new CustomException(getMessage("no_driver_assigned_to_shipment"));
+            }
+
+            if (!shipment.getAssignedDriver().getId().equals(employee.getId())) {
+                throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
+            }
+
+        } else {
             employeeDetailsService.validatePermission(employee, "package.confirm_initialization");
             if (!employee.getWarehouse().getId().equals(pkg.getOriginWarehouse().getId())) {
                 throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_warehouse"));
             }
-//        }
+        }
 
 
         if (pkg.getSenderVerified() == false) {
@@ -175,16 +189,27 @@ public class EmployeePackageService {
     public Page<PackageSummaryRecord> getPackages(EmployeeFilterPackagesList filters, Employee employee, Pageable pageable) {
         employeeDetailsService.validatePermission(employee, "package.view");
 
-        Specification<PackageEntity> originWarehouseSpec = GenericSpecification.equalsIgnoreNull("originWarehouse", employee.getWarehouse());
+        if(employee.getRole().getName().equals("Packet Shop Employee")){
+            employeeDetailsService.validatePermission(employee, "package.view_all_in_packet_shop");
 
-        Specification<PackageEntity> extra = null;
-        if (filters != null) {
-            extra = filters.toSpecification();
+            Specification<PackageEntity> employeeSpec = GenericSpecification.equalsIgnoreNull("currentLocation", employee.getWarehouse());
+            Specification<PackageEntity> extra = null;
+            if (filters != null) {
+                extra = filters.toSpecification();
+            }
+            Specification<PackageEntity> spec = (extra != null) ? employeeSpec.and(extra) : employeeSpec;
+            return customPackageRepository.findSummaries(spec, pageable);
         }
-
-        Specification<PackageEntity> spec = (extra != null) ? originWarehouseSpec.and(extra) : originWarehouseSpec;
-
-        return customPackageRepository.findSummaries(spec, pageable);
+        else if(employee.getRole().getName().contains("Driver")){
+            Specification<PackageEntity> extra = null;
+            if (filters != null) {
+                extra = filters.toSpecification();
+            }
+            return customPackageRepository.findSummariesForDriver(employee.getId(), extra, pageable);
+        }
+        else {
+            return Page.empty(pageable);
+        }
     }
 
 
@@ -264,4 +289,14 @@ public class EmployeePackageService {
             throw new CustomException(getMessage("cannot_proceed_with_this_step_payment_required"));
         }
     }
+
+    public Page<AvailablePackageProjection> getAvailablePackagesForShipment(Employee employee, Pageable pageable) {
+
+        if(!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)){
+            throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
+        }
+
+        return packageRepository.findAvailablePackagesForShipment(employee.getWarehouse().getId(), pageable);
+    }
+
 }

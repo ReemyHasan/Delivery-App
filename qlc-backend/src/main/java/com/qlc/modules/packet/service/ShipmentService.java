@@ -1,6 +1,7 @@
 package com.qlc.modules.packet.service;
 
 import com.qlc.general.enums.ActorType;
+import com.qlc.general.enums.LocationStatus;
 import com.qlc.general.enums.ShipmentStatus;
 import com.qlc.general.enums.WarehouseType;
 import com.qlc.general.exception.BadRequestException;
@@ -15,20 +16,26 @@ import com.qlc.modules.packet.dto.response.ShipmentSummaryRecord;
 import com.qlc.modules.packet.mapper.ShipmentMapper;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.Shipment;
+import com.qlc.modules.packet.model.ShipmentPackage;
 import com.qlc.modules.packet.repository.PackageRepository;
+import com.qlc.modules.packet.repository.ShipmentPackageRepository;
 import com.qlc.modules.packet.repository.ShipmentRepository;
 import com.qlc.modules.warehouse.dto.response.WarehouseEmployeeDTO;
 import com.qlc.modules.warehouse.model.Warehouse;
+import com.qlc.modules.warehouse.service.RoutePlannerService;
 import com.qlc.modules.warehouse.service.WarehouseService;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
+import static java.util.stream.Collectors.toList;
 
 @Service
 public class ShipmentService {
@@ -39,14 +46,18 @@ public class ShipmentService {
     private final ReferenceResolver referenceResolver;
     private final ShipmentMapper shipmentMapper;
     private final WarehouseService warehouseService;
+    private final ShipmentPackageRepository shipmentPackageRepository;
+    private final RoutePlannerService routePlannerService;
 
-    public ShipmentService(ShipmentRepository shipmentRepository, EmployeeDetailsService employeeDetailsService, PackageRepository packageRepository, ReferenceResolver referenceResolver, ShipmentMapper shipmentMapper, WarehouseService warehouseService) {
+    public ShipmentService(ShipmentRepository shipmentRepository, EmployeeDetailsService employeeDetailsService, PackageRepository packageRepository, ReferenceResolver referenceResolver, ShipmentMapper shipmentMapper, WarehouseService warehouseService, ShipmentPackageRepository shipmentPackageRepository, RoutePlannerService routePlannerService) {
         this.shipmentRepository = shipmentRepository;
         this.employeeDetailsService = employeeDetailsService;
         this.packageRepository = packageRepository;
         this.referenceResolver = referenceResolver;
         this.shipmentMapper = shipmentMapper;
         this.warehouseService = warehouseService;
+        this.shipmentPackageRepository = shipmentPackageRepository;
+        this.routePlannerService = routePlannerService;
     }
 
     @Transactional
@@ -73,7 +84,7 @@ public class ShipmentService {
                 .shipmentPackages(
                         request.getPackageIds().stream()
                                 .map(packageId -> referenceResolver.resolve(PackageEntity.class, packageId))
-                                .collect(Collectors.toList())
+                                .collect(toList())
                 )
                 .build();
 
@@ -142,5 +153,53 @@ public class ShipmentService {
 
         return shipments;
 
+    }
+
+    @Transactional
+    public ShipmentSummaryRecord markShipmentInTransit(Employee employee, Long shipmentId) {
+
+        Shipment shipment = shipmentRepository.findById(shipmentId)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("shipment_not_found")));
+
+        if(!shipment.getStatus().equals(ShipmentStatus.ASSIGNED)){
+            throw new CustomException(getMessage("shipment_not_in_assigned_status"));
+        }
+
+        employeeDetailsService.validatePermission(employee, "shipment.shipment_transport");
+
+        if(!shipment.getAssignedDriver().getId().equals(employee.getId())){
+            throw new CustomException(getMessage("not_allowed.employee_not_assigned_driver"));
+        }
+        List<ShipmentPackage> handledPackages = shipmentPackageRepository.findHandledPackages(shipmentId);
+
+        if(handledPackages.size() != shipment.getShipmentPackages().size()) {
+            throw new CustomException(getMessage("one_or_more_package_not_handled"));
+        }
+
+        List<Long> packageIds = handledPackages.stream()
+                .filter(ShipmentPackage::isDispatched)
+                .map(sp -> sp.getPkg().getId())
+                .toList();
+
+
+        if(packageIds.isEmpty()){
+            throw new CustomException(getMessage("no_dispatched_packages"));
+        }
+
+       LocationStatus newLocationStatus = routePlannerService.getAllowedTransitions(shipment.getToWarehouse(), shipment.getShipmentPackages().getFirst().getLocationStatus());
+
+
+        packageRepository.updateStatusByIds(packageIds, newLocationStatus);
+
+        shipment.setDispatchedAt(LocalDateTime.now());
+        shipment.setStatus(ShipmentStatus.IN_TRANSIT);
+
+        return shipmentMapper.toSummaryRecord(shipmentRepository.save(shipment));
+    }
+
+
+    public Shipment getActiveShipmentForPackage(Long packageId) {
+        return shipmentRepository.findActiveShipmentForPackage(packageId)
+                .orElseThrow(() -> new CustomException(getMessage("package_not_in_shipment")));
     }
 }
