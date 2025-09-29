@@ -162,6 +162,11 @@ public class EmployeePackageService {
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new IllegalArgumentException(getMessage("package_not_found")));
 
+        if (pkg.getSenderVerified() == false) {
+            throw new CustomException(getMessage("package_must_verified_by_client"));
+        }
+
+
         if(employee.getRole().getName().equals("Packet Shop Employee")) {
             employeeDetailsService.validatePermission(employee, "package.view_all_in_packet_shop");
             boolean hasAccess;
@@ -211,6 +216,7 @@ public class EmployeePackageService {
                     (root, query, cb) -> cb.or(
                             cb.equal(root.get("currentLocation"), employee.getWarehouse()),
                             cb.and(
+                                    cb.equal(root.get("senderVerified"), Boolean.TRUE),
                                     cb.isNull(root.get("currentLocation")),
                                     cb.equal(root.get("originWarehouse"), employee.getWarehouse())
                             )
