@@ -5,13 +5,17 @@ import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.warehouse.model.Warehouse;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
-@Table(name = "shipments") // add deleted at please
+@Table(name = "shipments")
+@SQLRestriction("deleted_at IS NULL")
+@SQLDelete(sql = "UPDATE shipments SET deleted_at = NOW() WHERE id = ?")
 public class Shipment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -42,6 +46,7 @@ public class Shipment {
 
     private String createdByType;// employee, admin
 
+    private LocalDateTime deletedAt;
 
     @CreationTimestamp
     private LocalDateTime createdAt;
@@ -85,6 +90,10 @@ public class Shipment {
         return deliveredAt;
     }
 
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -126,7 +135,7 @@ public class Shipment {
 
     public Shipment(Long id, Employee assignedDriver, Warehouse fromWarehouse,
                     Warehouse toWarehouse, ShipmentStatus status, LocalDateTime dispatchedAt,
-                    LocalDateTime deliveredAt, LocalDateTime createdAt, LocalDateTime updatedAt,
+                    LocalDateTime deliveredAt,LocalDateTime deletedAt, LocalDateTime createdAt, LocalDateTime updatedAt,
                     List<PackageEntity> shipmentPackages,
                     Long createdBy, String createdByType) {
         this.id = id;
@@ -136,6 +145,7 @@ public class Shipment {
         this.status = status;
         this.dispatchedAt = dispatchedAt;
         this.deliveredAt = deliveredAt;
+        this.deletedAt = deletedAt;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.shipmentPackages = shipmentPackages;
