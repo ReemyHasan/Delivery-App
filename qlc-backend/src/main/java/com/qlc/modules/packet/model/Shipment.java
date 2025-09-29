@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
-@Table(name = "shipments")
+@Table(name = "shipments") // add deleted at please
 public class Shipment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

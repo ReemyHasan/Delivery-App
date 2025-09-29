@@ -15,16 +15,11 @@ import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.mapper.PackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.Shipment;
-import com.qlc.modules.packet.model.ShipmentPackage;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
 import com.qlc.modules.payment.service.TransactionService;
-import com.qlc.modules.warehouse.dto.response.RouteStep;
 import com.qlc.modules.warehouse.model.Warehouse;
-import com.qlc.modules.warehouse.service.RoutePlannerService;
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.persistence.criteria.Root;
-import jakarta.persistence.criteria.Subquery;
 import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -33,7 +28,6 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -50,11 +44,10 @@ public class EmployeePackageService {
     private final PackagePreparationService packagePreparationService;
     private final PackageFactory packageFactory;
     private final PackageMapper packageMapper;
-    private final RoutePlannerService routePlannerService;
     private final TransactionService transactionService;
     private final ShipmentService shipmentService;
 
-    public EmployeePackageService(PackageRepository packageRepository, CustomPackageRepository customPackageRepository, PackageHistoryService historyService, EmployeeDetailsService employeeDetailsService, PackagePreparationService packagePreparationService, PackageFactory packageFactory, PackageMapper packageMapper, RoutePlannerService routePlannerService, TransactionService transactionService, ShipmentService shipmentService) {
+    public EmployeePackageService(PackageRepository packageRepository, CustomPackageRepository customPackageRepository, PackageHistoryService historyService, EmployeeDetailsService employeeDetailsService, PackagePreparationService packagePreparationService, PackageFactory packageFactory, PackageMapper packageMapper, TransactionService transactionService, ShipmentService shipmentService) {
         this.packageRepository = packageRepository;
         this.customPackageRepository = customPackageRepository;
         this.historyService = historyService;
@@ -62,7 +55,6 @@ public class EmployeePackageService {
         this.packagePreparationService = packagePreparationService;
         this.packageFactory = packageFactory;
         this.packageMapper = packageMapper;
-        this.routePlannerService = routePlannerService;
         this.transactionService = transactionService;
         this.shipmentService = shipmentService;
     }
@@ -122,6 +114,15 @@ public class EmployeePackageService {
             if (!employee.getWarehouse().getId().equals(pkg.getOriginWarehouse().getId())) {
                 throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_warehouse"));
             }
+
+            Warehouse currentLocation = employee.getWarehouse();
+            pkg.setCurrentLocation(employee.getWarehouse());
+            if(currentLocation.getType() == WarehouseType.PACKET_SHOP)
+            pkg.setLocationStatus(LocationStatus.AT_SOURCE_PACKET_SHOP);
+            else if(currentLocation.getType() == WarehouseType.GOVERNORATE_HUB)
+                pkg.setLocationStatus(LocationStatus.AT_SOURCE_GOVERNORATE_HUB);
+
+
         }
 
 
@@ -145,12 +146,6 @@ public class EmployeePackageService {
         } else {
             pkg.setDeliveryStatus(DeliveryStatus.VERIFIED_AND_APPROVED);
             pkg.setActualFee(pkg.getEstimatedFee());
-            List<RouteStep> expectedRoute = routePlannerService.buildRoute(
-                    pkg.getOriginWarehouse(),
-                    pkg.getDestinationWarehouse()
-            );
-
-            pkg.setExpectedRouteJson(toJson(expectedRoute));
 
             packageRepository.save(pkg);
             historyService.recordEvent(pkg, PackageEvent.APPROVED, employee.getId(), ActorType.EMPLOYEE.name(),
@@ -274,7 +269,6 @@ public class EmployeePackageService {
         if (!isAwaiting) {
             throw new CustomException(getMessage("payment_not_made_yet"));
         }
-
         if (pkg.getPaymentResponsibility() == PaymentResponsibility.RECEIVER) {
             if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.RECEIVER_TO_DOOR) {
 //                if (!pkg.getAssignedDriver().getId().equals(employee.getId())) {
@@ -283,8 +277,8 @@ public class EmployeePackageService {
             } else {
                 employeeDetailsService.validatePermission(employee, "package.approve_payment");
 
-                if (!employee.getWarehouse().getId().equals(pkg.getDestinationWarehouse().getId())) {
-                    throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_destination_warehouse"));
+                if (!employee.getId().equals(pkg.getApprovedBy().getId())) {
+                    throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
                 }
             }
         } else {
