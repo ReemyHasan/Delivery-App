@@ -131,7 +131,7 @@ public class CustomPackageRepository {
         return new PageImpl<>(content, pageable, total);
     }
 
-    public Page<PackageSummaryRecord> findSummariesForDriver(
+    public Page<PackageSummaryRecord>   findSummariesForDriver(
             Long driverId,
             @Nullable Specification<PackageEntity> spec,
             Pageable pageable
@@ -162,11 +162,17 @@ public class CustomPackageRepository {
         Subquery<Long> driverSubquery = cq.subquery(Long.class);
         Root<ShipmentPackage> spRoot = driverSubquery.from(ShipmentPackage.class);
 
+        Join<ShipmentPackage, Shipment> shipmentJoin = spRoot.join("shipment");
+
         driverSubquery.select(spRoot.get("pkg").get("id"))
-                .where(cb.equal(
-                        spRoot.get("shipment").get("assignedDriver").get("id"),
-                        driverId
-                ));
+                .where(
+                        cb.equal(shipmentJoin.get("assignedDriver").get("id"), driverId),
+                        shipmentJoin.get("status").in(
+                                ShipmentStatus.CREATED,
+                                ShipmentStatus.ASSIGNED,
+                                ShipmentStatus.IN_TRANSIT
+                        )
+                );
 
         predicates.add(cb.in(root.get("id")).value(driverSubquery));
 
@@ -222,11 +228,17 @@ public class CustomPackageRepository {
         Subquery<Long> countDriverSubquery = countQuery.subquery(Long.class);
         Root<ShipmentPackage> countSpRoot = countDriverSubquery.from(ShipmentPackage.class);
 
+        Join<ShipmentPackage, Shipment> countShipmentJoin = countSpRoot.join("shipment");
+
         countDriverSubquery.select(countSpRoot.get("pkg").get("id"))
-                .where(cb.equal(
-                        countSpRoot.get("shipment").get("assignedDriver").get("id"),
-                        driverId
-                ));
+                .where(
+                        cb.equal(countShipmentJoin.get("assignedDriver").get("id"), driverId),
+                        countShipmentJoin.get("status").in(
+                                ShipmentStatus.CREATED,
+                                ShipmentStatus.ASSIGNED,
+                                ShipmentStatus.IN_TRANSIT
+                        )
+                );
 
         countPredicates.add(cb.in(countRoot.get("id")).value(countDriverSubquery));
 

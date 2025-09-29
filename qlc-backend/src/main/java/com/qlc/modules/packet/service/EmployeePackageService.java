@@ -35,6 +35,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+
 import static com.qlc.general.utils.PublicFunctions.*;
 
 
@@ -162,14 +164,32 @@ public class EmployeePackageService {
 
     public PackageDTO getPackage(Long packageId, Employee employee) {
         employeeDetailsService.validatePermission(employee, "package.view_details");
-
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new IllegalArgumentException(getMessage("package_not_found")));
 
-        if (!employee.getWarehouse().getId().equals(pkg.getOriginWarehouse().getId())) {
-            throw new AccessDeniedException(getMessage("employee_not_allowed_wrong_warehouse"));
+        if(employee.getRole().getName().equals("Packet Shop Employee")) {
+            employeeDetailsService.validatePermission(employee, "package.view_all_in_packet_shop");
+            boolean hasAccess;
+                if (pkg.getCurrentLocation() != null) {
+                hasAccess = pkg.getCurrentLocation().getId().equals(employee.getWarehouse().getId());
+            } else {
+                hasAccess = pkg.getOriginWarehouse() != null
+                        && pkg.getOriginWarehouse().getId().equals(employee.getWarehouse().getId());
+            }
+            if (!hasAccess) {
+                throw new CustomException(getMessage("you_do_not_have_permissions_to_do_this_action"));
+            }
         }
-
+        else if(employee.getRole().getName().contains("Driver")) {
+            Shipment shipment = shipmentService.getActiveShipmentForPackage(pkg.getId());
+            if(shipment.getAssignedDriver() == null ||
+                    !Objects.equals(shipment.getAssignedDriver().getId(), employee.getId())){
+                throw new CustomException(getMessage("you_do_not_have_permissions_to_do_this_action"));
+            }
+        }
+        else {
+            throw new CustomException(getMessage("you_do_not_have_permissions_to_do_this_action"));
+        }
         return packageMapper.toDto(pkg);
     }
 
@@ -192,7 +212,15 @@ public class EmployeePackageService {
         if(employee.getRole().getName().equals("Packet Shop Employee")){
             employeeDetailsService.validatePermission(employee, "package.view_all_in_packet_shop");
 
-            Specification<PackageEntity> employeeSpec = GenericSpecification.equalsIgnoreNull("currentLocation", employee.getWarehouse());
+            Specification<PackageEntity> employeeSpec =
+                    (root, query, cb) -> cb.or(
+                            cb.equal(root.get("currentLocation"), employee.getWarehouse()),
+                            cb.and(
+                                    cb.isNull(root.get("currentLocation")),
+                                    cb.equal(root.get("originWarehouse"), employee.getWarehouse())
+                            )
+                    );
+
             Specification<PackageEntity> extra = null;
             if (filters != null) {
                 extra = filters.toSpecification();
