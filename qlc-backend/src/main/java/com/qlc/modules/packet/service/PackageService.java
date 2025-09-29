@@ -462,6 +462,10 @@ public class PackageService {
             packageRepository.save(pkg);
         }
 
+        historyService.recordEvent(pkg, PackageEvent.PAYMENT_REQUESTED,
+               client.getId(), ActorType.CLIENT.name(), Map.of("clientName", client.getFullName()),
+                true, pkg.getSender().getFcmToken());
+
         return result.getPaymentResult();
 
     }

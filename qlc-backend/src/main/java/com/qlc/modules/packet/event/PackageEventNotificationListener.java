@@ -33,6 +33,7 @@ public class PackageEventNotificationListener {
         PackageHistory history = event.getHistory();
 
         Map<String, String> payload = Map.of(
+                "package id", pkg.getId().toString(),
                 "trackingNumber", pkg.getTrackingNumber(),
                 "event", eventType.name(),
                 "description", history.getDescription(),
