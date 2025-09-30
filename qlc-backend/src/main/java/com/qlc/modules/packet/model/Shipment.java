@@ -155,6 +155,10 @@ public class Shipment {
 
     }
 
+    public void setDeliveredAt(LocalDateTime deliveredAt) {
+        this.deliveredAt = deliveredAt;
+    }
+
     public Shipment(Builder builder) {
         this.assignedDriver = builder.assignedDriver;
         this.fromWarehouse = builder.fromWarehouse;

@@ -1,12 +1,15 @@
 package com.qlc.modules.packet.dto.response;
 
+import com.qlc.general.enums.WarehouseType;
+
 public record WarehouseResponseImpl(
         Long id,
         String name,
         String code,
         String address,
         Double longitude,
-        Double latitude
+        Double latitude,
+        String warehouseType
 ) implements WarehouseResponse {
     @Override
     public Long getId() {
@@ -21,6 +24,11 @@ public record WarehouseResponseImpl(
     @Override
     public String getCode() {
         return code;
+    }
+
+    @Override
+    public String getType() {
+        return warehouseType;
     }
 
     @Override

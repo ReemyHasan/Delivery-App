@@ -28,7 +28,8 @@ public class ShipmentMapper {
                 shipment.getFromWarehouse().getCode(),
                 shipment.getFromWarehouse().getAddress(),
                 shipment.getFromWarehouse().getLongitude(),
-                shipment.getFromWarehouse().getLatitude())
+                shipment.getFromWarehouse().getLatitude(),
+                shipment.getFromWarehouse().getType().name())
                 : null;
         WarehouseResponse toWarehouse = shipment.getToWarehouse() != null
                 ? new WarehouseResponseImpl(shipment.getToWarehouse().getId(),
@@ -36,7 +37,8 @@ public class ShipmentMapper {
                 shipment.getToWarehouse().getCode(),
                 shipment.getToWarehouse().getAddress(),
                 shipment.getFromWarehouse().getLongitude(),
-                shipment.getFromWarehouse().getLatitude())
+                shipment.getFromWarehouse().getLatitude(),
+                shipment.getToWarehouse().getType().name())
                 : null;
 
         return new ShipmentResponse(

@@ -62,8 +62,8 @@ public class ShipmentService {
 
         Warehouse fromWarehouse = employee.getWarehouse();
 
-        if(!warehouseService.isAllowedShipmentDestination(fromWarehouse.getId(), request.getToWarehouseId())){
-            throw new CustomException(getMessage("shipment_to_warehouse_not_allowed"))   ;
+        if (!warehouseService.isAllowedShipmentDestination(fromWarehouse.getId(), request.getToWarehouseId())) {
+            throw new CustomException(getMessage("shipment_to_warehouse_not_allowed"));
         }
 
         validatePackages(request.getPackageIds(), fromWarehouse);
@@ -105,10 +105,10 @@ public class ShipmentService {
         }
 
         for (PackageForShipmentProjection pkg : packages) {
-            if(!pkg.getPaymentStatus().equals(PaymentStatus.PAID) &&
+            if (!pkg.getPaymentStatus().equals(PaymentStatus.PAID) &&
                     (pkg.getDeliveryType().equals(DeliveryType.WAREHOUSE_PICKUP) ||
-                    pkg.getDeliveryType().equals(DeliveryType.SENDER_TO_DOOR))
-            ){
+                            pkg.getDeliveryType().equals(DeliveryType.SENDER_TO_DOOR))
+            ) {
                 throw new CustomException(getMessage("one_or_more_package_not_paid"));
             }
             Long currentWarehouseId = pkg.getCurrentLocationId() != null
@@ -125,15 +125,16 @@ public class ShipmentService {
             throw new CustomException(getMessage("one_or_package_already_in_shipment") + activePackageIds);
         }
     }
+
     public List<WarehouseEmployeeDTO> getAllowedWarehousesForShipment(Employee employee) {
-        if(!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)){
+        if (!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)) {
             throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
         }
         return warehouseService.getAllowedWarehousesForShipment(employee.getWarehouse().getId());
     }
 
     public List<ShipmentSummary> getShipments(Employee employee) {
-        if(!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)){
+        if (!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)) {
             throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
         }
         return shipmentRepository.findByWarehouseId(employee.getWarehouse().getId());
@@ -141,14 +142,14 @@ public class ShipmentService {
 
     public ShipmentResponse getShipmentById(Long ShipmentId, Employee employee) {
         Shipment shipment = shipmentRepository.findByIdWithPackages(ShipmentId)
-                .orElseThrow(()->new CustomException(getMessage("shipment_not_found")));
-        boolean isDriver = shipment.getAssignedDriver()!=null && shipment.getAssignedDriver().getId().equals(employee.getId());
+                .orElseThrow(() -> new CustomException(getMessage("shipment_not_found")));
+        boolean isDriver = shipment.getAssignedDriver() != null && shipment.getAssignedDriver().getId().equals(employee.getId());
 
-        if(!isDriver){
-            if(!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)) {
+        if (!isDriver) {
+            if (!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)) {
                 throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
             }
-            if(!employee.getWarehouse().getId().equals(shipment.getToWarehouse().getId())
+            if (!employee.getWarehouse().getId().equals(shipment.getToWarehouse().getId())
                     && !employee.getWarehouse().getId().equals(shipment.getFromWarehouse().getId())) {
                 throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
             }
@@ -173,24 +174,25 @@ public class ShipmentService {
 
     }
 
+    // TO DO: add history record
     @Transactional
     public ShipmentResponse markShipmentInTransit(Employee employee, Long shipmentId) {
 
         Shipment shipment = shipmentRepository.findById(shipmentId)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("shipment_not_found")));
 
-        if(!shipment.getStatus().equals(ShipmentStatus.ASSIGNED)){
+        if (!shipment.getStatus().equals(ShipmentStatus.ASSIGNED)) {
             throw new CustomException(getMessage("shipment_not_in_assigned_status"));
         }
 
         employeeDetailsService.validatePermission(employee, "shipment.shipment_transport");
 
-        if(!shipment.getAssignedDriver().getId().equals(employee.getId())){
+        if (!shipment.getAssignedDriver().getId().equals(employee.getId())) {
             throw new CustomException(getMessage("not_allowed.employee_not_assigned_driver"));
         }
         List<ShipmentPackage> handledPackages = shipmentPackageRepository.findHandledPackages(shipmentId);
 
-        if(handledPackages.size() != shipment.getShipmentPackages().size()) {
+        if (handledPackages.size() != shipment.getShipmentPackages().size()) {
             throw new CustomException(getMessage("one_or_more_package_not_handled"));
         }
 
@@ -200,11 +202,11 @@ public class ShipmentService {
                 .toList();
 
 
-        if(packageIds.isEmpty()){
+        if (packageIds.isEmpty()) {
             throw new CustomException(getMessage("no_dispatched_packages"));
         }
 
-       LocationStatus newLocationStatus = routePlannerService.getAllowedTransitions(shipment.getToWarehouse(), shipment.getShipmentPackages().getFirst().getLocationStatus());
+        LocationStatus newLocationStatus = routePlannerService.getAllowedTransitions(shipment.getToWarehouse().getType(), shipment.getShipmentPackages().getFirst().getLocationStatus());
 
 
         packageRepository.updateStatusByIds(packageIds, newLocationStatus);
@@ -215,6 +217,31 @@ public class ShipmentService {
         return shipmentMapper.toDTO(shipmentRepository.save(shipment));
     }
 
+
+    @Transactional
+    public ShipmentResponse markShipmentDelivered(Employee employee, Long shipmentId) {
+
+        Shipment shipment = shipmentRepository.findById(shipmentId)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("shipment_not_found")));
+
+        if (!shipment.getStatus().equals(ShipmentStatus.IN_TRANSIT)) {
+            throw new CustomException(getMessage("shipment_not_in_transit_status"));
+        }
+
+        employeeDetailsService.validatePermission(employee, "shipment.shipment_transport");
+
+        if (!shipment.getAssignedDriver().getId().equals(employee.getId())) {
+            throw new CustomException(getMessage("not_allowed.employee_not_assigned_driver"));
+        }
+
+
+        shipment.setDeliveredAt(LocalDateTime.now());
+        shipment.setStatus(ShipmentStatus.DELIVERED);
+
+        shipment = shipmentRepository.save(shipment);
+
+        return shipmentMapper.toDTO(shipment);
+    }
 
     public Shipment getActiveShipmentForPackage(Long packageId) {
         return shipmentRepository.findActiveShipmentForPackage(packageId)

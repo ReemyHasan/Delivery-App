@@ -8,10 +8,7 @@ import com.qlc.general.utils.GenericSpecification;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.employee.service.EmployeeDetailsService;
 import com.qlc.modules.packet.dto.request.*;
-import com.qlc.modules.packet.dto.response.AvailablePackageProjection;
-import com.qlc.modules.packet.dto.response.PackageContext;
-import com.qlc.modules.packet.dto.response.PackageDTO;
-import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
+import com.qlc.modules.packet.dto.response.*;
 import com.qlc.modules.packet.mapper.PackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.Shipment;
@@ -28,6 +25,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Objects;
 
@@ -92,7 +90,6 @@ public class EmployeePackageService {
     }
 
 
-
     @Transactional
     public void verifyPackage(Employee employee, VerifyPackageRequest request, Long packageId) {
         PackageEntity pkg = packageRepository.findById(packageId)
@@ -101,7 +98,7 @@ public class EmployeePackageService {
         if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.SENDER_TO_DOOR) {
 
             Shipment shipment = shipmentService.getActiveShipmentForPackage(packageId);
-            if(shipment.getAssignedDriver()==null){
+            if (shipment.getAssignedDriver() == null) {
                 throw new CustomException(getMessage("no_driver_assigned_to_shipment"));
             }
 
@@ -117,9 +114,9 @@ public class EmployeePackageService {
 
             Warehouse currentLocation = employee.getWarehouse();
             pkg.setCurrentLocation(employee.getWarehouse());
-            if(currentLocation.getType() == WarehouseType.PACKET_SHOP)
-            pkg.setLocationStatus(LocationStatus.AT_SOURCE_PACKET_SHOP);
-            else if(currentLocation.getType() == WarehouseType.GOVERNORATE_HUB)
+            if (currentLocation.getType() == WarehouseType.PACKET_SHOP)
+                pkg.setLocationStatus(LocationStatus.AT_SOURCE_PACKET_SHOP);
+            else if (currentLocation.getType() == WarehouseType.GOVERNORATE_HUB)
                 pkg.setLocationStatus(LocationStatus.AT_SOURCE_GOVERNORATE_HUB);
 
 
@@ -167,10 +164,10 @@ public class EmployeePackageService {
         }
 
 
-        if(employee.getRole().getName().equals("Packet Shop Employee")) {
+        if (employee.getRole().getName().equals("Packet Shop Employee")) {
             employeeDetailsService.validatePermission(employee, "package.view_all_in_packet_shop");
             boolean hasAccess;
-                if (pkg.getCurrentLocation() != null) {
+            if (pkg.getCurrentLocation() != null) {
                 hasAccess = pkg.getCurrentLocation().getId().equals(employee.getWarehouse().getId());
             } else {
                 hasAccess = pkg.getOriginWarehouse() != null
@@ -179,15 +176,13 @@ public class EmployeePackageService {
             if (!hasAccess) {
                 throw new CustomException(getMessage("you_do_not_have_permissions_to_do_this_action"));
             }
-        }
-        else if(employee.getRole().getName().contains("Driver")) {
+        } else if (employee.getRole().getName().contains("Driver")) {
             Shipment shipment = shipmentService.getActiveShipmentForPackage(pkg.getId());
-            if(shipment.getAssignedDriver() == null ||
-                    !Objects.equals(shipment.getAssignedDriver().getId(), employee.getId())){
+            if (shipment.getAssignedDriver() == null ||
+                    !Objects.equals(shipment.getAssignedDriver().getId(), employee.getId())) {
                 throw new CustomException(getMessage("you_do_not_have_permissions_to_do_this_action"));
             }
-        }
-        else {
+        } else {
             throw new CustomException(getMessage("you_do_not_have_permissions_to_do_this_action"));
         }
         return packageMapper.toDto(pkg);
@@ -209,7 +204,7 @@ public class EmployeePackageService {
     public Page<PackageSummaryRecord> getPackages(EmployeeFilterPackagesList filters, Employee employee, Pageable pageable) {
         employeeDetailsService.validatePermission(employee, "package.view");
 
-        if(employee.getRole().getName().equals("Packet Shop Employee")){
+        if (employee.getRole().getName().equals("Packet Shop Employee")) {
             employeeDetailsService.validatePermission(employee, "package.view_all_in_packet_shop");
 
             Specification<PackageEntity> employeeSpec =
@@ -228,15 +223,13 @@ public class EmployeePackageService {
             }
             Specification<PackageEntity> spec = (extra != null) ? employeeSpec.and(extra) : employeeSpec;
             return customPackageRepository.findSummaries(spec, pageable);
-        }
-        else if(employee.getRole().getName().contains("Driver")){
+        } else if (employee.getRole().getName().contains("Driver")) {
             Specification<PackageEntity> extra = null;
             if (filters != null) {
                 extra = filters.toSpecification();
             }
             return customPackageRepository.findSummariesForDriver(employee.getId(), extra, pageable);
-        }
-        else {
+        } else {
             return Page.empty(pageable);
         }
     }
@@ -277,9 +270,16 @@ public class EmployeePackageService {
         }
         if (pkg.getPaymentResponsibility() == PaymentResponsibility.RECEIVER) {
             if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.RECEIVER_TO_DOOR) {
-//                if (!pkg.getAssignedDriver().getId().equals(employee.getId())) {
-//                    throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
-//                }
+
+                Shipment shipment = shipmentService.getActiveShipmentForPackage(pkg.getId());
+                if (shipment.getAssignedDriver() == null) {
+                    throw new CustomException(getMessage("no_driver_assigned_to_shipment"));
+                }
+
+                if (!shipment.getAssignedDriver().getId().equals(employee.getId())) {
+                    throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
+                }
+
             } else {
                 employeeDetailsService.validatePermission(employee, "package.approve_payment");
 
@@ -289,9 +289,14 @@ public class EmployeePackageService {
             }
         } else {
             if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.SENDER_TO_DOOR) {
-//                if (!pkg.getAssignedDriver().getId().equals(employee.getId())) {
-//                    throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
-//                }
+                Shipment shipment = shipmentService.getActiveShipmentForPackage(pkg.getId());
+                if (shipment.getAssignedDriver() == null) {
+                    throw new CustomException(getMessage("no_driver_assigned_to_shipment"));
+                }
+
+                if (!shipment.getAssignedDriver().getId().equals(employee.getId())) {
+                    throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
+                }
             } else {
                 employeeDetailsService.validatePermission(employee, "package.approve_payment");
                 if (!employee.getWarehouse().getId().equals(pkg.getOriginWarehouse().getId())) {
@@ -320,11 +325,53 @@ public class EmployeePackageService {
 
     public Page<AvailablePackageProjection> getAvailablePackagesForShipment(Employee employee, Pageable pageable) {
 
-        if(!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)){
+        if (!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)) {
             throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
         }
 
         return packageRepository.findAvailablePackagesForShipment(employee.getWarehouse().getId(), pageable);
+    }
+
+
+    @Transactional
+    public PackageDTO deliverClientPackage(String trackingNumber, Employee employee) {
+
+        employeeDetailsService.validatePermission(employee, "package.deliver_package_to_client");
+
+        PackageEntity pkg = packageRepository.findByTrackingNumber(trackingNumber)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
+
+        if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR ||
+                pkg.getDeliveryType() == DeliveryType.RECEIVER_TO_DOOR) {
+
+            if (pkg.getPaymentStatus().equals(PaymentStatus.UNPAID) && pkg.getPaymentResponsibility().equals(PaymentResponsibility.RECEIVER)) {
+                throw new CustomException(getMessage("cannot_proceed_with_this_step_payment_required"));
+            }
+
+            Shipment shipment = shipmentService.getActiveShipmentForPackage(pkg.getId());
+            if (shipment.getAssignedDriver() == null) {
+                throw new CustomException(getMessage("no_driver_assigned_to_shipment"));
+            }
+
+            if (!shipment.getAssignedDriver().getId().equals(employee.getId())) {
+                throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
+            }
+
+        } else {
+            if (!employee.getWarehouse().getId().equals(pkg.getDestinationWarehouse().getId())) {
+                throw new CustomException(getMessage("package_must_be_delivered_from_destination_warehouse"));
+            }
+        }
+
+        pkg.setDeliveryStatus(DeliveryStatus.DELIVERED);
+        pkg.setDeliveredAt(LocalDateTime.now());
+
+        packageRepository.save(pkg);
+
+        historyService.recordEvent(pkg, PackageEvent.DELIVERED, employee.getId(),
+                ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()), true, pkg.getSender().getFcmToken());
+
+        return packageMapper.toDto(pkg);
     }
 
 }

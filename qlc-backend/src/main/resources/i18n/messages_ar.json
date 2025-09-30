@@ -254,6 +254,12 @@
 
   "not_allowed_wrong_warehouse_type": "العملية غير مسموح بها لهذا النوع من المستودعات",
   "shipment_not_found": "لم يتم العثور على الشحنة",
-  "shipment_to_warehouse_not_allowed": "لا يُسمح بإرسال الشحنة إلى هذا المستودع"
+  "shipment_to_warehouse_not_allowed": "لا يُسمح بإرسال الشحنة إلى هذا المستودع",
+
+  "package_checked_arrival_successfully": "تم التحقق من وصول الحزمة بنجاح",
+
+  "shipment_not_in_delivered_status" : "الشحنة لم تصل بعد"
+
+
 
 }

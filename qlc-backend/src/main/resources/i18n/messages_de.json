@@ -240,7 +240,10 @@
 
   "not_allowed_wrong_warehouse_type": "Vorgang für diesen Lagertyp nicht erlaubt",
   "shipment_not_found": "Sendung nicht gefunden",
-  "shipment_to_warehouse_not_allowed": "Sendung zu diesem Lager nicht erlaubt"
+  "shipment_to_warehouse_not_allowed": "Sendung zu diesem Lager nicht erlaubt",
+
+  "package_checked_arrival_successfully": "Die Paketüberprüfung war erfolgreich",
+  "shipment_not_in_delivered_status" : "The Shipment does not marked as delivered!"
 
 
 }

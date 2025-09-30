@@ -56,6 +56,7 @@ public class RouteConstants {
 
         public static final String UPDATE_PROFILE_IMAGE = ROOT + "/update-profile-image";
         public static final String REFRESH_TOKEN = ROOT + "/refresh-token";
+        public static final String GET_PROFILE = ROOT + "/my-profile";
 
 
     }
@@ -132,6 +133,7 @@ public class RouteConstants {
         public static final String EMPLOYEE_APPROVE_CASH_PAYMENT = ROOT + "/{packageId}/approve-cash-payment";
 
         public static final String GET_AVAILABLE_PACKAGES_FOR_SHIPMENT = ROOT + "/ready-for-shipment";
+        public static final String DELIVER_FINAL_CLIENT = ROOT + "/final-delivery";
 
     }
 
@@ -147,7 +149,9 @@ public class RouteConstants {
         public static final String IGNORE_PACKAGE = ROOT + "/{shipmentId}/ignore-package/{trackingNumber}";
 
         public static final String MARK_IN_TRANSIT = ROOT + "/{shipmentId}/mark-in-transit";
+        public static final String MARK_IN_DELIVERED = ROOT + "/{shipmentId}/mark-in-delivered";
 
+        public static final String CHECK_ARRIVAL_PACKAGE = ROOT + "/{shipmentId}/check-arrival/{trackingNumber}";
 
 
     }

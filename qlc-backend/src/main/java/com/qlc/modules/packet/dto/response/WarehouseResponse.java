@@ -4,6 +4,7 @@ public interface WarehouseResponse {
     Long getId();
     String getName();
     String getCode();
+    String getType();
     String getAddress();
     Double getLongitude();
     Double getLatitude();

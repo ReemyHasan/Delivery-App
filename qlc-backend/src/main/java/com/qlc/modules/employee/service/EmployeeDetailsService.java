@@ -2,6 +2,9 @@ package com.qlc.modules.employee.service;
 
 import com.qlc.general.enums.Language;
 import com.qlc.infrastructure.service.MediaService;
+import com.qlc.modules.client.dto.response.ClientDTO;
+import com.qlc.modules.employee.dto.response.EmployeeDTO;
+import com.qlc.modules.employee.mapper.EmployeeMapper;
 import com.qlc.modules.shared.dto.request.ChangeLanguageRequest;
 import com.qlc.modules.shared.dto.request.ProfileImageRequest;
 import com.qlc.modules.employee.model.Employee;
@@ -19,12 +22,17 @@ public class EmployeeDetailsService implements UserDetailsService {
 
     private final EmployeeRepository employeeRepository;
     private final MediaService mediaService;
-
-    public EmployeeDetailsService(EmployeeRepository employeeRepository, MediaService mediaService) {
+    private final EmployeeMapper employeeMapper;
+    public EmployeeDetailsService(EmployeeRepository employeeRepository, MediaService mediaService, EmployeeMapper employeeMapper) {
         this.employeeRepository = employeeRepository;
         this.mediaService = mediaService;
+        this.employeeMapper = employeeMapper;
     }
 
+
+    public EmployeeDTO getMyProfile(Employee employee){
+        return employeeMapper.toDto(employee);
+    }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {

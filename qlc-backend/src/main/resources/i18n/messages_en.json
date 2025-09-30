@@ -259,5 +259,14 @@
 
   "not_allowed_wrong_warehouse_type": "Operation not allowed for this warehouse type",
   "shipment_not_found": "Shipment not found",
-  "shipment_to_warehouse_not_allowed": "Shipment to this warehouse is not allowed"
+  "package_not_found_in_shipment": "Package does not found in this shipment.",
+
+  "shipment_to_warehouse_not_allowed": "Shipment to this warehouse is not allowed",
+
+  "package_checked_arrival_successfully": "The package checked arrival was successful",
+  "shipment_not_in_delivered_status" : "The Shipment does not marked as delivered!",
+  "shipment_already_delivered": "The Shipment has already delivered!",
+  "not_allowed.employee_not_have_permissions": "You don't have permissions to access this resources.",
+  "package_is_not_in_delivered_mode": "Package does not in allowed to Delivered"
+
 }

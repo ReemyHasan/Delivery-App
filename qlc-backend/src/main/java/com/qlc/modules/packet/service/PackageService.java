@@ -520,4 +520,6 @@ public class PackageService {
         return packageMapper.toDto(pkg);
     }
 
+
+    // To DO, Approve arrival, and approve check payment when payment on account of reciever
 }

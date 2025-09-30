@@ -163,6 +163,8 @@ public class PackageEntity {
 
     private LocalDateTime deliveredAt;
 
+    private LocalDateTime approvedArrivalByReceiver;
+
 
     private LocalDateTime deletedAt;
 
@@ -215,6 +217,14 @@ public class PackageEntity {
 
     public void setNextLocation(Warehouse nextLocation) {
         this.nextLocation = nextLocation;
+    }
+
+    public LocalDateTime getApprovedArrivalByReceiver() {
+        return approvedArrivalByReceiver;
+    }
+
+    public void setApprovedArrivalByReceiver(LocalDateTime approvedArrivalByReceiver) {
+        this.approvedArrivalByReceiver = approvedArrivalByReceiver;
     }
 
     public PackageEntity() {

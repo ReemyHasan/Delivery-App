@@ -6,7 +6,6 @@ import com.qlc.general.utils.PaginatedResponse;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.packet.dto.request.*;
 import com.qlc.modules.packet.dto.response.AvailablePackageProjection;
-import com.qlc.modules.packet.dto.response.HandledPackagesSummaryRecord;
 import com.qlc.modules.packet.dto.response.PackageDTO;
 import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.service.EmployeePackageService;
@@ -116,6 +115,16 @@ public class EmployeePackageController {
         );
 
         return ResponseEntity.ok( new ApiResponse<>(true, "", paginatedResponse));
+    }
+
+    @GetMapping(RouteConstants.EmployeePackage.DELIVER_FINAL_CLIENT)
+    public ResponseEntity<ApiResponse<PackageDTO>> deliverFinalClient(
+            @PathVariable String trackingId,
+            @AuthenticationPrincipal Employee employee) {
+
+        PackageDTO packageDTO = verificationService.deliverClientPackage(trackingId, employee);
+
+        return ResponseEntity.ok(new ApiResponse<>(true, "", packageDTO));
     }
 
 }

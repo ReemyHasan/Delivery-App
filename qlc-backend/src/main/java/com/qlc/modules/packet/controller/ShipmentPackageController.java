@@ -52,4 +52,15 @@ public class ShipmentPackageController {
 
     }
 
+
+    @PostMapping(RouteConstants.EmployeeShipment.CHECK_ARRIVAL_PACKAGE)
+    public ResponseEntity<ApiResponse<ShipmentPackageUpdateResponse>> deliverPackage(
+            @PathVariable Long shipmentId,
+            @PathVariable String trackingNumber,
+            @AuthenticationPrincipal Employee employee) {
+
+        ShipmentPackageUpdateResponse updated = shipmentPackageService.deliverPackage(shipmentId, trackingNumber, employee);
+        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("package_checked_arrival_successfully"), updated));
+
+    }
 }

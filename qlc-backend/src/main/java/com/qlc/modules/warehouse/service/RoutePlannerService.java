@@ -1,17 +1,18 @@
 package com.qlc.modules.warehouse.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qlc.general.enums.LocationStatus;
 import com.qlc.general.enums.WarehouseType;
+import com.qlc.general.exception.CustomException;
 import com.qlc.modules.warehouse.dto.request.FilterWarehousesList;
 import com.qlc.modules.warehouse.dto.response.RouteStep;
 import com.qlc.modules.warehouse.dto.response.WarehouseEmployeeDTO;
 import com.qlc.modules.warehouse.model.Warehouse;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
+
+import static com.qlc.general.enums.LocationStatus.FINAL_DESTINATION;
 
 @Service
 public class RoutePlannerService {
@@ -86,7 +87,9 @@ public class RoutePlannerService {
     private final Map<LocationStatus, List<LocationStatus>> validTransitions = Map.ofEntries(
             Map.entry(LocationStatus.AT_SOURCE_LOCATION, List.of(
                     LocationStatus.AT_SOURCE_PACKET_SHOP,
-                    LocationStatus.AT_SOURCE_GOVERNORATE_HUB
+                    LocationStatus.AT_SOURCE_GOVERNORATE_HUB,
+                    LocationStatus.AT_SOURCE_MAIN_HUB
+
             )),
             Map.entry(LocationStatus.IN_TRANSIT_TO_SOURCE_GOVERNORATE_HUB, List.of(
                     LocationStatus.AT_SOURCE_GOVERNORATE_HUB
@@ -107,20 +110,51 @@ public class RoutePlannerService {
                     LocationStatus.AT_DEST_PACKET_SHOP
             )),
             Map.entry(LocationStatus.IN_TRANSIT_TO_FINAL_DESTINATION, List.of(
-                    LocationStatus.FINAL_DESTINATION
+                    FINAL_DESTINATION
             )),
-            Map.entry(LocationStatus.FINAL_DESTINATION, List.of())
+            Map.entry(FINAL_DESTINATION, List.of())
     );
 
-    public boolean isLocationAllowed(LocationStatus current, LocationStatus requested) {
-        return validTransitions.getOrDefault(current, List.of()).contains(requested);
+    public LocationStatus getAllowedLocation(
+            WarehouseType warehouseType,
+            LocationStatus currentLocationStatus
+    ) {
+        List<LocationStatus> possibleNext = validTransitions.getOrDefault(currentLocationStatus, List.of());
+
+        if (LocationStatus.FINAL_DESTINATION == currentLocationStatus) {
+            return null;
+        }
+
+        if (possibleNext.isEmpty()) {
+            return LocationStatus.FINAL_DESTINATION;
+        }
+
+        if (possibleNext.size() == 1) {
+            return possibleNext.getFirst();
+        }
+
+        if(currentLocationStatus.equals(LocationStatus.AT_SOURCE_LOCATION)){
+
+            return switch (warehouseType) {
+                case PACKET_SHOP -> LocationStatus.AT_SOURCE_PACKET_SHOP;
+                case GOVERNORATE_HUB -> LocationStatus.AT_SOURCE_GOVERNORATE_HUB;
+                case MAIN_HUB -> LocationStatus.AT_SOURCE_MAIN_HUB;
+            };
+
+        }
+
+        throw new CustomException("No valid transition for " + warehouseType +
+                " from status " + currentLocationStatus);
     }
+
+
+
     public LocationStatus getAllowedTransitions(
-            Warehouse destinationWarehouse,
+            WarehouseType warehouseType,
             LocationStatus currentLocationStatus) {
 
 
-        if (destinationWarehouse.getType() == WarehouseType.MAIN_HUB &&
+        if (warehouseType == WarehouseType.MAIN_HUB &&
                 (currentLocationStatus.equals(LocationStatus.AT_SOURCE_GOVERNORATE_HUB)
                         || currentLocationStatus.equals(LocationStatus.AT_SOURCE_PACKET_SHOP)
                         || currentLocationStatus.equals(LocationStatus.AT_SOURCE_LOCATION))) {
@@ -128,13 +162,13 @@ public class RoutePlannerService {
         }
 
 
-        if (destinationWarehouse.getType() == WarehouseType.MAIN_HUB &&
+        if (warehouseType == WarehouseType.MAIN_HUB &&
                 currentLocationStatus.equals(LocationStatus.AT_SOURCE_MAIN_HUB)) {
             return LocationStatus.IN_TRANSIT_TO_DEST_MAIN_HUB;
         }
 
 
-        if (destinationWarehouse.getType() == WarehouseType.GOVERNORATE_HUB) {
+        if (warehouseType == WarehouseType.GOVERNORATE_HUB) {
             if (currentLocationStatus.getProgress() < 50) {
                 return LocationStatus.IN_TRANSIT_TO_SOURCE_GOVERNORATE_HUB;
             } else {
@@ -142,11 +176,30 @@ public class RoutePlannerService {
             }
         }
 
-        if (destinationWarehouse.getType() == WarehouseType.PACKET_SHOP) {
+        if (warehouseType == WarehouseType.PACKET_SHOP) {
             return LocationStatus.IN_TRANSIT_TO_DEST_PACKET_SHOP;
 
         }
 
         return null;
+    }
+
+
+    public static List<RouteStep> parseExpectedRoute(String json) {
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            return Arrays.asList(mapper.readValue(json, RouteStep[].class));
+        } catch (Exception e) {
+            throw new CustomException("invalid_expected_route_json");
+        }
+    }
+
+    public static int findCurrentIndex(List<RouteStep> route, Long currentWarehouseId) {
+        for (int i = 0; i < route.size(); i++) {
+            if (route.get(i).getWarehouseId().equals(currentWarehouseId)) {
+                return i;
+            }
+        }
+        return -1;
     }
 }

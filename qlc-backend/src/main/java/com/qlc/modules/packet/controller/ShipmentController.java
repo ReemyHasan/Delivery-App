@@ -80,4 +80,13 @@ public class ShipmentController {
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("shipment_status_changed_successfully"), response));
     }
 
+    @PostMapping(RouteConstants.EmployeeShipment.MARK_IN_DELIVERED)
+    public ResponseEntity<ApiResponse<ShipmentResponse>> markShipmentAsDelivered(
+            @AuthenticationPrincipal Employee employee,
+            @PathVariable Long shipmentId) throws BadRequestException {
+
+        ShipmentResponse response = shipmentService.markShipmentDelivered(employee, shipmentId);
+        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("shipment_status_changed_successfully"), response));
+    }
+
 }

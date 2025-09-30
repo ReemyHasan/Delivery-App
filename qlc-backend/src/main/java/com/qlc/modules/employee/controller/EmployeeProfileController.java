@@ -2,6 +2,7 @@ package com.qlc.modules.employee.controller;
 
 import com.qlc.general.constants.RouteConstants;
 import com.qlc.general.response.ApiResponse;
+import com.qlc.modules.client.dto.response.ClientDTO;
 import com.qlc.modules.employee.dto.response.EmployeeDTO;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.employee.service.EmployeeDetailsService;
@@ -13,10 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 
@@ -28,6 +26,14 @@ public class EmployeeProfileController {
 
     public EmployeeProfileController(EmployeeDetailsService employeeDetailsService) {
         this.employeeDetailsService = employeeDetailsService;
+    }
+
+    @GetMapping(value = RouteConstants.EmployeeAuth.GET_PROFILE)
+    public ResponseEntity<ApiResponse<EmployeeDTO>> getProfile(
+            @AuthenticationPrincipal Employee employee){
+
+        EmployeeDTO employeeDTO = employeeDetailsService.getMyProfile(employee);
+        return ResponseEntity.ok(new ApiResponse<>(true, "", employeeDTO));
     }
 
     @PostMapping(RouteConstants.EmployeeAuth.SET_PREFERRED_LANGUAGE)
