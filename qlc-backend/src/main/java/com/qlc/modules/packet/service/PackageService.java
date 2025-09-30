@@ -187,6 +187,15 @@ public class PackageService {
             pkg.setBarcodeImagePath(newBarcodePath);
         }
 
+
+        List<RouteStep> expectedRoute = routePlannerService.buildRoute(
+                pkg.getOriginWarehouse(),
+                pkg.getDestinationWarehouse()
+        );
+
+        pkg.setExpectedRouteJson(toJson(expectedRoute));
+
+
         packageRepository.save(packageFactory.updateFromRequest(request, sender, receiver, context, pkg));
 
         eventPublisher.publishEvent(new OtpRequestEvent(
