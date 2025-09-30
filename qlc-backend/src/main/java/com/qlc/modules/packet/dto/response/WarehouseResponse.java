@@ -1,0 +1,10 @@
+package com.qlc.modules.packet.dto.response;
+
+public interface WarehouseResponse {
+    Long getId();
+    String getName();
+    String getCode();
+    String getAddress();
+    Double getLongitude();
+    Double getLatitude();
+}

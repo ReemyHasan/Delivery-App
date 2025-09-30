@@ -7,7 +7,7 @@ import com.qlc.general.response.ApiResponse;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.packet.dto.request.CreateShipmentRequest;
 import com.qlc.modules.packet.dto.response.ShipmentResponse;
-import com.qlc.modules.packet.dto.response.ShipmentSummaryRecord;
+import com.qlc.modules.packet.dto.response.ShipmentSummary;
 import com.qlc.modules.packet.service.ShipmentService;
 import com.qlc.modules.warehouse.dto.response.WarehouseEmployeeDTO;
 import jakarta.validation.Valid;
@@ -46,37 +46,37 @@ public class ShipmentController {
     }
 
     @GetMapping(RouteConstants.EmployeeShipment.GET_BY_PACKET_SHOP)
-    public ResponseEntity<ApiResponse<List<ShipmentSummaryRecord>>> getShipments(
+    public ResponseEntity<ApiResponse<List<ShipmentSummary>>> getShipments(
             @AuthenticationPrincipal Employee employee) {
 
-        List<ShipmentSummaryRecord> response = shipmentService.getShipments(employee);
+        List<ShipmentSummary> response = shipmentService.getShipments(employee);
         return ResponseEntity.ok(new ApiResponse<>(true, "", response));
     }
 
     @GetMapping(RouteConstants.EmployeeShipment.GET_BY_ID)
-    public ResponseEntity<ApiResponse<ShipmentSummaryRecord>> getShipmentById(
+    public ResponseEntity<ApiResponse<ShipmentResponse>> getShipmentById(
             @AuthenticationPrincipal Employee employee,
             @PathVariable Long shipmentId) throws BadRequestException {
 
-        ShipmentSummaryRecord response = shipmentService.getShipmentById(shipmentId, employee);
+        ShipmentResponse response = shipmentService.getShipmentById(shipmentId, employee);
         return ResponseEntity.ok(new ApiResponse<>(true, "", response));
     }
 
     @GetMapping(RouteConstants.EmployeeShipment.MY_ASSIGNED)
-    public ResponseEntity<ApiResponse<List<ShipmentSummaryRecord>>> getMyAssignedShipments(
+    public ResponseEntity<ApiResponse<List<ShipmentSummary>>> getMyAssignedShipments(
             @AuthenticationPrincipal Employee employee,
             @RequestParam(required = false) ShipmentStatus status) {
 
-        List<ShipmentSummaryRecord> response = shipmentService.getAssignedShipmentsForDriver(employee, status);
+        List<ShipmentSummary> response = shipmentService.getAssignedShipmentsForDriver(employee, status);
         return ResponseEntity.ok(new ApiResponse<>(true, "", response));
     }
 
     @PostMapping(RouteConstants.EmployeeShipment.MARK_IN_TRANSIT)
-    public ResponseEntity<ApiResponse<ShipmentSummaryRecord>> markShipmentInTransit(
+    public ResponseEntity<ApiResponse<ShipmentResponse>> markShipmentInTransit(
             @AuthenticationPrincipal Employee employee,
             @PathVariable Long shipmentId) throws BadRequestException {
 
-        ShipmentSummaryRecord response = shipmentService.markShipmentInTransit(employee, shipmentId);
+        ShipmentResponse response = shipmentService.markShipmentInTransit(employee, shipmentId);
         return ResponseEntity.ok(new ApiResponse<>(true, getMessage("shipment_status_changed_successfully"), response));
     }
 

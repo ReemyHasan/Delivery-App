@@ -1,10 +1,8 @@
 package com.qlc.modules.packet.repository;
 
-import com.qlc.general.enums.DeliveryType;
 import com.qlc.general.enums.LocationStatus;
-import com.qlc.modules.packet.dto.request.PackageLocationProjection;
+import com.qlc.modules.packet.dto.request.PackageForShipmentProjection;
 import com.qlc.modules.packet.dto.response.AvailablePackageProjection;
-import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.model.PackageEntity;
 import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.domain.Page;
@@ -15,7 +13,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,7 +21,9 @@ public interface PackageRepository extends JpaRepository<PackageEntity, Long>, J
     @Query("""
     select p.id as id,
            p.originWarehouse.id as originWarehouseId,
-           p.currentLocation.id as currentLocationId
+           p.currentLocation.id as currentLocationId,
+           p.paymentStatus as paymentStatus,
+           p.deliveryType as deliveryType
     from PackageEntity p
     where p.id in :packageIds
           and p.senderVerified = true
@@ -36,7 +35,7 @@ public interface PackageRepository extends JpaRepository<PackageEntity, Long>, J
                                              DOOR_TO_DOOR))
                   )
 """)
-    List<PackageLocationProjection> findPackageLocations(@Param("packageIds") List<Long> packageIds);
+    List<PackageForShipmentProjection> findPackageLocations(@Param("packageIds") List<Long> packageIds);
 
 
 
@@ -68,7 +67,9 @@ public interface PackageRepository extends JpaRepository<PackageEntity, Long>, J
           (p.deliveryType IN (
               WAREHOUSE_PICKUP,
               RECEIVER_TO_DOOR
-          ) AND p.approvedBy IS NOT NULL AND p.deliveryStatus = VERIFIED_AND_APPROVED)
+          ) AND p.approvedBy IS NOT NULL
+            AND p.deliveryStatus = VERIFIED_AND_APPROVED
+            AND p.paymentStatus = PAID)
           OR (p.deliveryType IN (
               SENDER_TO_DOOR,
               DOOR_TO_DOOR

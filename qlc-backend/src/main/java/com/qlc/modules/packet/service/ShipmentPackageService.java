@@ -5,11 +5,9 @@ import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.employee.service.EmployeeDetailsService;
 import com.qlc.modules.packet.dto.request.IgnorePackageRequest;
 import com.qlc.modules.packet.dto.response.ShipmentPackageUpdateResponse;
-import com.qlc.modules.packet.dto.response.ShipmentSummaryRecord;
-import com.qlc.modules.packet.mapper.ShipmentMapper;
+import com.qlc.modules.packet.dto.response.ShipmentSummary;
 import com.qlc.modules.packet.mapper.ShipmentPackageMapper;
 import com.qlc.modules.packet.model.PackageEntity;
-import com.qlc.modules.packet.model.Shipment;
 import com.qlc.modules.packet.model.ShipmentPackage;
 import com.qlc.modules.packet.repository.PackageRepository;
 import com.qlc.modules.packet.repository.ShipmentPackageRepository;
@@ -61,12 +59,12 @@ public class ShipmentPackageService {
         PackageEntity pkg = packageRepository.findByTrackingNumber(trackingNumber)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
-        ShipmentSummaryRecord shipment = shipmentRepository.findSummaryById(shipmentId)
+        ShipmentSummary shipment = shipmentRepository.findSummaryById(shipmentId)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("shipment_not_found")));
 
         employeeDetailsService.validatePermission(employee, "shipment.shipment_transport");
 
-        if(shipment.assignedDriverId() == null || !shipment.assignedDriverId().equals(employee.getId())){
+        if(shipment.getAssignedDriver() == null || !shipment.getAssignedDriver().getId().equals(employee.getId())){
             throw new CustomException(getMessage("not_allowed.employee_not_assigned_driver"));
         }
 

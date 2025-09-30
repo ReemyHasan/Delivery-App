@@ -1,18 +1,15 @@
 package com.qlc.modules.packet.service;
 
-import com.qlc.general.enums.ActorType;
-import com.qlc.general.enums.LocationStatus;
-import com.qlc.general.enums.ShipmentStatus;
-import com.qlc.general.enums.WarehouseType;
+import com.qlc.general.enums.*;
 import com.qlc.general.exception.BadRequestException;
 import com.qlc.general.exception.CustomException;
 import com.qlc.general.utils.ReferenceResolver;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.employee.service.EmployeeDetailsService;
 import com.qlc.modules.packet.dto.request.CreateShipmentRequest;
-import com.qlc.modules.packet.dto.request.PackageLocationProjection;
+import com.qlc.modules.packet.dto.request.PackageForShipmentProjection;
 import com.qlc.modules.packet.dto.response.ShipmentResponse;
-import com.qlc.modules.packet.dto.response.ShipmentSummaryRecord;
+import com.qlc.modules.packet.dto.response.ShipmentSummary;
 import com.qlc.modules.packet.mapper.ShipmentMapper;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.Shipment;
@@ -25,14 +22,12 @@ import com.qlc.modules.warehouse.model.Warehouse;
 import com.qlc.modules.warehouse.service.RoutePlannerService;
 import com.qlc.modules.warehouse.service.WarehouseService;
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 import static java.util.stream.Collectors.toList;
@@ -103,13 +98,19 @@ public class ShipmentService {
 
     private void validatePackages(List<Long> packageIds, Warehouse warehouse) {
 
-        List<PackageLocationProjection> packages = packageRepository.findPackageLocations(packageIds);
+        List<PackageForShipmentProjection> packages = packageRepository.findPackageLocations(packageIds);
 
         if (packages.size() != packageIds.size()) {
             throw new CustomException(getMessage("one_or_more_package_not_found"));
         }
 
-        for (PackageLocationProjection pkg : packages) {
+        for (PackageForShipmentProjection pkg : packages) {
+            if(!pkg.getPaymentStatus().equals(PaymentStatus.PAID) &&
+                    (pkg.getDeliveryType().equals(DeliveryType.WAREHOUSE_PICKUP) ||
+                    pkg.getDeliveryType().equals(DeliveryType.SENDER_TO_DOOR))
+            ){
+                throw new CustomException(getMessage("one_or_more_package_not_paid"));
+            }
             Long currentWarehouseId = pkg.getCurrentLocationId() != null
                     ? pkg.getCurrentLocationId()
                     : pkg.getOriginWarehouseId();
@@ -131,27 +132,36 @@ public class ShipmentService {
         return warehouseService.getAllowedWarehousesForShipment(employee.getWarehouse().getId());
     }
 
-    public List<ShipmentSummaryRecord> getShipments(Employee employee) {
+    public List<ShipmentSummary> getShipments(Employee employee) {
         if(!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)){
             throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
         }
-        return shipmentRepository.findByFromWarehouseId(employee.getWarehouse().getId());
+        return shipmentRepository.findByWarehouseId(employee.getWarehouse().getId());
     }
 
-    public ShipmentSummaryRecord getShipmentById(Long ShipmentId, Employee employee) {
-        if(!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)){
-            throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
-        }
-
-        return shipmentRepository.findByIdAndFromWarehouseId(ShipmentId, employee.getWarehouse().getId())
+    public ShipmentResponse getShipmentById(Long ShipmentId, Employee employee) {
+        Shipment shipment = shipmentRepository.findByIdWithPackages(ShipmentId)
                 .orElseThrow(()->new CustomException(getMessage("shipment_not_found")));
+        boolean isDriver = shipment.getAssignedDriver()!=null && shipment.getAssignedDriver().getId().equals(employee.getId());
+
+        if(!isDriver){
+            if(!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)) {
+                throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
+            }
+            if(!employee.getWarehouse().getId().equals(shipment.getToWarehouse().getId())
+                    && !employee.getWarehouse().getId().equals(shipment.getFromWarehouse().getId())) {
+                throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
+            }
+        }
+
+        return shipmentMapper.toDTO(shipment);
     }
 
-    public List<ShipmentSummaryRecord> getAssignedShipmentsForDriver(Employee employee, ShipmentStatus status) {
+    public List<ShipmentSummary> getAssignedShipmentsForDriver(Employee employee, ShipmentStatus status) {
 
         employeeDetailsService.validatePermission(employee, "shipment.shipment_transport");
 
-        List<ShipmentSummaryRecord> shipments;
+        List<ShipmentSummary> shipments;
 
         if (status != null) {
             shipments = shipmentRepository.findByAssignedDriverIdAndStatus(employee.getId(), status);
@@ -164,7 +174,7 @@ public class ShipmentService {
     }
 
     @Transactional
-    public ShipmentSummaryRecord markShipmentInTransit(Employee employee, Long shipmentId) {
+    public ShipmentResponse markShipmentInTransit(Employee employee, Long shipmentId) {
 
         Shipment shipment = shipmentRepository.findById(shipmentId)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("shipment_not_found")));
@@ -202,7 +212,7 @@ public class ShipmentService {
         shipment.setDispatchedAt(LocalDateTime.now());
         shipment.setStatus(ShipmentStatus.IN_TRANSIT);
 
-        return shipmentMapper.toSummaryRecord(shipmentRepository.save(shipment));
+        return shipmentMapper.toDTO(shipmentRepository.save(shipment));
     }
 
 

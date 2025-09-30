@@ -1,9 +1,8 @@
 package com.qlc.modules.packet.repository;
 
 import com.qlc.general.enums.ShipmentStatus;
-import com.qlc.modules.packet.dto.response.ShipmentSummaryRecord;
+import com.qlc.modules.packet.dto.response.ShipmentSummary;
 import com.qlc.modules.packet.model.Shipment;
-import com.qlc.modules.packet.model.ShipmentPackage;
 import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -28,15 +27,36 @@ public interface ShipmentRepository extends JpaRepository<Shipment, Long> {
     """)
     List<Long> findActivePackageIds(@Param("packageIds") List<Long> packageIds);
 
-    List<ShipmentSummaryRecord> findByFromWarehouseId(Long warehouseId);
+    @Query("""
+        SELECT s
+        FROM Shipment s
+        WHERE s.fromWarehouse.id = :warehouseId OR s.toWarehouse.id = :warehouseId
+    """)
+    List<ShipmentSummary> findByWarehouseId(Long warehouseId);
 
-    Optional<ShipmentSummaryRecord> findByIdAndFromWarehouseId(Long shipmentId, Long fromWarehouseId);
+//    @Query("""
+//        SELECT DISTINCT s
+//        FROM Shipment s
+//        LEFT JOIN FETCH s.shipmentPackages p
+//        WHERE s.id = :shipmentId
+//          AND (s.fromWarehouse.id = :warehouseId OR s.toWarehouse.id = :warehouseId)
+//    """)
+//    Optional<Shipment> findByIdAndWarehouseId(@Param("shipmentId") Long shipmentId, @Param("warehouseId") Long warehouseId);
 
-    List<ShipmentSummaryRecord> findByAssignedDriverIdAndStatus(Long driverId, ShipmentStatus status);
+    @Query("""
+        SELECT DISTINCT s
+        FROM Shipment s
+        LEFT JOIN FETCH s.shipmentPackages
+        WHERE s.id = :shipmentId
+    """)
+    Optional<Shipment> findByIdWithPackages(@Param("shipmentId") Long shipmentId);
 
-    List<ShipmentSummaryRecord> findByAssignedDriverId(Long driverId);
 
-    Optional<ShipmentSummaryRecord> findSummaryById(Long shipmentId);
+    List<ShipmentSummary> findByAssignedDriverIdAndStatus(Long driverId, ShipmentStatus status);
+
+    List<ShipmentSummary> findByAssignedDriverId(Long driverId);
+
+    Optional<ShipmentSummary> findSummaryById(Long shipmentId);
 
     @Query("""
     SELECT s FROM Shipment s
