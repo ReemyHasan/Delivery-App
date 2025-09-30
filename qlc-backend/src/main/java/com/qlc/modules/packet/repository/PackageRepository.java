@@ -79,4 +79,12 @@ public interface PackageRepository extends JpaRepository<PackageEntity, Long>, J
             @Param("warehouseId") Long warehouseId,
             Pageable pageable
     );
+
+
+    @Modifying
+    @Query("UPDATE PackageEntity p SET p.nextLocation.id = :nextWarehouseId WHERE p.id IN :packageIds")
+    void updateNextLocationForPackages(@Param("packageIds") List<Long> packageIds,
+                                       @Param("nextWarehouseId") Long nextWarehouseId);
+
+
 }

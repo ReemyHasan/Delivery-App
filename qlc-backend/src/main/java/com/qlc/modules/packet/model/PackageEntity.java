@@ -132,6 +132,10 @@ public class PackageEntity {
     @JoinColumn(name = "current_location_id")
     private Warehouse currentLocation;
 
+    @ManyToOne
+    @JoinColumn(name = "next_location_id")
+    private Warehouse nextLocation;
+
 
     @ManyToOne
     @JoinColumn(name = "approved_by")
@@ -203,6 +207,14 @@ public class PackageEntity {
 
     public boolean isPaymentApproval() {
         return paymentApproval;
+    }
+
+    public Warehouse getNextLocation() {
+        return nextLocation;
+    }
+
+    public void setNextLocation(Warehouse nextLocation) {
+        this.nextLocation = nextLocation;
     }
 
     public PackageEntity() {

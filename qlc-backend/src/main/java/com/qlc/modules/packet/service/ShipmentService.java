@@ -89,6 +89,14 @@ public class ShipmentService {
                 .build();
 
         shipment = shipmentRepository.save(shipment);
+
+        if (request.getToWarehouseId() != null) {
+            packageRepository.updateNextLocationForPackages(
+                    request.getPackageIds(),
+                    request.getToWarehouseId()
+            );
+        }
+
         return shipmentMapper.toDTO(shipment);
 
     }

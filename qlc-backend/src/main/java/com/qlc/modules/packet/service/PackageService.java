@@ -396,7 +396,7 @@ public class PackageService {
             throw new CustomException(getMessage("package_not_approved_by_employee"));
         }
 
-        if (pkg.getPaymentStatus() == PaymentStatus.PAID) {
+        if (pkg.getPaymentStatus() == PaymentStatus.PAID || pkg.getPaymentStatus() == PaymentStatus.WAITING_CASH_APPROVE) {
             throw new CustomException(getMessage("payment_already_done"));
         }
 
@@ -469,7 +469,7 @@ public class PackageService {
 
 
         if (result.getPaymentResult().isSuccessful()) {
-            pkg.setPaymentStatus(result.getPaymentMethod().getPaymentType().equals(TransactionType.CASH)?PaymentStatus.UNPAID : PaymentStatus.PAID);
+            pkg.setPaymentStatus(result.getPaymentMethod().getPaymentType().equals(TransactionType.CASH)?PaymentStatus.WAITING_CASH_APPROVE : PaymentStatus.PAID);
             pkg.setPaymentApproval(result.getPaymentMethod().getPaymentType() == TransactionType.CREDIT);
 
             packageRepository.save(pkg);
