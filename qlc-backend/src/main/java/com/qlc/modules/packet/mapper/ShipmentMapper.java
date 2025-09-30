@@ -1,8 +1,6 @@
 package com.qlc.modules.packet.mapper;
 
-import com.qlc.modules.packet.dto.response.ShipmentPackageResponse;
-import com.qlc.modules.packet.dto.response.ShipmentResponse;
-import com.qlc.modules.packet.dto.response.ShipmentSummaryRecord;
+import com.qlc.modules.packet.dto.response.*;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.Shipment;
 import org.springframework.stereotype.Component;
@@ -14,8 +12,8 @@ import java.util.stream.Collectors;
 public class ShipmentMapper {
 
     public ShipmentResponse toDTO(Shipment shipment){
-        Long driverId = shipment.getAssignedDriver() != null
-                ? shipment.getAssignedDriver().getId()
+        DriverResponse driver = shipment.getAssignedDriver() != null
+                ? new DriverResponseImpl(shipment.getAssignedDriver().getId())
                 : null;
 
         List<ShipmentPackageResponse> packages = shipment.getShipmentPackages() != null
@@ -24,11 +22,28 @@ public class ShipmentMapper {
                 .toList()
                 : null;
 
+        WarehouseResponse fromWarehouse = shipment.getFromWarehouse() != null
+                ? new WarehouseResponseImpl(shipment.getFromWarehouse().getId(),
+                shipment.getFromWarehouse().getName(),
+                shipment.getFromWarehouse().getCode(),
+                shipment.getFromWarehouse().getAddress(),
+                shipment.getFromWarehouse().getLongitude(),
+                shipment.getFromWarehouse().getLatitude())
+                : null;
+        WarehouseResponse toWarehouse = shipment.getToWarehouse() != null
+                ? new WarehouseResponseImpl(shipment.getToWarehouse().getId(),
+                shipment.getToWarehouse().getName(),
+                shipment.getToWarehouse().getCode(),
+                shipment.getToWarehouse().getAddress(),
+                shipment.getFromWarehouse().getLongitude(),
+                shipment.getFromWarehouse().getLatitude())
+                : null;
+
         return new ShipmentResponse(
                 shipment.getId(),
-                driverId,
-                shipment.getFromWarehouse().getId(),
-                shipment.getToWarehouse().getId(),
+                driver,
+                fromWarehouse,
+                toWarehouse,
                 shipment.getStatus(),
                 shipment.getDispatchedAt(),
                 shipment.getDeliveredAt(),
@@ -40,25 +55,4 @@ public class ShipmentMapper {
         );
     }
 
-    public ShipmentSummaryRecord toSummaryRecord(Shipment shipment){
-        Long driverId = shipment.getAssignedDriver() != null
-                ? shipment.getAssignedDriver().getId()
-                : null;
-
-
-
-        return new ShipmentSummaryRecord(
-                shipment.getId(),
-                driverId,
-                shipment.getFromWarehouse().getId(),
-                shipment.getToWarehouse().getId(),
-                shipment.getStatus(),
-                shipment.getDispatchedAt(),
-                shipment.getDeliveredAt(),
-                shipment.getCreatedBy(),
-                shipment.getCreatedByType(),
-                shipment.getCreatedAt(),
-                shipment.getUpdatedAt()
-        );
-    }
 }

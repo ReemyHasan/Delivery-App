@@ -7,9 +7,9 @@ import java.util.List;
 
 public class ShipmentResponse {
     private Long id;
-    private Long assignedDriverId;
-    private Long fromWarehouseId;
-    private Long toWarehouseId;
+    private DriverResponse assignedDriverId;
+    private WarehouseResponse fromWarehouse;
+    private WarehouseResponse toWarehouse;
     private ShipmentStatus status;
     private LocalDateTime dispatchedAt;
     private LocalDateTime deliveredAt;
@@ -20,9 +20,9 @@ public class ShipmentResponse {
     private List<ShipmentPackageResponse> packages;
 
     public ShipmentResponse(Long id,
-                            Long assignedDriverId,
-                            Long fromWarehouseId,
-                            Long toWarehouseId,
+                            DriverResponse assignedDriverId,
+                            WarehouseResponse fromWarehouse,
+                            WarehouseResponse toWarehouse,
                             ShipmentStatus status,
                             LocalDateTime dispatchedAt,
                             LocalDateTime deliveredAt,
@@ -33,8 +33,8 @@ public class ShipmentResponse {
                             List<ShipmentPackageResponse> packages) {
         this.id = id;
         this.assignedDriverId = assignedDriverId;
-        this.fromWarehouseId = fromWarehouseId;
-        this.toWarehouseId = toWarehouseId;
+        this.fromWarehouse = fromWarehouse;
+        this.toWarehouse = toWarehouse;
         this.status = status;
         this.dispatchedAt = dispatchedAt;
         this.deliveredAt = deliveredAt;
@@ -49,13 +49,11 @@ public class ShipmentResponse {
         return id;
     }
 
-    public Long getAssignedDriverId() {
+    public DriverResponse getAssignedDriverId() {
         return assignedDriverId;
     }
-    public Long getFromWarehouseId() {
-        return fromWarehouseId;
-    }
-    public Long getToWarehouseId() { return toWarehouseId; }
+    public WarehouseResponse getFromWarehouse() { return fromWarehouse; }
+    public WarehouseResponse getToWarehouse() { return toWarehouse; }
     public ShipmentStatus getStatus() {
         return status;
     }
