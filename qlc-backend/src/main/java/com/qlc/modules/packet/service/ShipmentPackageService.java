@@ -66,7 +66,7 @@ public class ShipmentPackageService {
 
         employeeDetailsService.validatePermission(employee, "shipment.shipment_transport");
 
-        if(!shipment.assignedDriverId().equals(employee.getId())){
+        if(shipment.assignedDriverId() == null || !shipment.assignedDriverId().equals(employee.getId())){
             throw new CustomException(getMessage("not_allowed.employee_not_assigned_driver"));
         }
 
