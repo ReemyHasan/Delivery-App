@@ -1,16 +1,13 @@
 package com.qlc.modules.packet.service;
 
-import com.qlc.general.enums.ActorType;
-import com.qlc.general.enums.LocationStatus;
-import com.qlc.general.enums.ShipmentStatus;
-import com.qlc.general.enums.WarehouseType;
+import com.qlc.general.enums.*;
 import com.qlc.general.exception.BadRequestException;
 import com.qlc.general.exception.CustomException;
 import com.qlc.general.utils.ReferenceResolver;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.employee.service.EmployeeDetailsService;
 import com.qlc.modules.packet.dto.request.CreateShipmentRequest;
-import com.qlc.modules.packet.dto.request.PackageLocationProjection;
+import com.qlc.modules.packet.dto.request.PackageForShipmentProjection;
 import com.qlc.modules.packet.dto.response.ShipmentResponse;
 import com.qlc.modules.packet.dto.response.ShipmentSummary;
 import com.qlc.modules.packet.mapper.ShipmentMapper;
@@ -101,13 +98,19 @@ public class ShipmentService {
 
     private void validatePackages(List<Long> packageIds, Warehouse warehouse) {
 
-        List<PackageLocationProjection> packages = packageRepository.findPackageLocations(packageIds);
+        List<PackageForShipmentProjection> packages = packageRepository.findPackageLocations(packageIds);
 
         if (packages.size() != packageIds.size()) {
             throw new CustomException(getMessage("one_or_more_package_not_found"));
         }
 
-        for (PackageLocationProjection pkg : packages) {
+        for (PackageForShipmentProjection pkg : packages) {
+            if(!pkg.getPaymentStatus().equals(PaymentStatus.PAID) &&
+                    (pkg.getDeliveryType().equals(DeliveryType.WAREHOUSE_PICKUP) ||
+                    pkg.getDeliveryType().equals(DeliveryType.SENDER_TO_DOOR))
+            ){
+                throw new CustomException(getMessage("one_or_more_package_not_paid"));
+            }
             Long currentWarehouseId = pkg.getCurrentLocationId() != null
                     ? pkg.getCurrentLocationId()
                     : pkg.getOriginWarehouseId();
