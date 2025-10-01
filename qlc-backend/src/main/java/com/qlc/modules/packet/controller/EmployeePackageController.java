@@ -117,7 +117,7 @@ public class EmployeePackageController {
         return ResponseEntity.ok( new ApiResponse<>(true, "", paginatedResponse));
     }
 
-    @GetMapping(RouteConstants.EmployeePackage.DELIVER_FINAL_CLIENT)
+    @PostMapping(RouteConstants.EmployeePackage.DELIVER_FINAL_CLIENT)
     public ResponseEntity<ApiResponse<PackageDTO>> deliverFinalClient(
             @PathVariable String trackingId,
             @AuthenticationPrincipal Employee employee) {

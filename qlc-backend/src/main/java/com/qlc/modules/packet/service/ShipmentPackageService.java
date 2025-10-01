@@ -1,9 +1,7 @@
 package com.qlc.modules.packet.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.qlc.general.enums.LocationStatus;
-import com.qlc.general.enums.ShipmentStatus;
-import com.qlc.general.enums.WarehouseType;
+import com.qlc.general.enums.*;
 import com.qlc.general.exception.CustomException;
 import com.qlc.general.utils.ReferenceResolver;
 import com.qlc.modules.employee.model.Employee;
@@ -28,6 +26,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
 import static com.qlc.modules.warehouse.service.RoutePlannerService.findCurrentIndex;
@@ -43,8 +42,9 @@ public class ShipmentPackageService {
     private final ShipmentPackageMapper shipmentPackageMapper;
     private final RoutePlannerService routePlannerService;
     private final ReferenceResolver referenceResolver;
+    private final PackageHistoryService historyService;
 
-    public ShipmentPackageService(ShipmentPackageRepository shipmentPackageRepository, PackageRepository packageRepository, EmployeeDetailsService employeeDetailsService, ShipmentRepository shipmentRepository, ShipmentPackageMapper shipmentPackageMapper, RoutePlannerService routePlannerService, ReferenceResolver referenceResolver) {
+    public ShipmentPackageService(ShipmentPackageRepository shipmentPackageRepository, PackageRepository packageRepository, EmployeeDetailsService employeeDetailsService, ShipmentRepository shipmentRepository, ShipmentPackageMapper shipmentPackageMapper, RoutePlannerService routePlannerService, ReferenceResolver referenceResolver, PackageHistoryService historyService) {
         this.shipmentPackageRepository = shipmentPackageRepository;
         this.packageRepository = packageRepository;
         this.employeeDetailsService = employeeDetailsService;
@@ -52,6 +52,7 @@ public class ShipmentPackageService {
         this.shipmentPackageMapper = shipmentPackageMapper;
         this.routePlannerService = routePlannerService;
         this.referenceResolver = referenceResolver;
+        this.historyService = historyService;
     }
 
     private record ShipmentValidationResult(ShipmentSummary shipment, ShipmentPackage sp, PackageEntity pkg) {
@@ -134,6 +135,9 @@ public class ShipmentPackageService {
         sp.setDelivered(true);
         sp.setDeliveredAt(LocalDateTime.now());
         pkg.setLocationStatus(nextStatus);
+        historyService.recordEvent(pkg, PackageEvent.LOCATION_STATUS_CHANGE, employee.getId(),
+                ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()),
+                false, pkg.getSender().getFcmToken());
 
         packageRepository.save(pkg);
         shipmentPackageRepository.save(sp);
@@ -163,7 +167,7 @@ public class ShipmentPackageService {
             throw new CustomException(getMessage("shipment_already_dispatched"));
         }
         if (sp.isDelivered()) {
-            throw new CustomException(getMessage("shipment_delivered"));
+            throw new CustomException(getMessage("shipment_already_delivered"));
         }
         if (sp.isIgnored()) {
             throw new CustomException(getMessage("shipment_already_ignored"));

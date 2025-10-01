@@ -11,6 +11,6 @@ public enum DeliveryStatus {
     TIMED_OUT,
     CANCELLED,
     LOST,
-
+    DELIVERED_AND_APPROVED,
 
 }
