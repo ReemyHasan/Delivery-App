@@ -42,6 +42,13 @@ public class ShipmentPackage {
 
     private LocalDateTime updatedAt;
 
+    public ShipmentPackage() {
+    }
+
+    public ShipmentPackage(Shipment shipment, PackageEntity pkg) {
+        this.shipment = shipment;
+        this.pkg = pkg;
+    }
 
     public Long getId() {
         return id;
