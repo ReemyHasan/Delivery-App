@@ -248,7 +248,13 @@ public class PackageController {
         return ResponseEntity.ok(new ApiResponse<>(true, "", packageDTO));
     }
 
-
+    @PostMapping(RouteConstants.ClientPackage.APPROVE_ARRIVAL)
+    public ResponseEntity<ApiResponse<PackageDTO>> approveArrival(
+            @AuthenticationPrincipal Client client,
+            @PathVariable Long packageId) throws BadRequestException {
+        PackageDTO result = packageService.approveArrival(client, packageId);
+        return ResponseEntity.ok(new ApiResponse<>(true, getMessage("payment_success"), result));
+    }
 
 
 }

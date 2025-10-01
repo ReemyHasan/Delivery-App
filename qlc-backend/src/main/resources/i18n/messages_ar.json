@@ -257,8 +257,27 @@
   "shipment_to_warehouse_not_allowed": "لا يُسمح بإرسال الشحنة إلى هذا المستودع",
 
   "package_checked_arrival_successfully": "تم التحقق من وصول الحزمة بنجاح",
+  "shipment_not_in_delivered_status" : "الشحنة لم تصل بعد",
+  "shipment_already_delivered": "تم تسليم الشحنة بالفعل",
+  "not_allowed.employee_not_have_permissions": "ليس لديك صلاحية للوصول إلى هذا المورد",
+  "package_is_not_in_delivered_mode": "الطرد غير مسموح بتسليمه",
 
-  "shipment_not_in_delivered_status" : "الشحنة لم تصل بعد"
+  "no_valid_location_transition": "لا يوجد انتقال موقع صالح",
+  "package_not_in_shipment": "الطرد غير موجود في الشحنة",
+  "not_allowed.employee_not_assigned_driver": "غير مسموح. الموظف غير معين كسائق",
+  "shipment_not_in_transit_status": "الشحنة ليست في حالة قيد النقل",
+  "no_dispatched_packages": "لا توجد طرود مرسلة",
+  "one_or_more_package_not_handled": "طرد واحد أو أكثر غير مُعالج",
+  "shipment_not_in_assigned_status": "الشحنة ليست في حالة معينة",
+  "one_or_package_already_in_shipment": "طرد واحد أو أكثر موجود بالفعل في الشحنة",
+  "one_or_package_not_in_warehouse": "طرد واحد أو أكثر غير موجود في المستودع",
+  "one_or_more_package_not_paid": "طرد واحد أو أكثر لم يتم دفعه",
+  "one_or_more_package_not_found": "طرد واحد أو أكثر غير موجود",
+  "shipment_already_ignored": "تم تجاهل الشحنة بالفعل",
+  "shipment_already_dispatched": "تم إرسال الشحنة بالفعل",
+  "package_not_delivered": "الطرد لم يتم تسليمه",
+  "package_must_be_delivered_from_destination_warehouse": "يجب تسليم الطرد من المستودع الوجهة",
+  "no_driver_assigned_to_shipment": "لا يوجد سائق معين للشحنة"
 
 
 

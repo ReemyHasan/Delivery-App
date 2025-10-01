@@ -100,6 +100,7 @@ public class RouteConstants {
         public static final String GET_PRICE_PER_DOLLAR = ROOT + "/{packageId}/price-per-dollar";
         public static final String VIEW_PACKAGE_BY_TRACKING_ID = ROOT + "/tracking/{trackingId}";
 
+        public static final String APPROVE_ARRIVAL = ROOT + "/{packageId}/approve-arrival";
 
     }
 
@@ -133,7 +134,7 @@ public class RouteConstants {
         public static final String EMPLOYEE_APPROVE_CASH_PAYMENT = ROOT + "/{packageId}/approve-cash-payment";
 
         public static final String GET_AVAILABLE_PACKAGES_FOR_SHIPMENT = ROOT + "/ready-for-shipment";
-        public static final String DELIVER_FINAL_CLIENT = ROOT + "/final-delivery";
+        public static final String DELIVER_FINAL_CLIENT = ROOT + "/{trackingId}/final-delivery";
 
     }
 

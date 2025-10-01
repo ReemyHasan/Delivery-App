@@ -243,7 +243,26 @@
   "shipment_to_warehouse_not_allowed": "Sendung zu diesem Lager nicht erlaubt",
 
   "package_checked_arrival_successfully": "Die Paketüberprüfung war erfolgreich",
-  "shipment_not_in_delivered_status" : "The Shipment does not marked as delivered!"
+  "shipment_not_in_delivered_status" : "The Shipment does not marked as delivered!",
+  "shipment_already_delivered": "Die Sendung wurde bereits zugestellt",
+  "not_allowed.employee_not_have_permissions": "Sie haben keine Berechtigung, auf diese Ressource zuzugreifen",
+  "package_is_not_in_delivered_mode": "Paket darf nicht zugestellt werden",
 
+  "no_valid_location_transition": "Kein gültiger Standortübergang",
+  "package_not_in_shipment": "Paket nicht in Sendung",
+  "not_allowed.employee_not_assigned_driver": "Nicht erlaubt. Mitarbeiter ist kein zugewiesener Fahrer",
+  "shipment_not_in_transit_status": "Sendung ist nicht im Transitstatus",
+  "no_dispatched_packages": "Keine versendeten Pakete",
+  "one_or_more_package_not_handled": "Ein oder mehrere Pakete nicht bearbeitet",
+  "shipment_not_in_assigned_status": "Sendung ist nicht im zugewiesenen Status",
+  "one_or_package_already_in_shipment": "Ein oder mehrere Pakete bereits in Sendung",
+  "one_or_package_not_in_warehouse": "Ein oder mehrere Pakete nicht im Lager",
+  "one_or_more_package_not_paid": "Ein oder mehrere Pakete nicht bezahlt",
+  "one_or_more_package_not_found": "Ein oder mehrere Pakete nicht gefunden",
+  "shipment_already_ignored": "Sendung bereits ignoriert",
+  "shipment_already_dispatched": "Sendung bereits versendet",
+  "package_not_delivered": "Paket nicht zugestellt",
+  "package_must_be_delivered_from_destination_warehouse": "Paket muss aus dem Ziel-Lager geliefert werden",
+  "no_driver_assigned_to_shipment": "Kein Fahrer der Sendung zugewiesen"
 
 }

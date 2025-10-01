@@ -40,6 +40,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -522,4 +523,29 @@ public class PackageService {
 
 
     // To DO, Approve arrival, and approve check payment when payment on account of reciever
+    @Transactional
+    public PackageDTO approveArrival(Client client, Long packageId){
+        PackageEntity pkg = packageRepository.findById(packageId)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
+        boolean isReceiver = pkg.getReceiverId().equals(client.getId());
+        if (!isReceiver) {
+            isReceiver = pkg.getReceiverMobile().equals(client.getPhoneNumber());
+            if(!isReceiver){
+                throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
+            }
+        }
+
+        if(!pkg.getDeliveryStatus().equals(DeliveryStatus.DELIVERED)){
+            throw new CustomException(getMessage("package_not_delivered"));
+        }
+        pkg.setApprovedArrivalByReceiver(LocalDateTime.now());
+        pkg.setDeliveryStatus(DeliveryStatus.DELIVERED_AND_APPROVED);
+
+        historyService.recordEvent(pkg, PackageEvent.DELIVERED_AND_APPROVED,
+                client.getId(), ActorType.CLIENT.name(), Map.of("clientName", client.getFullName()),
+                true, pkg.getSender().getFcmToken());
+
+
+        return packageMapper.toDto(packageRepository.save(pkg));
+    }
 }

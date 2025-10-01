@@ -267,6 +267,23 @@
   "shipment_not_in_delivered_status" : "The Shipment does not marked as delivered!",
   "shipment_already_delivered": "The Shipment has already delivered!",
   "not_allowed.employee_not_have_permissions": "You don't have permissions to access this resources.",
-  "package_is_not_in_delivered_mode": "Package does not in allowed to Delivered"
+  "package_is_not_in_delivered_mode": "Package does not in allowed to Delivered",
 
+
+  "no_valid_location_transition": "No valid location transition",
+  "package_not_in_shipment": "Package not in shipment",
+  "not_allowed.employee_not_assigned_driver": "Not allowed. Employee not assigned as driver",
+  "shipment_not_in_transit_status": "Shipment is not in transit status",
+  "no_dispatched_packages": "No dispatched packages",
+  "one_or_more_package_not_handled": "One or more packages not handled",
+  "shipment_not_in_assigned_status": "Shipment is not in assigned status",
+  "one_or_package_already_in_shipment": "One or more packages already in shipment",
+  "one_or_package_not_in_warehouse": "One or more packages not in warehouse",
+  "one_or_more_package_not_paid": "One or more packages not paid",
+  "one_or_more_package_not_found": "One or more packages not found",
+  "shipment_already_ignored": "Shipment already ignored",
+  "shipment_already_dispatched": "Shipment already dispatched",
+  "package_not_delivered": "Package not delivered",
+  "package_must_be_delivered_from_destination_warehouse": "Package must be delivered from destination warehouse",
+  "no_driver_assigned_to_shipment": "No driver assigned to shipment"
 }

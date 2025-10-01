@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import static com.qlc.general.utils.PublicFunctions.getMessage;
@@ -43,8 +44,9 @@ public class ShipmentService {
     private final WarehouseService warehouseService;
     private final ShipmentPackageRepository shipmentPackageRepository;
     private final RoutePlannerService routePlannerService;
+    private final PackageHistoryService historyService;
 
-    public ShipmentService(ShipmentRepository shipmentRepository, EmployeeDetailsService employeeDetailsService, PackageRepository packageRepository, ReferenceResolver referenceResolver, ShipmentMapper shipmentMapper, WarehouseService warehouseService, ShipmentPackageRepository shipmentPackageRepository, RoutePlannerService routePlannerService) {
+    public ShipmentService(ShipmentRepository shipmentRepository, EmployeeDetailsService employeeDetailsService, PackageRepository packageRepository, ReferenceResolver referenceResolver, ShipmentMapper shipmentMapper, WarehouseService warehouseService, ShipmentPackageRepository shipmentPackageRepository, RoutePlannerService routePlannerService, PackageHistoryService historyService) {
         this.shipmentRepository = shipmentRepository;
         this.employeeDetailsService = employeeDetailsService;
         this.packageRepository = packageRepository;
@@ -53,6 +55,7 @@ public class ShipmentService {
         this.warehouseService = warehouseService;
         this.shipmentPackageRepository = shipmentPackageRepository;
         this.routePlannerService = routePlannerService;
+        this.historyService = historyService;
     }
 
     @Transactional
@@ -208,11 +211,20 @@ public class ShipmentService {
 
         LocationStatus newLocationStatus = routePlannerService.getAllowedTransitions(shipment.getToWarehouse().getType(), shipment.getShipmentPackages().getFirst().getLocationStatus());
 
-
         packageRepository.updateStatusByIds(packageIds, newLocationStatus);
 
         shipment.setDispatchedAt(LocalDateTime.now());
         shipment.setStatus(ShipmentStatus.IN_TRANSIT);
+
+        packageIds.forEach(id  -> {
+            PackageEntity pkg = referenceResolver.resolve(PackageEntity.class, id);
+            historyService.recordEvent(
+                    pkg, PackageEvent.LOCATION_STATUS_CHANGE, employee.getId(),
+                    ActorType.EMPLOYEE.name(),
+                    Map.of("employeeName", employee.getFullName()),
+                    false, pkg.getSender().getFcmToken());
+
+        });
 
         return shipmentMapper.toDTO(shipmentRepository.save(shipment));
     }

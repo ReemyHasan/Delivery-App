@@ -341,12 +341,12 @@ public class EmployeePackageService {
         PackageEntity pkg = packageRepository.findByTrackingNumber(trackingNumber)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
+        if (pkg.getPaymentStatus().equals(PaymentStatus.UNPAID) && pkg.getPaymentResponsibility().equals(PaymentResponsibility.RECEIVER)) {
+            throw new CustomException(getMessage("cannot_proceed_with_this_step_payment_required"));
+        }
+
         if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR ||
                 pkg.getDeliveryType() == DeliveryType.RECEIVER_TO_DOOR) {
-
-            if (pkg.getPaymentStatus().equals(PaymentStatus.UNPAID) && pkg.getPaymentResponsibility().equals(PaymentResponsibility.RECEIVER)) {
-                throw new CustomException(getMessage("cannot_proceed_with_this_step_payment_required"));
-            }
 
             Shipment shipment = shipmentService.getActiveShipmentForPackage(pkg.getId());
             if (shipment.getAssignedDriver() == null) {
