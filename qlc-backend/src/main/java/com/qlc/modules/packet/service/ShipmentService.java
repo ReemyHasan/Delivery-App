@@ -105,9 +105,9 @@ public class ShipmentService {
         }
 
         for (PackageForShipmentProjection pkg : packages) {
-            if (!pkg.getPaymentStatus().equals(PaymentStatus.PAID) &&
+            if ((!pkg.getPaymentStatus().equals(PaymentStatus.PAID) && pkg.getPaymentResponsibility() == PaymentResponsibility.SENDER)  &&
                     (pkg.getDeliveryType().equals(DeliveryType.WAREHOUSE_PICKUP) ||
-                            pkg.getDeliveryType().equals(DeliveryType.SENDER_TO_DOOR))
+                            pkg.getDeliveryType().equals(DeliveryType.RECEIVER_TO_DOOR))
             ) {
                 throw new CustomException(getMessage("one_or_more_package_not_paid"));
             }

@@ -23,7 +23,8 @@ public interface PackageRepository extends JpaRepository<PackageEntity, Long>, J
            p.originWarehouse.id as originWarehouseId,
            p.currentLocation.id as currentLocationId,
            p.paymentStatus as paymentStatus,
-           p.deliveryType as deliveryType
+           p.deliveryType as deliveryType,
+           p.paymentResponsibility as paymentResponsibility
     from PackageEntity p
     where p.id in :packageIds
           and p.senderVerified = true
@@ -50,32 +51,41 @@ public interface PackageRepository extends JpaRepository<PackageEntity, Long>, J
     int updateStatusByIds(@Param("packageIds") List<Long> packageIds,
                           @Param("newStatus") LocationStatus newStatus);
 
+
     @Query("""
-        SELECT p.id as id,
-               p.trackingNumber as trackingNumber,
-               p.createdAt as createdAt,
-               p.locationStatus as locationStatus,
-               p.deliveryType as deliveryType
-        FROM PackageEntity p
-        WHERE p.id NOT IN (
-            SELECT sp.pkg.id
-            FROM ShipmentPackage sp
+    SELECT p.id as id,
+           p.trackingNumber as trackingNumber,
+           p.createdAt as createdAt,
+           p.locationStatus as locationStatus,
+           p.deliveryType as deliveryType
+    FROM PackageEntity p
+    WHERE p.id NOT IN (
+        SELECT sp.pkg.id
+        FROM ShipmentPackage sp
+    )
+    AND (p.currentLocation.id = :warehouseId OR p.originWarehouse.id = :warehouseId)
+    AND p.senderVerified = true
+    AND (
+      (
+        p.deliveryType IN (
+            WAREHOUSE_PICKUP,
+            RECEIVER_TO_DOOR
         )
-        AND (p.currentLocation.id = :warehouseId OR p.originWarehouse.id = :warehouseId)
-        AND p.senderVerified = true
+        AND p.approvedBy IS NOT NULL
+        AND p.deliveryStatus = VERIFIED_AND_APPROVED
         AND (
-          (p.deliveryType IN (
-              WAREHOUSE_PICKUP,
-              RECEIVER_TO_DOOR
-          ) AND p.approvedBy IS NOT NULL
-            AND p.deliveryStatus = VERIFIED_AND_APPROVED
-            AND p.paymentStatus = PAID)
-          OR (p.deliveryType IN (
-              SENDER_TO_DOOR,
-              DOOR_TO_DOOR
-          ))
+            (p.paymentResponsibility = SENDER AND p.paymentStatus = PAID)
+            OR (p.paymentResponsibility = RECEIVER)
+            )
+      )
+      OR (
+        p.deliveryType IN (
+            SENDER_TO_DOOR,
+            DOOR_TO_DOOR
         )
-        """)
+      )
+    )
+    """)
     Page<AvailablePackageProjection> findAvailablePackagesForShipment(
             @Param("warehouseId") Long warehouseId,
             Pageable pageable

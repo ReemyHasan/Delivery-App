@@ -1,6 +1,7 @@
 package com.qlc.modules.packet.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.qlc.general.enums.DeliveryType;
 import com.qlc.general.enums.LocationStatus;
 import com.qlc.general.enums.ShipmentStatus;
 import com.qlc.general.enums.WarehouseType;
@@ -61,7 +62,7 @@ public class ShipmentPackageService {
     @Transactional
     public ShipmentPackageUpdateResponse dispatchPackage(Long shipmentId, String trackingNumber, Employee employee) {
         employeeDetailsService.validatePermission(employee, "shipment.shipment_transport");
-        ShipmentValidationResult result = validateDeliverShipment(shipmentId, trackingNumber, employee);
+        ShipmentValidationResult result = validateTransitShipment(shipmentId, trackingNumber, employee);
 
         ShipmentPackage sp = result.sp;
         ShipmentSummary shipment = result.shipment();
@@ -114,19 +115,36 @@ public class ShipmentPackageService {
             throw new CustomException(getMessage("no_valid_location_transition"));
         }
 
-        List<RouteStep> expectedRoute = parseExpectedRoute(pkg.getExpectedRouteJson());
-        int currentIndex = findCurrentIndex(expectedRoute, pkg.getCurrentLocation().getId());
+        if (pkg.getCurrentLocation() == null &&
+                (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR ||
+                        pkg.getDeliveryType() == DeliveryType.SENDER_TO_DOOR)) {
 
-        if (currentIndex >= 0 && currentIndex + 1 < expectedRoute.size()) {
-            Long nextWarehouseId = expectedRoute.get(currentIndex + 1).getWarehouseId();
-            Warehouse nextWarehouse = referenceResolver.resolve(Warehouse.class, nextWarehouseId);
+            pkg.setCurrentLocation(null);
+            pkg.setNextLocation(referenceResolver.resolve(Warehouse.class, destination.getId()));
 
-            pkg.setCurrentLocation(referenceResolver.resolve(Warehouse.class, destination.getId()));
-            pkg.setNextLocation(nextWarehouse);
         } else {
-            pkg.setCurrentLocation(referenceResolver.resolve(Warehouse.class, destination.getId()));
-            pkg.setNextLocation(null);
+            List<RouteStep> expectedRoute = parseExpectedRoute(pkg.getExpectedRouteJson());
+            int currentIndex = findCurrentIndex(expectedRoute, pkg.getCurrentLocation().getId());
+            System.out.println("^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^");
+
+            System.out.println("expectedRoute: "+expectedRoute);
+            System.out.println("nextWarehouseId: "+expectedRoute.get(currentIndex + 1).getWarehouseId());
+            System.out.println("currentStatus: "+currentStatus);
+            System.out.println("nextStatus: "+nextStatus);
+
+            if (currentIndex >= 0 && currentIndex + 1 < expectedRoute.size()) {
+                Long nextWarehouseId = expectedRoute.get(currentIndex + 1).getWarehouseId();
+                Warehouse nextWarehouse = referenceResolver.resolve(Warehouse.class, nextWarehouseId);
+
+                pkg.setCurrentLocation(referenceResolver.resolve(Warehouse.class, destination.getId()));
+                pkg.setNextLocation(nextWarehouse);
+            } else {
+                pkg.setCurrentLocation(referenceResolver.resolve(Warehouse.class, destination.getId()));
+                pkg.setNextLocation(null);
+            }
+
         }
+
 
         sp.setDelivered(true);
         sp.setDeliveredAt(LocalDateTime.now());
@@ -180,6 +198,7 @@ public class ShipmentPackageService {
 
         ShipmentPackage sp = shipmentPackageRepository.findByShipmentIdAndPkgId(shipmentId, pkg.getId())
                 .orElseThrow(() -> new EntityNotFoundException("package_not_found_in_shipment"));
+
 
         if (sp.isDelivered()) {
             throw new CustomException(getMessage("shipment_already_delivered"));
