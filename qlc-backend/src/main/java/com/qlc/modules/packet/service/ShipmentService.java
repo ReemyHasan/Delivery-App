@@ -79,12 +79,17 @@ public class ShipmentService {
                 .toWarehouse(request.getToWarehouseId() != null
                         ? referenceResolver.resolve(Warehouse.class, request.getToWarehouseId())
                         : null)
-                .shipmentPackages(
-                        request.getPackageIds().stream()
-                                .map(packageId -> referenceResolver.resolve(PackageEntity.class, packageId))
-                                .collect(toList())
-                )
                 .build();
+
+        Shipment finalShipment = shipment;
+        List<ShipmentPackage> spList = request.getPackageIds().stream()
+                .map(packageId -> {
+                    PackageEntity pkg = referenceResolver.resolve(PackageEntity.class, packageId);
+                    return new ShipmentPackage(finalShipment, pkg);
+                })
+                .collect(toList());
+
+        shipment.setShipmentPackages(spList);
 
         shipment = shipmentRepository.save(shipment);
 
@@ -209,7 +214,7 @@ public class ShipmentService {
             throw new CustomException(getMessage("no_dispatched_packages"));
         }
 
-        LocationStatus newLocationStatus = routePlannerService.getAllowedTransitions(shipment.getToWarehouse().getType(), shipment.getShipmentPackages().getFirst().getLocationStatus());
+        LocationStatus newLocationStatus = routePlannerService.getAllowedTransitions(shipment.getToWarehouse().getType(), shipment.getShipmentPackages().getFirst().getPkg().getLocationStatus());
 
         packageRepository.updateStatusByIds(packageIds, newLocationStatus);
 

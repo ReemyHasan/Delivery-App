@@ -54,13 +54,9 @@ public class Shipment {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
-    @ManyToMany
-    @JoinTable(
-            name = "shipment_packages",
-            joinColumns = @JoinColumn(name = "shipment_id"),
-            inverseJoinColumns = @JoinColumn(name = "package_id")
-    )
-    private List<PackageEntity> shipmentPackages;
+
+    @OneToMany(mappedBy = "shipment", cascade = CascadeType.ALL)
+    private List<ShipmentPackage> shipmentPackages;
 
     public Long getId() {
         return id;
@@ -102,8 +98,12 @@ public class Shipment {
         return updatedAt;
     }
 
-    public List<PackageEntity> getShipmentPackages() {
+    public List<ShipmentPackage> getShipmentPackages() {
         return shipmentPackages;
+    }
+
+    public void setShipmentPackages(List<ShipmentPackage> shipmentPackages) {
+        this.shipmentPackages = shipmentPackages;
     }
 
     public Long getCreatedBy() {
@@ -136,7 +136,7 @@ public class Shipment {
     public Shipment(Long id, Employee assignedDriver, Warehouse fromWarehouse,
                     Warehouse toWarehouse, ShipmentStatus status, LocalDateTime dispatchedAt,
                     LocalDateTime deliveredAt,LocalDateTime deletedAt, LocalDateTime createdAt, LocalDateTime updatedAt,
-                    List<PackageEntity> shipmentPackages,
+                    List<ShipmentPackage> shipmentPackages,
                     Long createdBy, String createdByType) {
         this.id = id;
         this.assignedDriver = assignedDriver;
@@ -179,7 +179,7 @@ public class Shipment {
         private ShipmentStatus status = ShipmentStatus.CREATED;
         private LocalDateTime dispatchedAt;
         private LocalDateTime deliveredAt;
-        private List<PackageEntity> shipmentPackages;
+        private List<ShipmentPackage> shipmentPackages;
         private Long createdBy;
         private String createdByType;
 
@@ -214,7 +214,7 @@ public class Shipment {
             this.deliveredAt = deliveredAt;
             return this;
         }
-        public Builder shipmentPackages(List<PackageEntity> shipmentPackages) {
+        public Builder shipmentPackages(List<ShipmentPackage> shipmentPackages) {
             this.shipmentPackages = shipmentPackages;
             return this;
         }
