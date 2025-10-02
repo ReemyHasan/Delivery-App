@@ -14,6 +14,7 @@ import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.Shipment;
 import com.qlc.modules.packet.repository.CustomPackageRepository;
 import com.qlc.modules.packet.repository.PackageRepository;
+import com.qlc.modules.payment.model.Transaction;
 import com.qlc.modules.payment.service.TransactionService;
 import com.qlc.modules.warehouse.model.Warehouse;
 import jakarta.persistence.EntityNotFoundException;
@@ -30,6 +31,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import static com.qlc.general.utils.PublicFunctions.*;
+import static com.qlc.infrastructure.service.CurrencyConverter.getConversionRate;
 
 
 @Service
@@ -264,11 +266,33 @@ public class EmployeePackageService {
             throw new CustomException(getMessage("payment_already_approved"));
         }
 
-        boolean isAwaiting = transactionService.checkAwaiting(pkg.getTransaction());
-        if (!isAwaiting) {
-            throw new CustomException(getMessage("payment_not_made_yet"));
-        }
+
         if (pkg.getPaymentResponsibility() == PaymentResponsibility.RECEIVER) {
+            if(pkg.getTransaction()== null){
+
+                String description = String.format(
+                        "Payment for package [Tracking ID: %s, Name: %s] - Original amount: %.4f SYP, Paid amount: %.4f %s, Conversion rate: %.4f",
+                        pkg.getTrackingNumber(),
+                        pkg.getName(),
+                        pkg.getActualFee(),
+                        pkg.getActualFee(),
+                        Currency.SYP,
+                        1.00
+                );
+
+                Transaction transaction = transactionService.createTransaction(
+                        pkg,
+                        null,
+                        pkg.getPaymentMethod().getId(),
+                        pkg.getActualFee(),
+                        TransactionStatus.COMPLETED,
+                        pkg.getPaymentMethod().getType(),
+                        description,
+                        Currency.SYP.name()
+
+                );
+                pkg.setTransaction(transaction);
+            }
             if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.RECEIVER_TO_DOOR) {
 
                 Shipment shipment = shipmentService.getActiveShipmentForPackage(pkg.getId());
@@ -283,11 +307,16 @@ public class EmployeePackageService {
             } else {
                 employeeDetailsService.validatePermission(employee, "package.approve_payment");
 
-                if (!employee.getId().equals(pkg.getApprovedBy().getId())) {
+                if (!employee.getWarehouse().getId().equals(pkg.getCurrentLocation().getId())) {
                     throw new AccessDeniedException(getMessage("only_assigned_driver_can_approve"));
                 }
             }
         } else {
+            boolean isAwaiting = transactionService.checkAwaiting(pkg.getTransaction());
+            if (!isAwaiting) {
+                throw new CustomException(getMessage("payment_not_made_yet"));
+            }
+
             if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.SENDER_TO_DOOR) {
                 Shipment shipment = shipmentService.getActiveShipmentForPackage(pkg.getId());
                 if (shipment.getAssignedDriver() == null) {
@@ -345,6 +374,12 @@ public class EmployeePackageService {
             throw new CustomException(getMessage("cannot_proceed_with_this_step_payment_required"));
         }
 
+
+        if (pkg.getDeliveryStatus().equals(DeliveryStatus.DELIVERED) ||
+                pkg.getDeliveryStatus().equals(DeliveryStatus.DELIVERED_AND_APPROVED)) {
+            throw new CustomException(getMessage("package_already_delivered"));
+        }
+
         if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR ||
                 pkg.getDeliveryType() == DeliveryType.RECEIVER_TO_DOOR) {
 
@@ -363,8 +398,18 @@ public class EmployeePackageService {
             }
         }
 
+
         pkg.setDeliveryStatus(DeliveryStatus.DELIVERED);
+        pkg.setLocationStatus(LocationStatus.FINAL_DESTINATION);
         pkg.setDeliveredAt(LocalDateTime.now());
+        pkg.setCurrentLocation(null);
+        Long Receiver = pkg.getReceiverId();
+        if (Receiver == null) {
+            pkg.setApprovedArrivalByReceiver(LocalDateTime.now());
+            pkg.setDeliveryStatus(DeliveryStatus.DELIVERED_AND_APPROVED);
+
+        }
+
 
         packageRepository.save(pkg);
 

@@ -85,7 +85,6 @@ public class ShipmentPackageService {
         return shipmentPackageMapper.toDTO(shipmentPackageRepository.save(sp));
     }
 
-    // TO DO: add history record
 
     @Transactional
     public ShipmentPackageUpdateResponse deliverPackage(Long shipmentId, String trackingNumber, Employee employee) {
@@ -116,10 +115,12 @@ public class ShipmentPackageService {
         }
 
 
+        System.out.println("###############################################################################");
 
         List<RouteStep> expectedRoute = parseExpectedRoute(pkg.getExpectedRouteJson());
         int currentIndex = findCurrentIndex(expectedRoute, destination.getId());
 
+        System.out.println("currentIndex: "+ currentIndex);
 
         if (currentIndex >= 0 && currentIndex + 1 < expectedRoute.size()) {
             Long nextWarehouseId = expectedRoute.get(currentIndex + 1).getWarehouseId();
@@ -127,6 +128,9 @@ public class ShipmentPackageService {
 
             pkg.setCurrentLocation(referenceResolver.resolve(Warehouse.class, destination.getId()));
             pkg.setNextLocation(nextWarehouse);
+
+            System.out.println("nextWarehouse: "+ nextWarehouseId);
+
         } else {
             pkg.setCurrentLocation(referenceResolver.resolve(Warehouse.class, destination.getId()));
             pkg.setNextLocation(null);
@@ -135,6 +139,10 @@ public class ShipmentPackageService {
         sp.setDelivered(true);
         sp.setDeliveredAt(LocalDateTime.now());
         pkg.setLocationStatus(nextStatus);
+
+
+        System.out.println("CurrentLocation: "+ destination.getId());
+
         historyService.recordEvent(pkg, PackageEvent.LOCATION_STATUS_CHANGE, employee.getId(),
                 ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()),
                 false, pkg.getSender().getFcmToken());
@@ -158,6 +166,15 @@ public class ShipmentPackageService {
 
         if (shipment.getAssignedDriver() == null || !shipment.getAssignedDriver().getId().equals(employee.getId())) {
             throw new CustomException(getMessage("not_allowed.employee_not_assigned_driver"));
+        }
+
+        if (pkg.getDeliveryStatus() != DeliveryStatus.VERIFIED_AND_APPROVED) {
+            throw new CustomException(getMessage("package_not_approved_by_employee"));
+        }
+
+        if (pkg.getPaymentResponsibility() == PaymentResponsibility.SENDER
+               && pkg.getPaymentStatus() != PaymentStatus.PAID) {
+            throw new CustomException(getMessage("cannot_proceed_with_this_step_payment_required"));
         }
 
         ShipmentPackage sp = shipmentPackageRepository.findByShipmentIdAndPkgId(shipmentId, pkg.getId())

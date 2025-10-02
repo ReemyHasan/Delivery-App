@@ -142,9 +142,9 @@ public class ShipmentService {
     }
 
     public List<ShipmentSummary> getShipments(Employee employee) {
-        if (!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)) {
-            throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
-        }
+//        if (!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)) {
+//            throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
+//        }
         return shipmentRepository.findByWarehouseId(employee.getWarehouse().getId());
     }
 
@@ -154,9 +154,9 @@ public class ShipmentService {
         boolean isDriver = shipment.getAssignedDriver() != null && shipment.getAssignedDriver().getId().equals(employee.getId());
 
         if (!isDriver) {
-            if (!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)) {
-                throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
-            }
+//            if (!employee.getWarehouse().getType().equals(WarehouseType.PACKET_SHOP)) {
+//                throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));
+//            }
             if (!employee.getWarehouse().getId().equals(shipment.getToWarehouse().getId())
                     && !employee.getWarehouse().getId().equals(shipment.getFromWarehouse().getId())) {
                 throw new CustomException(getMessage("not_allowed_wrong_warehouse_type"));

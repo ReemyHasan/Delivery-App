@@ -1,6 +1,7 @@
 package com.qlc.modules.packet.dto.response;
 
 import com.qlc.general.enums.DeliveryStatus;
+import com.qlc.general.enums.DeliveryType;
 import com.qlc.general.enums.LocationStatus;
 import com.qlc.general.enums.PaymentStatus;
 
@@ -15,6 +16,8 @@ public record PackageSummaryRecord(
         DeliveryStatus deliveryStatus,
         PaymentStatus paymentStatus,
         LocationStatus locationStatus,
+        DeliveryType deliveryType,
+
         LocalDateTime createdAt,
         LocalDateTime deliveredAt,
         Integer progress

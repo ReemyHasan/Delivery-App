@@ -19,11 +19,8 @@ public class PackageHistoryMapper {
     public static PackageHistoryTrackDTO toDto(PackageHistory packageHistory){
         Map<String, Object> data = extractDataFromMetadata(packageHistory.getMetadata());
         return new PackageHistoryTrackDTO(
-                LocationStatus.valueOf((String)data.get("new_location_status")),
-                toDouble(firstAvailable(data, "currentWarehouseLatitude", "nextWarehouseLatitude")),
-                toDouble(firstAvailable(data, "currentWarehouseLongitude", "nextWarehouseLongitude")),
-                (String)firstAvailable(data, "currentWarehouseCity", "nextWarehouseCity"),
-                (String)firstAvailable(data, "currentWarehouseGovernorate", "nextWarehouseGovernorate"),
+                LocationStatus.valueOf((String)data.get("location_status")),
+                (int)data.get("progress"),
                 packageHistory.getCreatedAt()
         );
     }

@@ -285,5 +285,6 @@
   "shipment_already_dispatched": "Shipment already dispatched",
   "package_not_delivered": "Package not delivered",
   "package_must_be_delivered_from_destination_warehouse": "Package must be delivered from destination warehouse",
-  "no_driver_assigned_to_shipment": "No driver assigned to shipment"
+  "no_driver_assigned_to_shipment": "No driver assigned to shipment",
+  "package_already_delivered": "Package has already been delivered"
 }

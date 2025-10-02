@@ -15,10 +15,10 @@ import java.util.Optional;
 public interface ShipmentRepository extends JpaRepository<Shipment, Long> {
 
     @Query("""
-        select p.id
-        from Shipment s
-        join s.shipmentPackages p
-        where p.id in :packageIds
+        select p.pkg.id
+         from Shipment s
+         join s.shipmentPackages p
+         where p.pkg.id in :packageIds
           and s.status in (
               com.qlc.general.enums.ShipmentStatus.CREATED,
               com.qlc.general.enums.ShipmentStatus.ASSIGNED,
@@ -59,9 +59,10 @@ public interface ShipmentRepository extends JpaRepository<Shipment, Long> {
     Optional<ShipmentSummary> findSummaryById(Long shipmentId);
 
     @Query("""
-    SELECT s FROM Shipment s
-    JOIN s.shipmentPackages pkg
-    WHERE pkg.id = :packageId
+    SELECT s
+     FROM Shipment s
+     JOIN s.shipmentPackages pkg
+     WHERE pkg.pkg.id = :packageId
     AND s.status IN (
         com.qlc.general.enums.ShipmentStatus.CREATED,
         com.qlc.general.enums.ShipmentStatus.ASSIGNED,

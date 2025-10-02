@@ -1,9 +1,6 @@
 package com.qlc.modules.packet.repository;
 
-import com.qlc.general.enums.DeliveryStatus;
-import com.qlc.general.enums.LocationStatus;
-import com.qlc.general.enums.PaymentStatus;
-import com.qlc.general.enums.ShipmentStatus;
+import com.qlc.general.enums.*;
 import com.qlc.modules.packet.dto.response.PackageSummaryRecord;
 import com.qlc.modules.packet.model.PackageEntity;
 import com.qlc.modules.packet.model.Shipment;
@@ -49,6 +46,8 @@ public class CustomPackageRepository {
                 root.get("deliveryStatus").alias("deliveryStatus"),
                 root.get("paymentStatus").alias("paymentStatus"),
                 root.get("locationStatus").alias("locationStatus"),
+                root.get("deliveryType").alias("deliveryType"),
+
                 root.get("createdAt").alias("createdAt"),
                 root.get("deliveredAt").alias("deliveredAt")
         );
@@ -100,6 +99,7 @@ public class CustomPackageRepository {
                             deliveryStatus,
                             t.get("paymentStatus", PaymentStatus.class),
                             locationStatus,
+                            t.get("deliveryType", DeliveryType.class),
                             t.get("createdAt", LocalDateTime.class),
                             t.get("deliveredAt", LocalDateTime.class),
                             progress
@@ -211,6 +211,7 @@ public class CustomPackageRepository {
                             deliveryStatus,
                             t.get("paymentStatus", PaymentStatus.class),
                             locationStatus,
+                            t.get("deliveryType", DeliveryType.class),
                             t.get("createdAt", LocalDateTime.class),
                             t.get("deliveredAt", LocalDateTime.class),
                             progress
