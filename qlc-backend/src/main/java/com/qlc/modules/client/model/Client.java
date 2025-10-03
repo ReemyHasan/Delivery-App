@@ -1,5 +1,6 @@
 package com.qlc.modules.client.model;
 
+import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.shared.model.City;
 import com.qlc.modules.shared.model.Governorate;
 import com.qlc.modules.shared.service.AuthUser;
@@ -81,6 +82,13 @@ public class Client implements AuthUser {
 
     @Column(columnDefinition = "TEXT")
     private String fcmToken;
+
+
+    @ManyToOne
+    @JoinColumn(name = "verified_by")
+    private Employee verifiedBy;
+
+    private String rejectionReason;
 
     @CreationTimestamp
     @Column(updatable = false)
@@ -296,6 +304,22 @@ public class Client implements AuthUser {
         this.fcmToken = fcmToken;
     }
 
+    public Employee getVerifiedBy() {
+        return verifiedBy;
+    }
+
+    public void setVerifiedBy(Employee verifiedBy) {
+        this.verifiedBy = verifiedBy;
+    }
+
+    public String getRejectionReason() {
+        return rejectionReason;
+    }
+
+    public void setRejectionReason(String rejectionReason) {
+        this.rejectionReason = rejectionReason;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -484,6 +508,11 @@ public class Client implements AuthUser {
 
     @Override
     public Language getPreferLanguage() { return this.getPreferredLanguage(); }
+
+    @Override
+    public String getProfileReviewCurrentStatus() {
+        return this.getProfileReviewStatus().name();
+    }
 
     @Override
     public String getCurrentStatus() { return this.getStatus().toString(); }

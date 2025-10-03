@@ -2,6 +2,7 @@ package com.qlc.modules.client.mapper;
 
 import com.qlc.infrastructure.service.MediaService;
 import com.qlc.modules.client.dto.response.ClientDTO;
+import com.qlc.modules.client.dto.response.EmployeeClientResponse;
 import com.qlc.modules.client.model.Client;
 import com.qlc.modules.shared.mapper.CityMapper;
 import com.qlc.modules.shared.mapper.GovernorateMapper;
@@ -36,6 +37,30 @@ public class ClientMapper {
                 client.getComplete(),
                 client.getProfileReviewStatus(),
                 client.getFcmToken()
+        );
+    }
+
+
+    public EmployeeClientResponse toEmployeeDto(Client client) {
+        return new EmployeeClientResponse(client.getId(),
+                client.getFullName(),
+                client.getNationalId(),
+                client.getPhoneNumber(),
+                client.getStatus(),
+                client.getGender(),
+                client.getEmail(),
+                client.getBirthDate(),
+                client.getPreferredLanguage(),
+                client.getGovernorate() == null ? null : GovernorateMapper.toDto(client.getGovernorate()),
+                client.getCity() == null ? null : CityMapper.toDto(client.getCity()),
+                client.getHomeAddress(),
+                client.getCreatedAt(),
+                mediaService.getPublicUrl(client.getProfileImage()),
+                mediaService.getPublicUrl(client.getFrontViewNationalIdImage()),
+                mediaService.getPublicUrl(client.getBackViewNationalIdImage()),
+                client.getComplete(),
+                client.getProfileReviewStatus(),
+                client.getRejectionReason()
         );
     }
 }

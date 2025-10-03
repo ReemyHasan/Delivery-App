@@ -82,7 +82,6 @@ public class RouteConstants {
     public static class ClientPackage {
         public static final String ROOT = API + "/client/packages";
         public static final String CREATE = ROOT ;
-        public static final String SIMULATE = ROOT + "/simulate";
         public static final String CHECK_PACKAGE_BILL = ROOT + "/check-package-bill";
         public static final String DOWNLOAD_RECEIPT_BILL = ROOT + "/{packageId}/download-receipt-bill";
 
@@ -109,9 +108,12 @@ public class RouteConstants {
         public static final String WAREHOUSES = ROOT ;
 
     }
-    public static class EmployeeWarehouse {
-        public static final String ROOT = API + "/employee/warehouses";
-        public static final String WAREHOUSES = ROOT ;
+    public static class EmployeeVerifyClient {
+        public static final String ROOT = API + "/employee/client";
+        public static final String VERIFY = ROOT + "/{phoneNumber}/verify" ;
+        public static final String VIEW_CLIENT = ROOT + "/{phoneNumber}";
+        public static final String UPDATE_VERIFY = ROOT + "/{phoneNumber}/update-and-verify" ;
+
 
     }
 
@@ -119,17 +121,10 @@ public class RouteConstants {
         public static final String ROOT = API + "/employee/packages";
         public static final String APPROVE_PACKAGE = ROOT + "/{packageId}/approve";
         public static final String UPDATE_PACKAGE = ROOT + "/{packageId}/update";
-        public static final String CHANGE_LOCATION = ROOT + "/{packageId}/change-location";
-        public static final String MARK_IN_TRANSIT = ROOT + "/{packageId}/mark-in-transit";
-        public static final String UPDATE_STATUS = ROOT + "/{packageId}/update-status";
 
-//        public static final String RECEIVE_PACKAGE_AT_LOCATION = ROOT + "/{packageId}/receive-at-location";
-//        public static final String SEND_PACKAGE_TO_LOCATION = ROOT + "/{packageId}/send-to-location";
         public static final String GET_PACKAGE = ROOT + "/{packageId}";
         public static final String GET_TRACKING_PACKAGE = ROOT + "/tracking/{trackingNumber}";
         public static final String GET_PACKAGES = ROOT ;
-        public static final String GET_HANDLED_PACKAGES = ROOT + "/handled";
-        public static final String GET_UNHANDLED_PACKAGES = ROOT + "/unhandled";
 
         public static final String EMPLOYEE_APPROVE_CASH_PAYMENT = ROOT + "/{packageId}/approve-cash-payment";
 

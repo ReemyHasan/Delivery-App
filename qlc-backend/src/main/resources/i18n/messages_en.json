@@ -286,5 +286,10 @@
   "package_not_delivered": "Package not delivered",
   "package_must_be_delivered_from_destination_warehouse": "Package must be delivered from destination warehouse",
   "no_driver_assigned_to_shipment": "No driver assigned to shipment",
-  "package_already_delivered": "Package has already been delivered"
+  "package_already_delivered": "Package has already been delivered",
+
+  "please_check_the_client_information_first": "Verify the client personal Information first, please.",
+  "client_already_verified": "Client has already been verified!",
+  "rejection_reason_required_when_reject_client": "Rejection Reason is required to Reject a Client.",
+  "status_should_approve_reject": "Status should be in approve or reject."
 }

@@ -361,6 +361,12 @@ public class Employee implements AuthUser {
         return this.getDeletedAt();
     }
 
+
+    @Override
+    public String getProfileReviewCurrentStatus() {
+        return "REVIEWED_AND_ACTIVATED";
+    }
+
     @Override
     public Boolean getCompleteProfile() {
         return true;

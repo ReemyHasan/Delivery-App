@@ -131,7 +131,9 @@ public class AuthService {
         blockService.checkBlocked(BlockedScope.DEVICE_FINGERPRINT, fingerprint);
         blockService.checkBlocked(BlockedScope.NATIONAL_ID, client.getNationalId());
 
-        if (client.getStatus().equals(ClientStatus.ACTIVE_NO_PACKAGE_SENT) && otpType.equals(OtpType.REGISTRATION)) {
+        if ((client.getStatus().equals(ClientStatus.ACTIVE_NO_PACKAGE_SENT) ||
+                client.getStatus().equals(ClientStatus.ACTIVE)
+        ) && otpType.equals(OtpType.REGISTRATION)) {
 
             failureHandlerService.handleFailure(fingerprint, FailureContext.OTP_REQUEST, getMessage("user_already_registered"), true);
 

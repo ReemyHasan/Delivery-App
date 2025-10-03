@@ -5,6 +5,7 @@ import com.qlc.general.enums.*;
 import com.qlc.general.enums.DeliveryStatus;
 import com.qlc.general.exception.CustomException;
 import com.qlc.general.utils.GenericSpecification;
+import com.qlc.modules.client.model.ProfileReviewStatus;
 import com.qlc.modules.employee.model.Employee;
 import com.qlc.modules.employee.service.EmployeeDetailsService;
 import com.qlc.modules.packet.dto.request.*;
@@ -97,6 +98,9 @@ public class EmployeePackageService {
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new IllegalArgumentException(getMessage("package_not_found")));
 
+        if (pkg.getSender().getProfileReviewStatus() != ProfileReviewStatus.REVIEWED_AND_ACTIVATED) {
+            throw new CustomException(getMessage("please_check_the_client_information_first"));
+        }
         if (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR || pkg.getDeliveryType() == DeliveryType.SENDER_TO_DOOR) {
 
             Shipment shipment = shipmentService.getActiveShipmentForPackage(packageId);

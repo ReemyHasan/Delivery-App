@@ -9,6 +9,7 @@ import com.qlc.infrastructure.service.BarcodeGenerator;
 import com.qlc.infrastructure.service.CurrencyConverter;
 import com.qlc.infrastructure.service.PdfService;
 import com.qlc.modules.client.model.Client;
+import com.qlc.modules.client.model.ClientStatus;
 import com.qlc.modules.client.service.ClientDetailsService;
 import com.qlc.modules.packet.dto.request.*;
 import com.qlc.modules.packet.dto.response.*;
@@ -229,6 +230,8 @@ public class PackageService {
         }
         verifyOtpAndActivate(request.getCode(), client.getDeviceFingerprint(),pkg);
 
+        client.setStatus(ClientStatus.ACTIVE);
+        clientService.save(client);
     }
 
     public PackageDTO viewPackage(Client client, Long packageId) {
