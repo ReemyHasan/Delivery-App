@@ -1,0 +1,62 @@
+package com.employee.modules.warehouse.service;
+
+import com.employee.general.enums.WarehouseType;
+import com.employee.general.exception.CustomException;
+import com.employee.general.utils.GeoUtils;
+import com.employee.modules.warehouse.dto.request.FilterWarehousesList;
+import com.employee.modules.warehouse.dto.response.WarehouseEmployeeDTO;
+import com.employee.modules.warehouse.service.WarehouseService;
+import org.springframework.stereotype.Service;
+
+import java.util.Comparator;
+import java.util.List;
+
+import static com.employee.general.utils.PublicFunctions.getMessage;
+
+@Service
+public class SearchClosestService {
+    private final WarehouseService warehouseService;
+
+    public SearchClosestService(WarehouseService warehouseService) {
+        this.warehouseService = warehouseService;
+    }
+
+
+    public Long findClosestPacketShopId(Long governorateId, Long cityId, Double latitude, Double longitude) {
+        List<WarehouseEmployeeDTO> warehouses = warehouseService.getAllWarehouses(new FilterWarehousesList(governorateId, cityId));
+
+        WarehouseEmployeeDTO closest = findClosestAllowedWarehouse(warehouses, latitude, longitude);
+
+        if (closest == null) {
+            FilterWarehousesList filter = new FilterWarehousesList();
+            filter.setGovernorateId(governorateId);
+            warehouses = warehouseService.getAllWarehouses(filter);
+
+            closest = findClosestAllowedWarehouse(warehouses, latitude, longitude);
+        }
+
+        if (closest == null) {
+            throw new CustomException(getMessage("error.no_packet_shop_available"));
+        }
+
+        return closest.getId();
+    }
+
+    /**
+     * Finds the closest allowed warehouse (PACKET_SHOP or GOVERNORATE_HUB)
+     * optionally requiring at least one driver.
+     */
+    private WarehouseEmployeeDTO findClosestAllowedWarehouse(List<WarehouseEmployeeDTO> warehouses,
+                                                             Double latitude,
+                                                             Double longitude) {
+        return warehouses.stream()
+                .filter(w -> isAllowedWarehouseType(w.getType()))
+                .min(Comparator.comparingDouble(w ->
+                        GeoUtils.calculateDistance(latitude, longitude, w.getLatitude(), w.getLongitude())))
+                .orElse(null);
+    }
+
+    private boolean isAllowedWarehouseType(WarehouseType type) {
+        return type == WarehouseType.PACKET_SHOP || type == WarehouseType.GOVERNORATE_HUB;
+    }
+}

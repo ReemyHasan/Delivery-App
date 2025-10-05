@@ -10,7 +10,7 @@ public class EmployeeWhitelist {
 
     public final List<String> allowedPaths = List.of(
             RouteConstants.EmployeeAuth.LOGIN,
-            RouteConstants.CLientAuth.VERIFY_OTP,
+            RouteConstants.EmployeeAuth.VERIFY_OTP,
             RouteConstants.EmployeeAuth.RESEND_VERIFY_OTP,
             RouteConstants.StaticData.ROOT,
             RouteConstants.Payment.ROOT,

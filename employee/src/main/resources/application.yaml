@@ -1,0 +1,99 @@
+spring:
+  application:
+    name: qlc
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/qlc?useSSL=false&serverTimezone=UTC
+    username: root
+    password: reem123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+    locale: en
+    locale-resolver: fixed
+
+  http:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+  redis:
+    host: localhost
+    port: 6379
+    timeout: 60000
+
+  jackson:
+    deserialization:
+      fail-on-invalid-subtype: false
+    property-naming-strategy: SNAKE_CASE
+
+  servlet:
+    multipart:
+      enabled: true
+      resolve-lazily: false
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+
+  firebase:
+    file: firebase/quantrex-logistics-firebase-adminsdk-fbsvc-f5da782257.json
+    file2: ${FIREBASE_LOCATION}
+
+pdf:
+  fonts:
+    arabic: ${ARABIC_FILE}
+
+server:
+  port: 8081
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+logging:
+  level:
+    com.openhtmltopdf: WARN
+    org.springframework.security: DEBUG
+    org:
+      hibernate:
+        SQL: DEBUG
+        type:
+          descriptor:
+            sql:
+              BasicBinder: TRACE
+
+media:
+  storage:
+    type: local
+    local-path: "uploads"
+    baseUrl: localhost:8080
+
+
+
+jwt:
+  employee_secret: ${EMPLOYEE_SECRET}
+  token:
+      expires: 1440
+      reset-expiry: 10
+      refresh-token-days: 365
+
+
+mobile:
+  logs:
+    base-dir: logs/mobile
+    max-log-size-chars: 200000

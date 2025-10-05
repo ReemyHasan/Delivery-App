@@ -1,0 +1,89 @@
+package com.employee.infrastructure.service.LocalComponents;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.employee.general.enums.Language;
+import com.employee.infrastructure.service.RedisCacheService;
+import com.employee.modules.shared.service.AuthUser;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.lang.Nullable;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.i18n.AcceptHeaderLocaleResolver;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.Locale;
+
+@Component
+public class UserLocaleResolver extends AcceptHeaderLocaleResolver {
+
+    private static final Locale DEFAULT_LOCALE = Locale.ENGLISH;
+    private static final Duration CACHE_TTL = Duration.ofDays(30);
+
+    @Autowired
+    private RedisCacheService redisCacheService;
+
+    private Locale resolveUserLocale(AuthUser user) {
+        String cacheKey = "user_lang:" +user.getType().name()+ ":" + user.getId();
+
+        Language effectiveLang = redisCacheService.get(cacheKey, new TypeReference<Language>() {});
+
+        if (effectiveLang == null) {
+            effectiveLang = user.getPreferLanguage();
+            if (effectiveLang != null) {
+                redisCacheService.put(cacheKey, effectiveLang, CACHE_TTL);
+            }
+        }
+
+        if (effectiveLang != null) {
+            Language preferred = user.getPreferLanguage();
+            if (preferred != null && !preferred.equals(effectiveLang)) {
+                redisCacheService.put(cacheKey, preferred, CACHE_TTL);
+                effectiveLang = preferred;
+            }
+        }
+
+        return effectiveLang != null
+                ? Locale.forLanguageTag(effectiveLang.name().toLowerCase())
+                : DEFAULT_LOCALE;
+    }
+
+    private Locale resolveFromHeader(@Nullable HttpServletRequest request) {
+        if (request == null) {
+            return null;
+        }
+
+        String headerLang = request.getHeader(HttpHeaders.ACCEPT_LANGUAGE);
+        if (headerLang == null || headerLang.isBlank()) {
+            return null;
+        }
+        List<Locale> supportedLocales = List.of(
+                Locale.ENGLISH,
+                Locale.forLanguageTag(Language.AR.name()),
+                Locale.forLanguageTag(Language.DE.name())
+        );
+
+        return Locale.lookup(Locale.LanguageRange.parse(headerLang), supportedLocales);
+
+    }
+
+    @Override
+    public Locale resolveLocale(@Nullable HttpServletRequest request) {
+
+        Locale headerLocale = resolveFromHeader(request);
+        if (headerLocale != null) {
+            return headerLocale;
+        }
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.getPrincipal() instanceof AuthUser user) {
+            return resolveUserLocale(user);
+        }
+
+        return DEFAULT_LOCALE;
+
+
+    }
+}
