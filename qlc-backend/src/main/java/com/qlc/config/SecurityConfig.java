@@ -3,7 +3,6 @@ package com.qlc.config;
 
 import com.qlc.general.constants.RouteConstants;
 import com.qlc.infrastructure.middleware.client.ClientRequestGuard;
-import com.qlc.infrastructure.middleware.employee.EmployeeRequestGuard;
 import com.qlc.infrastructure.service.JwtService;
 import com.qlc.infrastructure.service.TokenBlacklistService;
 import com.qlc.modules.client.service.ClientDetailsService;
@@ -96,36 +95,36 @@ public class SecurityConfig {
         return http.build();
     }
 
-    @Bean
-    @Order(2)
-    public SecurityFilterChain employeeSecurityFilterChain(HttpSecurity http,
-                                                           JwtService jwtService,
-                                           EmployeeDetailsService employeeDetailsService,
-                                           TokenBlacklistService tokenBlacklistService,
-                                           List<EmployeeRequestGuard> employeeRequestGuards
-                                           ) throws Exception {
-
-        EmployeeJwtFilter employeeJwtFilter = new EmployeeJwtFilter(jwtService, employeeDetailsService, tokenBlacklistService, employeeRequestGuards);
-
-        http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-
-                .csrf(AbstractHttpConfigurer::disable)
-                .securityMatcher(RouteConstants.API+"/employee/**")
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(RouteConstants.EmployeeAuth.LOGIN,
-                                RouteConstants.EmployeeAuth.RESEND_VERIFY_OTP,
-                                RouteConstants.EmployeeAuth.VERIFY_OTP,
-                                RouteConstants.EmployeeAuth.RESET_PASSWORD,
-                                RouteConstants.EmployeeAuth.REFRESH_TOKEN
-                                ).permitAll()
-                        .anyRequest().hasRole("EMPLOYEE")
-                )
-                .userDetailsService(employeeDetailsService)
-                .addFilterBefore(employeeJwtFilter, UsernamePasswordAuthenticationFilter.class)
-                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-        return http.build();
-    }
+//    @Bean
+//    @Order(2)
+//    public SecurityFilterChain employeeSecurityFilterChain(HttpSecurity http,
+//                                                           JwtService jwtService,
+//                                           EmployeeDetailsService employeeDetailsService,
+//                                           TokenBlacklistService tokenBlacklistService,
+//                                           List<EmployeeRequestGuard> employeeRequestGuards
+//                                           ) throws Exception {
+//
+//        EmployeeJwtFilter employeeJwtFilter = new EmployeeJwtFilter(jwtService, employeeDetailsService, tokenBlacklistService, employeeRequestGuards);
+//
+//        http
+//                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+//
+//                .csrf(AbstractHttpConfigurer::disable)
+//                .securityMatcher(RouteConstants.API+"/employee/**")
+//                .authorizeHttpRequests(auth -> auth
+//                        .requestMatchers(RouteConstants.EmployeeAuth.LOGIN,
+//                                RouteConstants.EmployeeAuth.RESEND_VERIFY_OTP,
+//                                RouteConstants.EmployeeAuth.VERIFY_OTP,
+//                                RouteConstants.EmployeeAuth.RESET_PASSWORD,
+//                                RouteConstants.EmployeeAuth.REFRESH_TOKEN
+//                                ).permitAll()
+//                        .anyRequest().hasRole("EMPLOYEE")
+//                )
+//                .userDetailsService(employeeDetailsService)
+//                .addFilterBefore(employeeJwtFilter, UsernamePasswordAuthenticationFilter.class)
+//                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+//        return http.build();
+//    }
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
