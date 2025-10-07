@@ -111,12 +111,12 @@ public class PackagePreparationService {
         boolean isReceiverDoor = request.getDeliveryType().equals(DeliveryType.DOOR_TO_DOOR.name()) || request.getDeliveryType().equals(DeliveryType.RECEIVER_TO_DOOR.name());
 
         if(!isSenderDoor){
-            request.setPickupLatitude(null);
-            request.setPickupLongitude(null);
+            request.setPickupLatitude(origin.getLatitude());
+            request.setPickupLongitude(origin.getLongitude());
         }
         if(!isReceiverDoor){
-            request.setLastDestinationLatitude(null);
-            request.setLastDestinationLongitude(null);
+            request.setLastDestinationLatitude(destination.getLatitude());
+            request.setLastDestinationLongitude(destination.getLongitude());
         }
         validateLocation(request);
 

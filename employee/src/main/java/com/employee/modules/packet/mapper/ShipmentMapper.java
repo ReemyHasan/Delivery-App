@@ -34,8 +34,8 @@ public class ShipmentMapper {
                 shipment.getToWarehouse().getName(),
                 shipment.getToWarehouse().getCode(),
                 shipment.getToWarehouse().getAddress(),
-                shipment.getFromWarehouse().getLongitude(),
-                shipment.getFromWarehouse().getLatitude(),
+                shipment.getToWarehouse().getLongitude(),
+                shipment.getToWarehouse().getLatitude(),
                 shipment.getToWarehouse().getType().name())
                 : null;
 

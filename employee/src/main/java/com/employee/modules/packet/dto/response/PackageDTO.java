@@ -78,11 +78,28 @@ public class PackageDTO {
 
     private String paymentResponsibility;
 
+    private WarehouseResponse originWarehouse;
+    private WarehouseResponse destinationWarehouse;
 
     public PackageDTO() {
     }
 
-    public PackageDTO(Long id, String name, String deliveryStatus, String paymentStatus, String locationStatus, String transportMode, String trackingNumber, String barcodeImagePath, String deliveryType, String packageShape, double height, double width, double length, double radius, double weight, double size, double extraDistance, GovernorateDTO originGovernorate, CityDTO originCity, GovernorateDTO destinationGovernorate, CityDTO destinationCity, String senderAddress, String receiverAddress, String senderMobile, String senderFullName, String senderNationalId, String receiverMobile, String receiverFullName, double lastDestinationLatitude, double lastDestinationLongitude, double pickupLatitude, double pickupLongitude, PaymentMethodDTO paymentMethod, double baseFee, double billableFee, double extraDistanceFee, double discount, double estimatedFee, double actualFee, Boolean senderVerified, LocalDateTime createdAt, LocalDateTime deliveredAt, Integer progressPercentage, String paymentResponsibility) {
+    public PackageDTO(Long id, String name, String deliveryStatus, String paymentStatus,
+                      String locationStatus, String transportMode, String trackingNumber,
+                      String barcodeImagePath, String deliveryType, String packageShape,
+                      double height, double width, double length, double radius, double weight,
+                      double size, double extraDistance, GovernorateDTO originGovernorate,
+                      CityDTO originCity, GovernorateDTO destinationGovernorate, CityDTO destinationCity,
+                      String senderAddress, String receiverAddress, String senderMobile,
+                      String senderFullName, String senderNationalId, String receiverMobile,
+                      String receiverFullName, double lastDestinationLatitude,
+                      double lastDestinationLongitude, double pickupLatitude, double pickupLongitude,
+                      PaymentMethodDTO paymentMethod, double baseFee, double billableFee,
+                      double extraDistanceFee, double discount, double estimatedFee, double actualFee,
+                      Boolean senderVerified, LocalDateTime createdAt, LocalDateTime deliveredAt,
+                      Integer progressPercentage, String paymentResponsibility,
+                      WarehouseResponse originWarehouse,
+                      WarehouseResponse destinationWarehouse) {
         this.id = id;
         this.name = name;
         this.deliveryStatus = deliveryStatus;
@@ -128,6 +145,9 @@ public class PackageDTO {
         this.progressPercentage = progressPercentage;
 
         this.paymentResponsibility = paymentResponsibility;
+
+        this.originWarehouse = originWarehouse;
+        this.destinationWarehouse = destinationWarehouse;
 
     }
 
@@ -176,6 +196,8 @@ public class PackageDTO {
         this.deliveredAt = builder.deliveredAt;
         this.progressPercentage = builder.progressPercentage;
         this.paymentResponsibility = builder.paymentResponsibility;
+        this.destinationWarehouse = builder.destinationWarehouse;
+        this.originWarehouse = builder.originWarehouse;
 
     }
 
@@ -337,6 +359,22 @@ public class PackageDTO {
 
     public void setDestinationGovernorate(GovernorateDTO destinationGovernorate) {
         this.destinationGovernorate = destinationGovernorate;
+    }
+
+    public WarehouseResponse getOriginWarehouse() {
+        return originWarehouse;
+    }
+
+    public void setOriginWarehouse(WarehouseResponse originWarehouse) {
+        this.originWarehouse = originWarehouse;
+    }
+
+    public WarehouseResponse getDestinationWarehouse() {
+        return destinationWarehouse;
+    }
+
+    public void setDestinationWarehouse(WarehouseResponse destinationWarehouse) {
+        this.destinationWarehouse = destinationWarehouse;
     }
 
     public CityDTO getDestinationCity() {
@@ -576,6 +614,8 @@ public class PackageDTO {
         private LocalDateTime deliveredAt;
         private Integer progressPercentage;
         private String paymentResponsibility;
+        private WarehouseResponse originWarehouse;
+        private WarehouseResponse destinationWarehouse;
 
         public Builder id(Long id){
             this.id = id;
@@ -751,6 +791,16 @@ public class PackageDTO {
         }
         public Builder progressPercentage(Integer progressPercentage){
             this.progressPercentage = progressPercentage;
+            return this;
+        }
+
+        public Builder destinationWarehouse(WarehouseResponse destinationWarehouse){
+            this.destinationWarehouse = destinationWarehouse;
+            return this;
+        }
+
+        public Builder originWarehouse(WarehouseResponse originWarehouse){
+            this.originWarehouse = originWarehouse;
             return this;
         }
 
