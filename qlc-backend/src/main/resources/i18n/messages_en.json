@@ -291,5 +291,6 @@
   "please_check_the_client_information_first": "Verify the client personal Information first, please.",
   "client_already_verified": "Client has already been verified!",
   "rejection_reason_required_when_reject_client": "Rejection Reason is required to Reject a Client.",
-  "status_should_approve_reject": "Status should be in approve or reject."
+  "status_should_approve_reject": "Status should be in approve or reject.",
+  "package_should_arrive_to_recipient": "Package must be delivered to recipient."
 }

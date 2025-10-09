@@ -101,6 +101,7 @@ public class PackageMapper {
                 .paymentResponsibility(entity.getPaymentResponsibility().name())
                 .originWarehouse(fromWarehouse)
                 .destinationWarehouse(toWarehouse)
+                .clientProfileReviewStatus(entity.getSender().getProfileReviewStatus())
 //                .strategyId(entity.getFeeCalcStrategyUsedId())
                 .build();
     }

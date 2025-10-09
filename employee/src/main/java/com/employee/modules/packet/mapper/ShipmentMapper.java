@@ -11,7 +11,7 @@ public class ShipmentMapper {
 
     public ShipmentResponse toDTO(Shipment shipment){
         DriverResponse driver = shipment.getAssignedDriver() != null
-                ? new DriverResponseImpl(shipment.getAssignedDriver().getId())
+                ? new DriverResponseImpl(shipment.getAssignedDriver().getId(), shipment.getAssignedDriver().getFullName())
                 : null;
 
         List<ShipmentPackageResponse> packages = shipment.getShipmentPackages() != null

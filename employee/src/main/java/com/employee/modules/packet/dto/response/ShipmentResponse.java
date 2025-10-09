@@ -10,7 +10,7 @@ import java.util.List;
 
 public class ShipmentResponse {
     private Long id;
-    private DriverResponse assignedDriverId;
+    private DriverResponse assignedDriver;
     private WarehouseResponse fromWarehouse;
     private WarehouseResponse toWarehouse;
     private ShipmentStatus status;
@@ -23,7 +23,7 @@ public class ShipmentResponse {
     private List<ShipmentPackageResponse> packages;
 
     public ShipmentResponse(Long id,
-                            DriverResponse assignedDriverId,
+                            DriverResponse assignedDriver,
                             WarehouseResponse fromWarehouse,
                             WarehouseResponse toWarehouse,
                             ShipmentStatus status,
@@ -35,7 +35,7 @@ public class ShipmentResponse {
                             LocalDateTime updatedAt,
                             List<ShipmentPackageResponse> packages) {
         this.id = id;
-        this.assignedDriverId = assignedDriverId;
+        this.assignedDriver = assignedDriver;
         this.fromWarehouse = fromWarehouse;
         this.toWarehouse = toWarehouse;
         this.status = status;
@@ -52,8 +52,8 @@ public class ShipmentResponse {
         return id;
     }
 
-    public DriverResponse getAssignedDriverId() {
-        return assignedDriverId;
+    public DriverResponse getAssignedDriver() {
+        return assignedDriver;
     }
     public WarehouseResponse getFromWarehouse() { return fromWarehouse; }
     public WarehouseResponse getToWarehouse() { return toWarehouse; }

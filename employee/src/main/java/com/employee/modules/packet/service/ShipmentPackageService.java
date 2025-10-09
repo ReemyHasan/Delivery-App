@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static com.employee.general.utils.PublicFunctions.getMessage;
 import static com.employee.modules.warehouse.service.RoutePlannerService.findCurrentIndex;
@@ -130,6 +131,12 @@ public class ShipmentPackageService {
             System.out.println("nextWarehouse: "+ nextWarehouseId);
 
         } else {
+            if(Objects.equals(destination.getType(), WarehouseType.PACKET_SHOP.name())
+            && (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR ||
+                    pkg.getDeliveryType() == DeliveryType.RECEIVER_TO_DOOR)){
+                throw new CustomException(getMessage("package_should_arrive_to_recipient"));
+
+            }
             pkg.setCurrentLocation(referenceResolver.resolve(Warehouse.class, destination.getId()));
             pkg.setNextLocation(null);
         }
@@ -139,7 +146,6 @@ public class ShipmentPackageService {
         pkg.setLocationStatus(nextStatus);
 
 
-        System.out.println("CurrentLocation: "+ destination.getId());
 
         historyService.recordEvent(pkg, PackageEvent.LOCATION_STATUS_CHANGE, employee.getId(),
                 ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()),

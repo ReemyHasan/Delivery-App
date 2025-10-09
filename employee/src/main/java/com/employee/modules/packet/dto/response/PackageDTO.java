@@ -1,5 +1,6 @@
 package com.employee.modules.packet.dto.response;
 
+import com.employee.modules.client.model.ProfileReviewStatus;
 import com.employee.modules.payment.dto.response.PaymentMethodDTO;
 import com.employee.modules.shared.dto.response.CityDTO;
 import com.employee.modules.shared.dto.response.GovernorateDTO;
@@ -80,6 +81,7 @@ public class PackageDTO {
 
     private WarehouseResponse originWarehouse;
     private WarehouseResponse destinationWarehouse;
+    private ProfileReviewStatus clientProfileReviewStatus;
 
     public PackageDTO() {
     }
@@ -99,7 +101,8 @@ public class PackageDTO {
                       Boolean senderVerified, LocalDateTime createdAt, LocalDateTime deliveredAt,
                       Integer progressPercentage, String paymentResponsibility,
                       WarehouseResponse originWarehouse,
-                      WarehouseResponse destinationWarehouse) {
+                      WarehouseResponse destinationWarehouse,
+                      ProfileReviewStatus clientProfileReviewStatus) {
         this.id = id;
         this.name = name;
         this.deliveryStatus = deliveryStatus;
@@ -148,6 +151,7 @@ public class PackageDTO {
 
         this.originWarehouse = originWarehouse;
         this.destinationWarehouse = destinationWarehouse;
+        this.clientProfileReviewStatus = clientProfileReviewStatus;
 
     }
 
@@ -198,7 +202,17 @@ public class PackageDTO {
         this.paymentResponsibility = builder.paymentResponsibility;
         this.destinationWarehouse = builder.destinationWarehouse;
         this.originWarehouse = builder.originWarehouse;
+        this.clientProfileReviewStatus = builder.clientProfileReviewStatus;
 
+
+    }
+
+    public ProfileReviewStatus getClientProfileReviewStatus() {
+        return clientProfileReviewStatus;
+    }
+
+    public void setClientProfileReviewStatus(ProfileReviewStatus clientProfileReviewStatus) {
+        this.clientProfileReviewStatus = clientProfileReviewStatus;
     }
 
     public Long getId() {
@@ -616,6 +630,12 @@ public class PackageDTO {
         private String paymentResponsibility;
         private WarehouseResponse originWarehouse;
         private WarehouseResponse destinationWarehouse;
+        private ProfileReviewStatus clientProfileReviewStatus;
+
+        public Builder clientProfileReviewStatus(ProfileReviewStatus clientProfileReviewStatus) {
+            this.clientProfileReviewStatus = clientProfileReviewStatus;
+            return this;
+        }
 
         public Builder id(Long id){
             this.id = id;
