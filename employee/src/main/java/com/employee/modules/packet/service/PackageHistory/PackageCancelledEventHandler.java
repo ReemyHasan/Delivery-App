@@ -11,6 +11,8 @@ import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.employee.general.utils.PublicFunctions.getMessage;
+
 @Component
 public class PackageCancelledEventHandler implements PackageEventHandler {
 
@@ -35,7 +37,7 @@ public class PackageCancelledEventHandler implements PackageEventHandler {
         return factory.createHistory(
                 pkg,
                 getEventType(),
-                "package_cancelled_description",
+                getMessage("package_cancelled_description"),
                 metadata,
                 actorId,
                 actorType,

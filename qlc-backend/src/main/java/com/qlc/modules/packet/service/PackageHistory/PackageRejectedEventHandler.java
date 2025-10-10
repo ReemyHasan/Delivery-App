@@ -8,6 +8,8 @@ import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.qlc.general.utils.PublicFunctions.getMessage;
+
 @Component
 public class PackageRejectedEventHandler implements PackageEventHandler {
 
@@ -36,7 +38,7 @@ public class PackageRejectedEventHandler implements PackageEventHandler {
         return factory.createHistory(
                 pkg,
                 getEventType(),
-                "package_rejected_description",
+                getMessage("package_rejected_description"),
                 metadata,
                 actorId,
                 actorType,

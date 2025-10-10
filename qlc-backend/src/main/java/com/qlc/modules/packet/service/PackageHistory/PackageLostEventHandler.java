@@ -9,6 +9,8 @@ import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.qlc.general.utils.PublicFunctions.getMessage;
+
 @Component
 public class PackageLostEventHandler implements PackageEventHandler {
 
@@ -36,7 +38,7 @@ public class PackageLostEventHandler implements PackageEventHandler {
         return factory.createHistory(
                 pkg,
                 getEventType(),
-                "package_lost_description",
+                getMessage("package_lost_description"),
                 metadata,
                 actorId,
                 actorType,

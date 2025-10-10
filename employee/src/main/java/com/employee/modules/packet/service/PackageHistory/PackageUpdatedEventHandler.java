@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.employee.general.utils.PublicFunctions.getMessage;
+
 @Component
 public class PackageUpdatedEventHandler implements PackageEventHandler {
 
@@ -38,7 +40,7 @@ public class PackageUpdatedEventHandler implements PackageEventHandler {
         return factory.createHistory(
                 pkg,
                 getEventType(),
-                "update_package_by_employee_description",
+                getMessage("update_package_by_employee_description"),
                 metadata,
                 actorId,
                 actorType,

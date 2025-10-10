@@ -8,6 +8,8 @@ import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.qlc.general.utils.PublicFunctions.getMessage;
+
 @Component
 public class PaymentRequestedEventHandler implements PackageEventHandler {
 
@@ -35,7 +37,7 @@ public class PaymentRequestedEventHandler implements PackageEventHandler {
         return factory.createHistory(
                 pkg,
                 getEventType(),
-                "package_requested_description",
+                getMessage("package_requested_description"),
                 metadata,
                 actorId,
                 actorType,
