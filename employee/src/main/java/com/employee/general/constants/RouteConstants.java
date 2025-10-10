@@ -27,6 +27,10 @@ public class RouteConstants {
         public static final String GET_PROFILE = ROOT + "/my-profile";
 
 
+        public static final String NOTIFICATION_PAGE = ROOT + "/my-notifications";
+        public static final String MARK_NOTIFICATIONS_READ = ROOT + "/mark-notifications-read";
+        public static final String CLEAR_NOTIFICATIONS = ROOT + "/clear-notifications";
+
     }
 
     public static class StaticData {

@@ -454,8 +454,8 @@ public class PackageService {
             pkg.setPaymentResponsibility(PaymentResponsibility.SENDER);
         }
 
-        if ((pkg.getPaymentResponsibility() == PaymentResponsibility.SENDER && !isSender) ||
-                (pkg.getPaymentResponsibility() == PaymentResponsibility.RECEIVER && !isReceiver)) {
+        if ((newResponsibility == PaymentResponsibility.SENDER && !isSender) ||
+                (newResponsibility == PaymentResponsibility.RECEIVER && !isReceiver)) {
             throw new AccessDeniedException(getMessage("client_not_responsible_for_payment"));
         }
 

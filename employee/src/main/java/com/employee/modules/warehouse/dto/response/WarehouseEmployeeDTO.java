@@ -18,13 +18,14 @@ public class WarehouseEmployeeDTO {
 
     private String address;
 
-    private ManagerDTO manager;
     private WarehouseClientDTO mainWarehouse;
 
     public WarehouseEmployeeDTO() {
     }
 
-    public WarehouseEmployeeDTO(Long id, String name, String code, WarehouseType type, GovernorateDTO governorate, CityDTO city, double latitude, double longitude, String address, ManagerDTO manager, WarehouseClientDTO mainWarehouse) {
+    public WarehouseEmployeeDTO(Long id, String name, String code, WarehouseType type, GovernorateDTO governorate,
+                                CityDTO city, double latitude, double longitude, String address,
+                                WarehouseClientDTO mainWarehouse) {
         this.id = id;
         this.name = name;
         this.code = code;
@@ -34,7 +35,6 @@ public class WarehouseEmployeeDTO {
         this.latitude = latitude;
         this.longitude = longitude;
         this.address = address;
-        this.manager = manager;
         this.mainWarehouse = mainWarehouse;
 
     }
@@ -49,7 +49,6 @@ public class WarehouseEmployeeDTO {
         this.latitude = builder.latitude;
         this.longitude = builder.longitude;
         this.address = builder.address;
-        this.manager = builder.manager;
         this.mainWarehouse = mainWarehouse;
 
     }
@@ -126,85 +125,6 @@ public class WarehouseEmployeeDTO {
         this.address = address;
     }
 
-    public ManagerDTO getManager() {
-        return manager;
-    }
-
-    public void setManager(ManagerDTO manager) {
-        this.manager = manager;
-    }
-
-    public static class ManagerDTO {
-        private Long id;
-        private String fullName;
-        private String phoneNumber;
-
-        public ManagerDTO() {
-        }
-
-        public ManagerDTO(Long id, String fullName, String phoneNumber) {
-            this.id = id;
-            this.fullName = fullName;
-            this.phoneNumber = phoneNumber;
-        }
-        public ManagerDTO(Builder builder) {
-            this.id = builder.id;
-            this.fullName = builder.fullName;
-            this.phoneNumber = builder.phoneNumber;
-        }
-
-        public Long getId() {
-            return id;
-        }
-
-        public void setId(Long id) {
-            this.id = id;
-        }
-
-        public String getFullName() {
-            return fullName;
-        }
-
-        public void setFullName(String fullName) {
-            this.fullName = fullName;
-        }
-
-        public String getPhoneNumber() {
-            return phoneNumber;
-        }
-
-        public void setPhoneNumber(String phoneNumber) {
-            this.phoneNumber = phoneNumber;
-        }
-
-        public static class Builder{
-            private Long id;
-            private String fullName;
-            private String phoneNumber;
-
-            public Builder id(Long id){
-                this.id = id;
-                return this;
-            }
-            public Builder fullName(String fullName){
-                this.fullName = fullName;
-                return this;
-            }
-            public Builder phoneNumber(String phoneNumber){
-                this.phoneNumber = phoneNumber;
-                return this;
-            }
-
-
-            public ManagerDTO build(){
-                return new ManagerDTO(this);
-            }
-        }
-        public static Builder builder(){
-            return new Builder();
-        }
-    }
-
     public static class Builder{
         private Long id;
         private String name;
@@ -215,7 +135,6 @@ public class WarehouseEmployeeDTO {
         private double latitude;
         private double longitude;
         private String address;
-        private ManagerDTO manager;
         private WarehouseClientDTO mainWarehouse;
 
         public Builder id(Long id){
@@ -257,10 +176,6 @@ public class WarehouseEmployeeDTO {
         }
         public Builder address(String address){
             this.address = address;
-            return this;
-        }
-        public Builder manager(ManagerDTO manager){
-            this.manager = manager;
             return this;
         }
 

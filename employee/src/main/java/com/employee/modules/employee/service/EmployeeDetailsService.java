@@ -1,5 +1,6 @@
 package com.employee.modules.employee.service;
 
+import com.employee.general.enums.ActorType;
 import com.employee.general.enums.Language;
 import com.employee.infrastructure.service.MediaService;
 import com.employee.modules.employee.dto.response.EmployeeDTO;
@@ -8,6 +9,10 @@ import com.employee.modules.employee.model.Employee;
 import com.employee.modules.employee.repository.EmployeeRepository;
 import com.employee.modules.shared.dto.request.ChangeLanguageRequest;
 import com.employee.modules.shared.dto.request.ProfileImageRequest;
+import com.employee.modules.shared.dto.response.NotificationDto;
+import com.employee.modules.shared.service.NotificationService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -23,10 +28,13 @@ public class EmployeeDetailsService implements UserDetailsService {
     private final EmployeeRepository employeeRepository;
     private final MediaService mediaService;
     private final EmployeeMapper employeeMapper;
-    public EmployeeDetailsService(EmployeeRepository employeeRepository, MediaService mediaService, EmployeeMapper employeeMapper) {
+    private final NotificationService notificationService;
+
+    public EmployeeDetailsService(EmployeeRepository employeeRepository, MediaService mediaService, EmployeeMapper employeeMapper, NotificationService notificationService) {
         this.employeeRepository = employeeRepository;
         this.mediaService = mediaService;
         this.employeeMapper = employeeMapper;
+        this.notificationService = notificationService;
     }
 
 
@@ -96,4 +104,17 @@ public class EmployeeDetailsService implements UserDetailsService {
             );
         }
     }
+
+    public Page<NotificationDto> getNotifications(Employee client, Pageable pageable){
+        return notificationService.getNotifications(client.getId(), ActorType.EMPLOYEE,pageable);
+    }
+
+    public void markNotificationsRead(Employee client) {
+        notificationService.markNotificationsRead(client.getId(), ActorType.EMPLOYEE);
+    }
+
+    public void clearNotifications(Employee client) {
+        notificationService.clearNotifications(client.getId(), ActorType.EMPLOYEE);
+    }
+
 }

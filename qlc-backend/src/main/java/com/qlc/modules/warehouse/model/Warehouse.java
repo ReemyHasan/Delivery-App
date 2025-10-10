@@ -56,10 +56,10 @@ public class Warehouse {
     private Warehouse mainWarehouse;
     private String address;
 
-//    @Column(precision = 10, scale = 7)
+    //    @Column(precision = 10, scale = 7)
     private double latitude;
 
-//    @Column(precision = 10, scale = 7)
+    //    @Column(precision = 10, scale = 7)
     private double longitude;
 
     @Column(name = "contact_info")
@@ -74,9 +74,6 @@ public class Warehouse {
     @Column(name = "rent_reminder_date")
     private LocalDate rentReminderDate;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "manager_id")
-    private Employee manager;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -108,7 +105,12 @@ public class Warehouse {
     public Warehouse() {
     }
 
-    public Warehouse(Long id, String name, String code, Governorate governorate, City city, WarehouseType type, String address, double latitude, double longitude, String contactInfo, String contractFile, LocalDate rentExpiryDate, LocalDate rentReminderDate, Employee manager, WarehouseStatus status, Integer order, LocalDateTime deletedAt, LocalDateTime createdAt, LocalDateTime updatedAt, Warehouse mainWarehouse) {
+    public Warehouse(Long id, String name, String code, Governorate governorate, City city,
+                     WarehouseType type, String address, double latitude, double longitude,
+                     String contactInfo, String contractFile, LocalDate rentExpiryDate,
+                     LocalDate rentReminderDate,
+                     WarehouseStatus status, Integer order, LocalDateTime deletedAt, LocalDateTime createdAt,
+                     LocalDateTime updatedAt, Warehouse mainWarehouse) {
         this.id = id;
         this.name = name;
         this.code = code;
@@ -122,7 +124,6 @@ public class Warehouse {
         this.contractFile = contractFile;
         this.rentExpiryDate = rentExpiryDate;
         this.rentReminderDate = rentReminderDate;
-        this.manager = manager;
         this.status = status;
         this.order = order;
         this.deletedAt = deletedAt;
@@ -145,7 +146,6 @@ public class Warehouse {
         this.contractFile = builder.contractFile;
         this.rentExpiryDate = builder.rentExpiryDate;
         this.rentReminderDate = builder.rentReminderDate;
-        this.manager = builder.manager;
         this.status = builder.status;
         this.order = builder.order;
         this.mainWarehouse = builder.mainWarehouse;
@@ -252,14 +252,6 @@ public class Warehouse {
         this.rentReminderDate = rentReminderDate;
     }
 
-    public Employee getManager() {
-        return manager;
-    }
-
-    public void setManager(Employee manager) {
-        this.manager = manager;
-    }
-
     public WarehouseStatus getStatus() {
         return status;
     }
@@ -324,7 +316,6 @@ public class Warehouse {
         private String contractFile;
         private LocalDate rentExpiryDate;
         private LocalDate rentReminderDate;
-        private Employee manager;
         private WarehouseStatus status = WarehouseStatus.ACTIVE;
         private Integer order;
         private Warehouse mainWarehouse;
@@ -379,10 +370,6 @@ public class Warehouse {
         }
         public Builder rentReminderDate(LocalDate rentReminderDate){
             this.rentReminderDate = rentReminderDate;
-            return this;
-        }
-        public Builder manager(Employee manager){
-            this.manager = manager;
             return this;
         }
         public Builder status(WarehouseStatus status){
