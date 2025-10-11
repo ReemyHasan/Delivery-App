@@ -10,4 +10,5 @@ public enum NotificationType {
     APP_UPDATES,
     NEW_SERVICE,
     NEW_TIP,
+    SHIPMENT_ASSIGNED
 }

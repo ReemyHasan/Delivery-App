@@ -8,13 +8,29 @@ public class ShipmentPackageResponse {
     private String name;
     private LocalDateTime dispatched_at;
     private LocalDateTime delivered_at;
+    private boolean dispatched;
+    private boolean delivered;
+    private boolean ignored;
+    private String deliveryStatus;
+    private String deliveryType;
 
-    public ShipmentPackageResponse(Long id, String trackingNumber, String name, LocalDateTime dispatchedAt, LocalDateTime deliveredAt) {
+    public ShipmentPackageResponse(Long id, String trackingNumber, String name,
+                                   LocalDateTime dispatchedAt, LocalDateTime deliveredAt,
+                                   boolean dispatched, boolean delivered, boolean ignored,
+                                   String deliveryStatus,
+                                   String deliveryType
+    ) {
         this.id = id;
         this.trackingNumber = trackingNumber;
         this.name = name;
-        dispatched_at = dispatchedAt;
-        delivered_at = deliveredAt;
+        this.dispatched_at = dispatchedAt;
+        this.delivered_at = deliveredAt;
+        this.dispatched = dispatched;
+        this.delivered = delivered;
+        this.ignored = ignored;
+        this.deliveryStatus = deliveryStatus;
+        this.deliveryType = deliveryType;
+
     }
 
     public Long getId() {
@@ -35,5 +51,25 @@ public class ShipmentPackageResponse {
 
     public LocalDateTime getDelivered_at() {
         return delivered_at;
+    }
+
+    public boolean isDispatched() {
+        return dispatched;
+    }
+
+    public boolean isDelivered() {
+        return delivered;
+    }
+
+    public boolean isIgnored() {
+        return ignored;
+    }
+
+    public String getDeliveryStatus() {
+        return deliveryStatus;
+    }
+
+    public String getDeliveryType() {
+        return deliveryType;
     }
 }

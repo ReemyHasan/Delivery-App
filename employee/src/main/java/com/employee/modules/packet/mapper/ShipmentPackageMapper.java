@@ -10,7 +10,12 @@ public class ShipmentPackageMapper {
     public ShipmentPackageUpdateResponse toDTO(ShipmentPackage shipmentPackage) {
 
 
-        ShipmentPackageResponse packageResponse = new ShipmentPackageResponse(shipmentPackage.getPkg().getId(),shipmentPackage.getPkg().getTrackingNumber(),shipmentPackage.getPkg().getName(), shipmentPackage.getDispatchedAt(), shipmentPackage.getDeliveredAt());
+        ShipmentPackageResponse packageResponse = new ShipmentPackageResponse(shipmentPackage.getPkg().getId(),
+                shipmentPackage.getPkg().getTrackingNumber(),shipmentPackage.getPkg().getName(),
+                shipmentPackage.getDispatchedAt(), shipmentPackage.getDeliveredAt(),
+                shipmentPackage.isDispatched(), shipmentPackage.isDelivered(), shipmentPackage.isIgnored(),
+                shipmentPackage.getPkg().getDeliveryStatus().name(),
+                shipmentPackage.getPkg().getDeliveryType().name());
 
 
         return new ShipmentPackageUpdateResponse(

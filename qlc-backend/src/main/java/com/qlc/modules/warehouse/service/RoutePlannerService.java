@@ -31,9 +31,9 @@ public class RoutePlannerService {
             if (id != null) route.add(new RouteStep(key, id));
         };
 
-        addStep.accept("AT_SOURCE_PACKET_SHOP", origin.getId());
-
         if (origin.getType() == WarehouseType.PACKET_SHOP) {
+            addStep.accept("AT_SOURCE_PACKET_SHOP", origin.getId());
+
             Warehouse mainHub = origin.getMainWarehouse();
             WarehouseEmployeeDTO govHub = findGovernorateHub(origin);
             if (govHub != null) {
@@ -43,6 +43,8 @@ public class RoutePlannerService {
                 addStep.accept("AT_SOURCE_MAIN_HUB", mainHub.getId());
             }
         } else if (origin.getType() == WarehouseType.GOVERNORATE_HUB) {
+            addStep.accept("AT_SOURCE_GOVERNORATE_HUB", origin.getId());
+
             if (origin.getMainWarehouse() != null) {
                 addStep.accept("AT_SOURCE_MAIN_HUB", origin.getMainWarehouse().getId());
             }

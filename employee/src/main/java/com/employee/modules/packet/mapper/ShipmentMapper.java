@@ -16,7 +16,11 @@ public class ShipmentMapper {
 
         List<ShipmentPackageResponse> packages = shipment.getShipmentPackages() != null
                 ? shipment.getShipmentPackages().stream()
-                .map(sp-> new ShipmentPackageResponse(sp.getPkg().getId(),sp.getPkg().getTrackingNumber(),sp.getPkg().getName(), sp.getDispatchedAt(), sp.getDeliveredAt()))
+                .map(sp-> new ShipmentPackageResponse(sp.getPkg().getId(),sp.getPkg().getTrackingNumber(),
+                        sp.getPkg().getName(), sp.getDispatchedAt(), sp.getDeliveredAt()
+                ,sp.isDispatched(),sp.isDelivered(),
+                        sp.isIgnored(), sp.getPkg().getDeliveryStatus().name(),
+                        sp.getPkg().getDeliveryType().name()))
                 .toList()
                 : null;
 
