@@ -45,7 +45,6 @@ public class PackageDTO {
 
     private String senderNationalId;
     private String receiverMobile;
-//    private Long receiverId;
     private String receiverFullName;
 
     private double lastDestinationLatitude;
@@ -78,10 +77,27 @@ public class PackageDTO {
     private String paymentResponsibility;
 
 
+    private Long senderId;
+    private Long receiverId;
+
     public PackageDTO() {
     }
 
-    public PackageDTO(Long id, String name, String deliveryStatus, String paymentStatus, String locationStatus, String transportMode, String trackingNumber, String barcodeImagePath, String deliveryType, String packageShape, double height, double width, double length, double radius, double weight, double size, double extraDistance, GovernorateDTO originGovernorate, CityDTO originCity, GovernorateDTO destinationGovernorate, CityDTO destinationCity, String senderAddress, String receiverAddress, String senderMobile, String senderFullName, String senderNationalId, String receiverMobile, String receiverFullName, double lastDestinationLatitude, double lastDestinationLongitude, double pickupLatitude, double pickupLongitude, PaymentMethodDTO paymentMethod, double baseFee, double billableFee, double extraDistanceFee, double discount, double estimatedFee, double actualFee, Boolean senderVerified, LocalDateTime createdAt, LocalDateTime deliveredAt, Integer progressPercentage, String paymentResponsibility) {
+    public PackageDTO(Long id, String name, String deliveryStatus, String paymentStatus,
+                      String locationStatus, String transportMode, String trackingNumber,
+                      String barcodeImagePath, String deliveryType, String packageShape,
+                      double height, double width, double length, double radius, double weight, double size,
+                      double extraDistance, GovernorateDTO originGovernorate, CityDTO originCity,
+                      GovernorateDTO destinationGovernorate, CityDTO destinationCity, String senderAddress,
+                      String receiverAddress, String senderMobile, String senderFullName, String senderNationalId,
+                      String receiverMobile, String receiverFullName, double lastDestinationLatitude,
+                      double lastDestinationLongitude, double pickupLatitude, double pickupLongitude,
+                      PaymentMethodDTO paymentMethod, double baseFee, double billableFee, double extraDistanceFee,
+                      double discount, double estimatedFee, double actualFee, Boolean senderVerified,
+                      LocalDateTime createdAt, LocalDateTime deliveredAt, Integer progressPercentage,
+                      String paymentResponsibility,
+                      Long senderId,
+                      Long receiverId) {
         this.id = id;
         this.name = name;
         this.deliveryStatus = deliveryStatus;
@@ -127,6 +143,8 @@ public class PackageDTO {
         this.progressPercentage = progressPercentage;
 
         this.paymentResponsibility = paymentResponsibility;
+        this.receiverId = receiverId;
+        this.senderId = senderId;
 
     }
 
@@ -175,7 +193,24 @@ public class PackageDTO {
         this.deliveredAt = builder.deliveredAt;
         this.progressPercentage = builder.progressPercentage;
         this.paymentResponsibility = builder.paymentResponsibility;
+        this.receiverId = builder.receiverId;
+        this.senderId = builder.senderId;
+    }
 
+    public Long getSenderId() {
+        return senderId;
+    }
+
+    public Long getReceiverId() {
+        return receiverId;
+    }
+
+    public void setSenderId(Long senderId) {
+        this.senderId = senderId;
+    }
+
+    public void setReceiverId(Long receiverId) {
+        this.receiverId = receiverId;
     }
 
     public Long getId() {
@@ -575,6 +610,17 @@ public class PackageDTO {
         private LocalDateTime deliveredAt;
         private Integer progressPercentage;
         private String paymentResponsibility;
+        private Long receiverId;
+        private Long senderId;
+
+        public Builder receiverId(Long receiverId){
+            this.receiverId = receiverId;
+            return this;
+        }
+        public Builder senderId(Long senderId){
+            this.senderId = senderId;
+            return this;
+        }
 
         public Builder id(Long id){
             this.id = id;

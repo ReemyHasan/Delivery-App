@@ -240,8 +240,9 @@ public class PackageService {
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
         // Ownership validation
+        boolean isReceiver = pkg.getReceiverId() != null && pkg.getReceiverId().equals(client.getId());
         if (!pkg.getSender().getId().equals(client.getId()) &&
-                (pkg.getReceiverId() == null ||!pkg.getReceiverId().equals(client.getId()))) {
+                !isReceiver) {
             throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
         }
 
@@ -349,10 +350,13 @@ public class PackageService {
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
         // Ownership validation
+
+        boolean isReceiver = pkg.getReceiverId() != null && pkg.getReceiverId().equals(client.getId());
         if (!pkg.getSender().getId().equals(client.getId()) &&
-                (pkg.getReceiverId() == null ||!pkg.getReceiverId().equals(client.getId()))) {
+                !isReceiver) {
             throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
         }
+
 
         return historyService.findAllByPackageEntityIdAndEventType(packageId,PackageEvent.LOCATION_STATUS_CHANGE);
     }
@@ -500,7 +504,10 @@ public class PackageService {
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
-        if (!pkg.getSender().getId().equals(client.getId())) {
+
+        boolean isReceiver = pkg.getReceiverId() != null && pkg.getReceiverId().equals(client.getId());
+        if (!pkg.getSender().getId().equals(client.getId()) &&
+                !isReceiver) {
             throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
         }
 
@@ -516,8 +523,10 @@ public class PackageService {
         PackageEntity pkg = packageRepository.findByTrackingNumber(trackingId)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
+
+        boolean isReceiver = pkg.getReceiverId() != null && pkg.getReceiverId().equals(client.getId());
         if (!pkg.getSender().getId().equals(client.getId()) &&
-                (pkg.getReceiverId() == null ||!pkg.getReceiverId().equals(client.getId()))) {
+                !isReceiver) {
             throw new AccessDeniedException(getMessage("client_not_owner_of_package"));
         }
 

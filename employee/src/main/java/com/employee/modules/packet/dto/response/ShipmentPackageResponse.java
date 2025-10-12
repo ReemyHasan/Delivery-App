@@ -13,12 +13,14 @@ public class ShipmentPackageResponse {
     private boolean ignored;
     private String deliveryStatus;
     private String deliveryType;
+    private boolean deliverableHere;
 
     public ShipmentPackageResponse(Long id, String trackingNumber, String name,
                                    LocalDateTime dispatchedAt, LocalDateTime deliveredAt,
                                    boolean dispatched, boolean delivered, boolean ignored,
                                    String deliveryStatus,
-                                   String deliveryType
+                                   String deliveryType,
+                                   boolean deliverableHere
     ) {
         this.id = id;
         this.trackingNumber = trackingNumber;
@@ -30,7 +32,12 @@ public class ShipmentPackageResponse {
         this.ignored = ignored;
         this.deliveryStatus = deliveryStatus;
         this.deliveryType = deliveryType;
+        this.deliverableHere = deliverableHere;
 
+    }
+
+    public boolean isDeliverableHere() {
+        return deliverableHere;
     }
 
     public Long getId() {

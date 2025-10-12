@@ -96,6 +96,7 @@ public class ShipmentPackageService {
         ShipmentPackage sp = result.sp();
         PackageEntity pkg = result.pkg();
 
+
         if (!shipment.getStatus().equals(ShipmentStatus.DELIVERED)) {
             throw new CustomException(getMessage("shipment_not_in_delivered_status"));
         }
@@ -105,6 +106,13 @@ public class ShipmentPackageService {
             throw new CustomException(getMessage("not_allowed.employee_not_have_permissions"));
 
         }
+
+        if (Objects.equals(destination.getType(), WarehouseType.PACKET_SHOP.name())
+                && (pkg.getDeliveryType() == DeliveryType.DOOR_TO_DOOR ||
+                pkg.getDeliveryType() == DeliveryType.RECEIVER_TO_DOOR)) {
+            throw new CustomException(getMessage("package_should_arrive_to_recipient"));
+        }
+
 
 
         LocationStatus currentStatus = pkg.getLocationStatus();
@@ -119,7 +127,6 @@ public class ShipmentPackageService {
         List<RouteStep> expectedRoute = parseExpectedRoute(pkg.getExpectedRouteJson());
         int currentIndex = findCurrentIndex(expectedRoute, destination.getId());
 
-        System.out.println("currentIndex: "+ currentIndex);
 
         if (currentIndex >= 0 && currentIndex + 1 < expectedRoute.size()) {
             Long nextWarehouseId = expectedRoute.get(currentIndex + 1).getWarehouseId();

@@ -4,6 +4,7 @@ import com.employee.modules.packet.dto.response.*;
 import com.employee.modules.packet.model.Shipment;
 import org.springframework.stereotype.Component;
 
+import java.util.Collections;
 import java.util.List;
 
 @Component
@@ -14,15 +15,13 @@ public class ShipmentMapper {
                 ? new DriverResponseImpl(shipment.getAssignedDriver().getId(), shipment.getAssignedDriver().getFullName())
                 : null;
 
+
         List<ShipmentPackageResponse> packages = shipment.getShipmentPackages() != null
                 ? shipment.getShipmentPackages().stream()
-                .map(sp-> new ShipmentPackageResponse(sp.getPkg().getId(),sp.getPkg().getTrackingNumber(),
-                        sp.getPkg().getName(), sp.getDispatchedAt(), sp.getDeliveredAt()
-                ,sp.isDispatched(),sp.isDelivered(),
-                        sp.isIgnored(), sp.getPkg().getDeliveryStatus().name(),
-                        sp.getPkg().getDeliveryType().name()))
+                .map(ShipmentPackageMapper::toSummaryDTO)
                 .toList()
-                : null;
+                : Collections.emptyList();
+
 
         WarehouseResponse fromWarehouse = shipment.getFromWarehouse() != null
                 ? new WarehouseResponseImpl(shipment.getFromWarehouse().getId(),
