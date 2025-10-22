@@ -71,4 +71,17 @@ public interface ShipmentRepository extends JpaRepository<Shipment, Long> {
     """)
     Optional<Shipment> findActiveShipmentForPackage(@Param("packageId") Long packageId);
 
+    @Query("""
+    SELECT s
+     FROM Shipment s
+     JOIN s.shipmentPackages pkg
+     WHERE pkg.pkg.id = :packageId
+    AND s.status IN (
+        com.employee.general.enums.ShipmentStatus.DELIVERED,
+        com.employee.general.enums.ShipmentStatus.IN_TRANSIT
+    )
+    ORDER BY s.createdAt DESC
+    """)
+    List<Shipment> findDeliveredShipmentsForPackage(@Param("packageId") Long packageId);
+
 }

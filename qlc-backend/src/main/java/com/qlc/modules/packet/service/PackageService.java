@@ -374,6 +374,15 @@ public class PackageService {
 
         String barcodeBase64 = barcodeGenerator.generateBarcodeBase64(data.getTrackingNumber());
 
+        String originAddress = data.getOriginGovernorate().getNameEn()+","+data.getOriginCity().getNameEn()+","+
+                data.getOriginGovernorate().getNameAr()+","+
+                data.getOriginCity().getNameAr();
+
+        String destinationAddress = data.getDestinationGovernorate().getNameEn()+","+data.getDestinationCity().getNameEn()+","+
+                data.getDestinationGovernorate().getNameAr()+","+
+                data.getDestinationCity().getNameAr();
+
+
         Map<String, String> placeholders = new HashMap<>(Map.of(
                 "title", getMessage("details_receipt"),
                 "senderLabel", getMessage("sender_name"),
@@ -381,7 +390,7 @@ public class PackageService {
                 "senderPhoneLabel", getMessage("phone"),
                 "senderPhone", data.getSenderMobile(),
                 "senderAddressLabel", getMessage("address"),
-                "senderAddress", data.getSenderAddress(),
+                "senderAddress", originAddress,
                 "receiverLabel", getMessage("receiver_name"),
                 "receiverName", data.getReceiverFullName(),
                 "receiverPhoneLabel", getMessage("phone")
@@ -389,7 +398,7 @@ public class PackageService {
         Map<String, String> extra = Map.of(
                 "receiverPhone", data.getReceiverMobile(),
                 "receiverAddressLabel", getMessage("address"),
-                "receiverAddress", data.getReceiverAddress(),
+                "receiverAddress", destinationAddress,
                 "priceLabel", getMessage("price"),
                 "price", price,
                 "trackingLabel", getMessage("track_id"),
@@ -409,9 +418,9 @@ public class PackageService {
         PackageEntity pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
 
-        if (pkg.getDeliveryStatus() != DeliveryStatus.VERIFIED_AND_APPROVED) {
-            throw new CustomException(getMessage("package_not_approved_by_employee"));
-        }
+//        if (pkg.getDeliveryStatus() != DeliveryStatus.VERIFIED_AND_APPROVED) {
+//            throw new CustomException(getMessage("package_not_approved_by_employee"));
+//        }
 
         if (pkg.getPaymentStatus() == PaymentStatus.PAID || pkg.getPaymentStatus() == PaymentStatus.WAITING_CASH_APPROVE) {
             throw new CustomException(getMessage("payment_already_done"));

@@ -67,6 +67,12 @@ public class ShipmentPackageService {
         ShipmentSummary shipment = result.shipment();
         PackageEntity pkg = result.pkg();
 
+        LocationStatus currentStatus = pkg.getLocationStatus();
+        LocationStatus nextStatus = routePlannerService.getAllowedTransitions(WarehouseType.valueOf(shipment.getToWarehouse().getType()), currentStatus);
+        if (nextStatus == null) {
+            throw new CustomException(getMessage("no_valid_location_transition"));
+        }
+        pkg.setLocationStatus(nextStatus);
         sp.setDispatched(true);
         sp.setDispatchedAt(LocalDateTime.now());
         pkg.setNextLocation(referenceResolver.resolve(Warehouse.class, shipment.getToWarehouse().getId()));
@@ -77,7 +83,30 @@ public class ShipmentPackageService {
     public ShipmentPackageUpdateResponse ignorePackage(Long shipmentId, String trackingNumber, IgnorePackageRequest reason, Employee employee) {
         employeeDetailsService.validatePermission(employee, "shipment.shipment_transport");
 
-        ShipmentPackage sp = validateTransitShipment(shipmentId, trackingNumber, employee).sp;
+
+        PackageEntity pkg = packageRepository.findByTrackingNumber(trackingNumber)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("package_not_found")));
+
+        ShipmentSummary shipment = shipmentRepository.findSummaryById(shipmentId)
+                .orElseThrow(() -> new EntityNotFoundException(getMessage("shipment_not_found")));
+
+
+        if (shipment.getAssignedDriver() == null || !shipment.getAssignedDriver().getId().equals(employee.getId())) {
+            throw new CustomException(getMessage("not_allowed.employee_not_assigned_driver"));
+        }
+
+        ShipmentPackage sp = shipmentPackageRepository.findByShipmentIdAndPkgId(shipmentId, pkg.getId())
+                .orElseThrow(() -> new EntityNotFoundException("package_not_found_in_shipment"));
+
+        if (sp.isDispatched()) {
+            throw new CustomException(getMessage("shipment_already_dispatched"));
+        }
+        if (sp.isDelivered()) {
+            throw new CustomException(getMessage("shipment_already_delivered"));
+        }
+        if (sp.isIgnored()) {
+            throw new CustomException(getMessage("shipment_already_ignored"));
+        }
 
         sp.setIgnored(true);
         sp.setIgnoredReason(reason.getReason());
@@ -156,7 +185,7 @@ public class ShipmentPackageService {
 
         historyService.recordEvent(pkg, PackageEvent.LOCATION_STATUS_CHANGE, employee.getId(),
                 ActorType.EMPLOYEE.name(), Map.of("employeeName", employee.getFullName()),
-                false, pkg.getSender().getFcmToken());
+                true, pkg.getSender().getFcmToken());
 
         packageRepository.save(pkg);
         shipmentPackageRepository.save(sp);
@@ -179,7 +208,7 @@ public class ShipmentPackageService {
             throw new CustomException(getMessage("not_allowed.employee_not_assigned_driver"));
         }
 
-        if (pkg.getDeliveryStatus() != DeliveryStatus.VERIFIED_AND_APPROVED) {
+        if (pkg.getApprovedBy() == null || pkg.getDeliveryStatus() == DeliveryStatus.REJECTED) {
             throw new CustomException(getMessage("package_not_approved_by_employee"));
         }
 

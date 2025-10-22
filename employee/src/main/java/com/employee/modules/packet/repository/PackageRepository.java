@@ -1,5 +1,6 @@
 package com.employee.modules.packet.repository;
 
+import com.employee.general.enums.DeliveryStatus;
 import com.employee.general.enums.LocationStatus;
 import com.employee.modules.packet.dto.request.PackageForShipmentProjection;
 import com.employee.modules.packet.dto.response.AvailablePackageProjection;
@@ -45,11 +46,11 @@ public interface PackageRepository extends JpaRepository<PackageEntity, Long>, J
     @Modifying
     @Query("""
        UPDATE PackageEntity p
-       SET p.locationStatus = :newStatus
+       SET p.deliveryStatus = :newStatus
        WHERE p.id IN :packageIds
        """)
     int updateStatusByIds(@Param("packageIds") List<Long> packageIds,
-                          @Param("newStatus") LocationStatus newStatus);
+                          @Param("newStatus") DeliveryStatus newStatus);
 
 
     @Query("""

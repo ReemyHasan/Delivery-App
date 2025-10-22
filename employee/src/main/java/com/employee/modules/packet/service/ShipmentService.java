@@ -214,9 +214,9 @@ public class ShipmentService {
             throw new CustomException(getMessage("no_dispatched_packages"));
         }
 
-        LocationStatus newLocationStatus = routePlannerService.getAllowedTransitions(shipment.getToWarehouse().getType(), shipment.getShipmentPackages().getFirst().getPkg().getLocationStatus());
+//        LocationStatus newLocationStatus = routePlannerService.getAllowedTransitions(shipment.getToWarehouse().getType(), shipment.getShipmentPackages().getFirst().getPkg().getLocationStatus());
 
-        packageRepository.updateStatusByIds(packageIds, newLocationStatus);
+        packageRepository.updateStatusByIds(packageIds, DeliveryStatus.IN_TRANSIT);
 
         shipment.setDispatchedAt(LocalDateTime.now());
         shipment.setStatus(ShipmentStatus.IN_TRANSIT);
@@ -227,7 +227,7 @@ public class ShipmentService {
                     pkg, PackageEvent.LOCATION_STATUS_CHANGE, employee.getId(),
                     ActorType.EMPLOYEE.name(),
                     Map.of("employeeName", employee.getFullName()),
-                    false, pkg.getSender().getFcmToken());
+                    true, pkg.getSender().getFcmToken());
 
         });
 
@@ -262,6 +262,19 @@ public class ShipmentService {
 
     public Shipment getActiveShipmentForPackage(Long packageId) {
         return shipmentRepository.findActiveShipmentForPackage(packageId)
+                .orElseThrow(() -> new CustomException(getMessage("package_not_in_shipment")));
+    }
+
+
+    public Shipment getActiveShipmentForPackageWithoutException(Long packageId) {
+        return shipmentRepository.findActiveShipmentForPackage(packageId)
+                .orElse(null);
+    }
+
+    public Shipment getDeliveredShipmentForPackage(Long packageId) {
+        return shipmentRepository.findDeliveredShipmentsForPackage(packageId)
+                .stream()
+                .findFirst()
                 .orElseThrow(() -> new CustomException(getMessage("package_not_in_shipment")));
     }
 }

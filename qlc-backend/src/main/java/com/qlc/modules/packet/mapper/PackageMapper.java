@@ -22,9 +22,19 @@ public class PackageMapper {
         if (entity == null) return null;
 
         Integer progress = null;
-        if (entity.getDeliveryStatus() == DeliveryStatus.IN_TRANSIT && entity.getLocationStatus() != null) {
+        if (entity.getLocationStatus() != null) {
             progress = entity.getLocationStatus().getProgress();
         }
+
+
+
+        String originAddress = entity.getOriginGovernorate().getNameEn()+","+entity.getOriginCity().getNameEn()+","+
+                entity.getOriginGovernorate().getNameAr()+","+
+                entity.getOriginCity().getNameAr();
+
+        String destinationAddress = entity.getDestinationGovernorate().getNameEn()+","+entity.getDestinationCity().getNameEn()+","+
+                entity.getDestinationGovernorate().getNameAr()+","+
+                entity.getDestinationCity().getNameAr();
 
         return PackageDTO.builder()
                 .id(entity.getId())
@@ -48,8 +58,8 @@ public class PackageMapper {
                 .originGovernorate(GovernorateMapper.toDto(entity.getOriginGovernorate()))
                 .originCity(CityMapper.toDto(entity.getOriginCity()))
                 .destinationGovernorate(GovernorateMapper.toDto(entity.getDestinationGovernorate()))
-                .senderAddress(entity.getSenderAddress())
-                .receiverAddress(entity.getReceiverAddress())
+                .senderAddress(originAddress)
+                .receiverAddress(destinationAddress)
                 .destinationCity(CityMapper.toDto(entity.getDestinationCity()))
                 .senderMobile(entity.getSenderMobile())
                 .senderNationalId(entity.getSenderNationalId())

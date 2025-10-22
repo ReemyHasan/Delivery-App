@@ -75,6 +75,7 @@ public class GlobalExceptionHandler {
             String snakeCaseField = camelToSnake(fieldPath);
             errors.put(snakeCaseField, violation.getMessage());
         }
+        ex.printStackTrace();
 
         return ResponseEntity.unprocessableEntity().body(ValidationErrorResponse.of(getMessage("validation_error"), errors));
     }
@@ -90,6 +91,7 @@ public class GlobalExceptionHandler {
             String snakeCaseField = camelToSnake(fieldName);
             errors.put(snakeCaseField, errorMessage);
         });
+        ex.printStackTrace();
 
         return ResponseEntity.unprocessableEntity().body(ValidationErrorResponse.of(getMessage("validation_error"), errors));
 

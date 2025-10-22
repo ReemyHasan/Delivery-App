@@ -19,4 +19,14 @@ public interface ShipmentPackageRepository extends JpaRepository<ShipmentPackage
        AND (sp.dispatched = true OR sp.ignored = true)
        """)
     List<ShipmentPackage> findHandledPackages(@Param("shipmentId") Long shipmentId);
+
+
+    @Query("""
+    SELECT sp FROM ShipmentPackage sp
+    WHERE sp.pkg.id = :packageId
+      AND sp.delivered = false
+    ORDER BY sp.createdAt DESC
+    """)
+    List<ShipmentPackage> findTopByPkgIdAndDeliveredFalseOrderByCreatedAtDesc(@Param("packageId") Long packageId);
+
 }

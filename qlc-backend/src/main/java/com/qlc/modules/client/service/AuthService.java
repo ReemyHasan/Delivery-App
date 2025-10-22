@@ -317,7 +317,7 @@ public class AuthService {
 
         if (!jwtService.isTokenValid(refreshToken, client, UserType.CLIENT)
             || !jwtService.isRefreshToken(refreshToken, UserType.CLIENT)){
-            throw new UnauthorizedException("token expired or invalid");
+            throw new RefreshTokenException("token expired or invalid");
         }
 
         String token =  jwtService.generateToken(client, false);

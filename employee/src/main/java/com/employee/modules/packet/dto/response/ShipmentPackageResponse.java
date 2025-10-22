@@ -14,13 +14,15 @@ public class ShipmentPackageResponse {
     private String deliveryStatus;
     private String deliveryType;
     private boolean deliverableHere;
+    private String paymentStatus;
 
     public ShipmentPackageResponse(Long id, String trackingNumber, String name,
                                    LocalDateTime dispatchedAt, LocalDateTime deliveredAt,
                                    boolean dispatched, boolean delivered, boolean ignored,
                                    String deliveryStatus,
                                    String deliveryType,
-                                   boolean deliverableHere
+                                   boolean deliverableHere,
+                                   String paymentStatus
     ) {
         this.id = id;
         this.trackingNumber = trackingNumber;
@@ -33,7 +35,12 @@ public class ShipmentPackageResponse {
         this.deliveryStatus = deliveryStatus;
         this.deliveryType = deliveryType;
         this.deliverableHere = deliverableHere;
+        this.paymentStatus = paymentStatus;
 
+    }
+
+    public String getPaymentStatus() {
+        return paymentStatus;
     }
 
     public boolean isDeliverableHere() {

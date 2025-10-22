@@ -1,5 +1,6 @@
 package com.employee.modules.employee.service;
 
+import com.employee.general.exception.RefreshTokenException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.employee.general.constants.Constants;
 import com.employee.general.enums.BlockedScope;
@@ -256,17 +257,17 @@ public class EmployeeAuthService {
 
     public EmployeeAuthResponse refreshToken(String refreshToken){
         if (tokenBlacklistService.isTokenBlacklisted(refreshToken)) {
-            throw new UnauthorizedException("Refresh token is blacklisted or expired");
+            throw new RefreshTokenException("Refresh token is blacklisted or expired");
         }
 
         String username = extractUsername(refreshToken, UserType.EMPLOYEE);
         Employee employee = employeeRepository.findByPhoneNumberAndDeletedAtIsNull(username)
-                .orElseThrow(() -> new UsernameNotFoundException(getMessage("employee.not_found")));
+                .orElseThrow(() -> new RefreshTokenException(getMessage("employee.not_found")));
 
 
         if (!jwtService.isTokenValid(refreshToken, employee, UserType.EMPLOYEE)
                 || !jwtService.isRefreshToken(refreshToken, UserType.EMPLOYEE)){
-            throw new UnauthorizedException("token expired or invalid");
+            throw new RefreshTokenException("token expired or invalid");
         }
 
         String token =  jwtService.generateToken(employee, false);

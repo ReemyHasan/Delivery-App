@@ -22,7 +22,8 @@ public class ShipmentPackageMapper {
                 shipmentPackage.isDispatched(), shipmentPackage.isDelivered(), shipmentPackage.isIgnored(),
                 shipmentPackage.getPkg().getDeliveryStatus().name(),
                 shipmentPackage.getPkg().getDeliveryType().name(),
-                deliverableHere
+                deliverableHere,
+                shipmentPackage.getPkg().getPaymentStatus().name()
         );
 
 
@@ -43,8 +44,12 @@ public class ShipmentPackageMapper {
 
         boolean isDoorToDoor = shipmentPackage.getPkg().getDeliveryType() == DeliveryType.DOOR_TO_DOOR;
         boolean isReceiverToDoor = shipmentPackage.getPkg().getDeliveryType() == DeliveryType.RECEIVER_TO_DOOR;
-        boolean isFinalPacketShop = shipmentPackage.getPkg().getDestinationWarehouse().getType().equals(WarehouseType.PACKET_SHOP.name());
+        boolean isFinalPacketShop = shipmentPackage.getShipment().getToWarehouse().getType().equals(WarehouseType.PACKET_SHOP);
         boolean deliverableHere = !(isFinalPacketShop && (isDoorToDoor || isReceiverToDoor));
+
+        System.out.println("is Door "+ (isDoorToDoor || isReceiverToDoor));
+        System.out.println("isFinalPacketShop "+ isFinalPacketShop);
+        System.out.println("deliverableHere "+ deliverableHere);
 
         return new ShipmentPackageResponse(shipmentPackage.getPkg().getId(),
                 shipmentPackage.getPkg().getTrackingNumber(),shipmentPackage.getPkg().getName(),
@@ -52,7 +57,8 @@ public class ShipmentPackageMapper {
                 shipmentPackage.isDispatched(), shipmentPackage.isDelivered(), shipmentPackage.isIgnored(),
                 shipmentPackage.getPkg().getDeliveryStatus().name(),
                 shipmentPackage.getPkg().getDeliveryType().name(),
-                deliverableHere
+                deliverableHere,
+                shipmentPackage.getPkg().getPaymentStatus().name()
         );
     }
 }
