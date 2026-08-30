@@ -36,3 +36,4 @@ build/
 /uploads
 /uploads/*
 src/main/resources/firebase/
+employee/src/main/resources/firebase/*.json
